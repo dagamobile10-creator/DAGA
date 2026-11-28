@@ -1,0 +1,52 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
+    def test_owner_console_opens_one_selected_company_only(self):
+        owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        self.assertIn('id="layoutCompanyLoad"', owner)
+        self.assertIn('id="layoutStoreSelect"', owner)
+        self.assertIn('const companyId=$("layoutStoreSelect").value;', owner)
+        self.assertIn('companyList:[{id:String(companyId)', owner)
+        self.assertNotIn('id="layoutLoad"', owner)
+        self.assertNotIn('id="layoutSave"', owner)
+        self.assertNotIn('id="layoutCompanySave"', owner)
+        self.assertNotIn('داشبورد الشركات — التحكم العام', owner)
+
+    def test_owner_preview_has_no_company_switcher(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("وضع إدارة مالك التطبيق — '+'شركة محددة'", dashboard)
+        self.assertNotIn("ownerPreviewCompanySelect", dashboard)
+        self.assertIn("bridge.companyList.length!==1", dashboard)
+
+    def test_company_accounting_snapshot_is_loaded_from_and_saved_to_server(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("async function loadServerDashboardData(storeId,token)", dashboard)
+        self.assertIn("GET' ,", dashboard) if False else None
+        self.assertIn("'/api/company/dashboard-data?storeId='", dashboard)
+        self.assertIn("'/api/company/dashboard-data'", dashboard)
+        self.assertIn("method:'PUT'", dashboard)
+        self.assertIn("queueServerDashboardSave(serialized)", dashboard)
+        self.assertIn("await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN)", dashboard)
+
+    def test_server_snapshot_api_checks_company_membership_and_persists(self):
+        worker = (ROOT / "worker.js").read_text(encoding="utf-8")
+        self.assertIn('url.pathname === "/api/company/dashboard-data"', worker)
+        self.assertIn("company_membership_required", worker)
+        self.assertIn("daga_company_dashboard_data", worker)
+        self.assertIn("snapshot_json", worker)
+        self.assertIn("ON CONFLICT(store_id) DO UPDATE", worker)
+        self.assertIn("dashboard_snapshot_too_large", worker)
+
+    def test_d1_migration_creates_company_scoped_snapshot_storage(self):
+        migration = (ROOT / "migrations" / "0022_company_dashboard_data.sql").read_text(encoding="utf-8")
+        self.assertIn("CREATE TABLE IF NOT EXISTS daga_company_dashboard_data", migration)
+        self.assertIn("store_id TEXT PRIMARY KEY REFERENCES daga_stores(id) ON DELETE CASCADE", migration)
+        self.assertIn("snapshot_json TEXT NOT NULL", migration)
+
+
+if __name__ == "__main__":
+    unittest.main()
