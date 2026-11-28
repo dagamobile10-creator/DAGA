@@ -546,6 +546,36 @@ function loadStoreData(storeId){
  ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
  if(restored)persist();
 }
+let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false;
+function queueServerDashboardSave(serialized){
+ if(!serverDashboardReady||!window.DAGA_AUTH_USER?.storeId||!window.DAGA_SESSION_TOKEN)return;
+ const storeId=window.DAGA_AUTH_USER.storeId,token=window.DAGA_SESSION_TOKEN;
+ serverDashboardSaveChain=serverDashboardSaveChain.then(async()=>{
+  const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'تعذر حفظ بيانات الشركة على السيرفر');
+  serverDashboardSaveErrorShown=false;
+ }).catch(error=>{
+  console.error('DAGA company dashboard server save failed',error);
+  if(!serverDashboardSaveErrorShown){serverDashboardSaveErrorShown=true;alert('التعديل اتحفظ على الجهاز، لكن تعذر حفظه على حساب الشركة. راجع الاتصال وسجّل المحاولة مرة تانية.');}
+ });
+}
+async function loadServerDashboardData(storeId,token){
+ const response=await fetch('/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'تعذر تحميل بيانات الشركة المحفوظة');
+ if(data.snapshot&&Array.isArray(data.snapshot.cols)&&Array.isArray(data.snapshot.ledger)&&Array.isArray(data.snapshot.closedDays)){
+  cols=data.snapshot.cols;ledger=data.snapshot.ledger;closedDays=data.snapshot.closedDays;
+  ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
+  try{localStorage.setItem(STORE_KEY,JSON.stringify({cols,ledger,closedDays}));}catch(_){}
+ }else{
+  const initial=JSON.stringify({cols,ledger,closedDays});
+  const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
+  const saved=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(saved.error||'تعذر إنشاء نسخة بيانات الشركة');
+ }
+ serverDashboardReady=true;
+}
 function persist(){
  const snapshot={cols,ledger,closedDays};
  try{
@@ -556,6 +586,7 @@ function persist(){
    localStorage.setItem(dashboardBackupPrefix()+day,serialized);
    pruneDashboardBackups();
   }catch(backupError){console.warn('DAGA daily local backup unavailable',String(backupError&&backupError.message||backupError));}
+  queueServerDashboardSave(serialized);
   return true;
  }catch(e){alert('تعذر الحفظ على هذا الجهاز. صدّر نسخة احتياطية قبل المتابعة.');return false}
 }
@@ -2128,13 +2159,16 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   document.querySelectorAll('button[onclick="voiceDaga()"]').forEach(b=>{b.hidden=!smartAllowed;b.disabled=!smartAllowed;b.title=smartAllowed?'':'زر كلم ضجة متاح بعد تفعيل اشتراك DAGA للشركة.';b.setAttribute('aria-disabled',String(!smartAllowed));});
   document.querySelectorAll('button.liveBtn').forEach(b=>{b.hidden=!liveAllowed;b.disabled=!liveAllowed;b.title='LIVE DAGA متاحة؛ يلزم وجود رصيد حروف للتحدث.';b.setAttribute('aria-disabled',String(!liveAllowed));});
   document.querySelectorAll('button[onclick="showReports()"]').forEach(b=>{b.hidden=false;b.disabled=false;b.title=window.DAGA_AUTH_USER.historyEnabled?'':'تفاصيل الأيام السابقة متاحة بعد تفعيل اشتراك DAGA للشركة.';});
-  loadStoreData(company.id);migrateLegacyDailyAccounting();loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN);loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
+  loadStoreData(company.id);migrateLegacyDailyAccounting();
+  await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);
+  await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN);
+  await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
   const header=document.querySelector('header.top .row');
   if(ownerPreview){
    const bar=document.createElement('div');bar.id='ownerPreviewBar';bar.style.cssText='position:sticky;top:0;z-index:9999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#17130b;border:1px solid #b99343;color:#f3dfb3;font:600 13px system-ui';
-   const label=document.createElement('span');label.textContent='وضع إدارة مالك التطبيق — '+(companyList.length>1?'كل الشركات':'شركة محددة');
+   const label=document.createElement('span');label.textContent='وضع إدارة مالك التطبيق — '+'شركة محددة';
    bar.appendChild(label);
-   if(companyList.length>1){const select=document.createElement('select');select.id='ownerPreviewCompanySelect';select.style.cssText='min-width:180px;max-width:100%;padding:8px;background:#080807;color:#f4e5c2;border:1px solid #9c7939;border-radius:8px';companyList.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name+(item.email?' — '+item.email:'');select.appendChild(option)});select.value=selectedCompanyId;select.addEventListener('change',()=>{sessionStorage.setItem('DAGA_SHOP_AUTH_BRIDGE',JSON.stringify({token,companyId:select.value,companyList,ownerPreview:true,createdAt:Date.now()}));location.assign('/shop/?ownerPreview=1')});bar.appendChild(select);}
+
    const back=document.createElement('button');back.type='button';back.textContent='العودة للوحة مالك التطبيق';back.style.cssText='padding:8px 12px;border:1px solid #9c7939;border-radius:8px;background:#c9a44c;color:#171208;font-weight:700';back.addEventListener('click',()=>location.assign('/owner-console/'));bar.appendChild(back);document.body.insertBefore(bar,document.body.firstChild);
   }
   if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace('/owner-console/');return;}try{await fetch('/api/company/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace('/shop-access/');}});header.insertBefore(b,header.lastElementChild);}
@@ -2150,7 +2184,7 @@ function consumeShopAuthBridge(){
   const bridge=JSON.parse(raw);
   sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE');
   if(!bridge||typeof bridge.token!=='string'||!bridge.token||!Number.isFinite(bridge.createdAt)||Date.now()-bridge.createdAt>120000)return;
-  if(bridge.ownerPreview===true&&(!Array.isArray(bridge.companyList)||!bridge.companyList.length||!bridge.companyList.some(x=>x.id===bridge.companyId)))return;
+  if(bridge.ownerPreview===true&&(!Array.isArray(bridge.companyList)||bridge.companyList.length!==1||bridge.companyList[0].id!==bridge.companyId))return;
   if(typeof bridge.companyId!=='string'||!bridge.companyId)return;
   bridgeConsumed=true;
   bootAuthenticatedDashboard(bridge.token,bridge.companyId,bridge.ownerPreview===true,Array.isArray(bridge.companyList)?bridge.companyList:[]);
