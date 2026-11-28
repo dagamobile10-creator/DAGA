@@ -164,10 +164,11 @@ async function openOwnerDashboardPreview(scope){
  if(!companies.length)throw new Error("مفيش شركات معتمدة متاحة للفتح.");
  const companyId=selected||companies[0].id;
  const bridge={token:sessionToken,companyId,companyList:scope==="global"?companies:companies.filter(x=>x.id===companyId),ownerPreview:true,createdAt:Date.now()};
- await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope})});
  sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));
  const opened=window.open("/shop/?ownerPreview=1","_blank");
  if(!opened){sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
+ try{await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope})});}
+ catch(error){opened.close();sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw error;}
 }
 $("layoutLoad").addEventListener("click",()=>openOwnerDashboardPreview("global").catch(e=>message(e.message,"error")));
 $("layoutSave").addEventListener("click",()=>saveLayout("global").catch(e=>message(e.message,"error")));
