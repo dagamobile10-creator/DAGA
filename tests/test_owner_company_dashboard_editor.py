@@ -62,7 +62,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertNotIn('id="layoutSave"', source)
         self.assertNotIn('id="labelStoreSelect"', source)
         self.assertNotIn('id="storeLabelEditor"', source)
-        self.assertEqual(source.count("let allOwnerCompanies=[];"), 1)
+        self.assertEqual(source.count("allOwnerCompanies=[];"), 1)
 
 
 if __name__ == "__main__":
