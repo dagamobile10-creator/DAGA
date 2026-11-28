@@ -109,6 +109,17 @@ async function ownerLogout(request, env) {
 }
 
 export async function authenticatedAccount(request, db) {
+  // A program-owner preview is accepted only when the owner session is valid
+  // and the requested company is approved. It resolves to that company's real
+  // owner account so existing company APIs and accounting rules remain in use.
+  const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+  if (previewStoreId) {
+    const admin = await authenticatedOwner(request, db);
+    if (!admin) return null;
+    const previewAccount = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id FROM daga_stores st JOIN daga_accounts a ON a.id=st.owner_account_id WHERE st.id=? AND st.status='approved' AND st.owner_list_removed_at IS NULL AND a.status='approved' AND a.role='store_owner' LIMIT 1").bind(previewStoreId).first();
+    if (!previewAccount) return null;
+    return { ...previewAccount, programOwnerPreview: true, adminActorId: admin.id };
+  }
   const token = bearer(request);
   if (!token) return null;
   const tokenHash = await sha256(token);
