@@ -269,10 +269,16 @@ export async function handleOwnerAdmin(request, env, url) {
       if(!active)return json(env,{error:"no_active_store_subscription"},409);
       await db.batch([
         db.prepare("UPDATE daga_entitlements SET status='revoked' WHERE store_id=? AND service='store' AND status='active'").bind(store.id),
-        db.prepare("UPDATE daga_stores SET updated_at=? WHERE id=?").bind(now,store.id)
+        db.prepare("UPDATE daga_plan_orders SET status='cancelled',updated_at=? WHERE store_id=? AND status='awaiting_payment'").bind(now,store.id),
+        db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND revoked_at IS NULL").bind(now,store.id,store.id),
+        db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND role IN ('store_owner','manager','employee')").bind(now,store.id,store.id),
+        db.prepare("UPDATE daga_store_memberships SET status='suspended',updated_at=? WHERE store_id=? AND status='active'").bind(now,store.id),
+        db.prepare("DELETE FROM daga_account_credentials WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)").bind(store.id),
+        db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=? WHERE email=(SELECT email FROM daga_accounts WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?)) AND consumed_at IS NULL AND (internal_identity LIKE 'setup:%' OR internal_identity LIKE 'recovery:%')").bind(now,store.id),
+        db.prepare("UPDATE daga_stores SET owner_list_removed_at=?,status='suspended',updated_at=? WHERE id=?").bind(now,now,store.id)
       ]);
-      await audit(db,owner.id,"store_subscription_cancelled","daga_stores",store.id,{cancelledByOwner:true});
-      return json(env,{ok:true,status:"cancelled"});
+      await audit(db,owner.id,"store_subscription_cancelled_and_access_revoked","daga_stores",store.id,{cancelledByOwner:true,archived:true,ownerAccountDisabled:true,membersSuspended:true,sessionsRevoked:true,credentialsRemoved:true});
+      return json(env,{ok:true,status:"cancelled_and_archived",accessRevoked:true,reRegistrationRequired:true});
     }
     const storeArchiveMatch=path.match(/^\/owner\/admin\/stores\/([a-f0-9-]{36})\/archive$/i);
     if(storeArchiveMatch&&request.method==="POST"){
