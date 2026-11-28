@@ -90,8 +90,17 @@ export async function handleOwnerAdmin(request, env, url) {
 
     if(path==="/owner/admin/audit-log"&&request.method==="GET"){
       const limit=Math.min(200,Math.max(1,Number(url.searchParams.get("limit")||100)));
-      const rows=await db.prepare("SELECT id,actor_account_id,action,target_type,target_id,details_json,created_at FROM daga_audit_log ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit).all();
+      const rows=await db.prepare("SELECT id,actor_account_id,action,target_type,target_id,details_json,created_at FROM daga_audit_log WHERE owner_archived_at IS NULL ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit).all();
       return json(env,{ok:true,events:rows.results||[]});
+    }
+    const auditArchiveMatch=path.match(/^\/owner\/admin\/audit-log\/([a-f0-9-]{36})\/archive$/i);
+    if(auditArchiveMatch&&request.method==="POST"){
+      const row=await db.prepare("SELECT id,action,target_type FROM daga_audit_log WHERE id=? AND owner_archived_at IS NULL").bind(auditArchiveMatch[1]).first();
+      if(!row)return json(env,{error:"audit_record_not_found"},404);
+      const now=new Date().toISOString();
+      await db.prepare("UPDATE daga_audit_log SET owner_archived_at=? WHERE id=? AND owner_archived_at IS NULL").bind(now,row.id).run();
+      await audit(db,owner.id,"audit_record_archived","daga_audit_log",row.id,{originalAction:row.action,targetType:row.target_type});
+      return json(env,{ok:true,status:"archived"});
     }
 
     if (path === "/owner/admin/live-daga-rate" && request.method === "GET") {
@@ -281,6 +290,8 @@ export async function handleOwnerAdmin(request, env, url) {
         db.prepare("UPDATE daga_entitlements SET status='revoked' WHERE store_id=? AND service='store' AND status='active'").bind(store.id),
         db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?) AND revoked_at IS NULL").bind(now,store.id),
         db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?) AND role='store_owner'").bind(now,store.id),
+        db.prepare("DELETE FROM daga_account_credentials WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)").bind(store.id),
+        db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=? WHERE email=(SELECT email FROM daga_accounts WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?)) AND consumed_at IS NULL AND (internal_identity LIKE 'setup:%' OR internal_identity LIKE 'recovery:%')").bind(now,store.id),
         db.prepare("UPDATE daga_stores SET owner_list_removed_at=?,status='suspended',updated_at=? WHERE id=?").bind(now,now,store.id)
       ]);
       await audit(db,owner.id,"store_access_revoked_and_archived","daga_stores",store.id,{archived:true,ownerAccountDisabled:true,sessionsRevoked:true,cancelledUnpaidOrders:true});
