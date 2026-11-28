@@ -81,7 +81,8 @@ async function registrationVerify(request,env,db){
         db.prepare("INSERT INTO daga_stores (id,public_id,owner_account_id,legal_identity,display_name,contact_phone,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(storeId,storePublicId,accountId,internalIdentity,ch.shop_name,ch.contact_phone,now,now)
       );
     }
-    await db.batch(statements);
+    const results=await db.batch(statements);
+    if(existing&&(Number(results?.[1]?.meta?.changes||0)!==1||Number(results?.[2]?.meta?.changes||0)!==1))return json(env,{error:"shop_registration_conflict_retry"},409);
   } catch(_) {return json(env,{error:"shop_registration_conflict"},409);}
   return json(env,{ok:true,status:"pending",message:"تم تأكيد البريد. طلب الشركة اتبعت لمالك التطبيق للموافقة المبدئية. هيوصلك تنبيه بعد القرار."},201);
 }
