@@ -2096,17 +2096,30 @@ function importBackupPrompt(){open('<h2>استيراد نسخة احتياطية
 function importBackup(){const f=document.getElementById('backupFile').files[0];if(!f)return alert('اختار ملف النسخة الاحتياطية');const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!Array.isArray(x.cols)||x.cols.length!==10)throw Error('bad');if(!confirm('هيتم استبدال البيانات الحالية. متأكد؟'))return;cols=x.cols;ledger=Array.isArray(x.ledger)?x.ledger:[];closedDays=Array.isArray(x.closedDays)?x.closedDays:[];persist();closeModal();render();alert('تم استيراد النسخة على هذا الجهاز.')}catch(e){alert('ملف النسخة غير صالح')}};reader.readAsText(f)}
 function open(s){document.getElementById('sheet').innerHTML=s;document.getElementById('modal').style.display='block'}function closeModal(){document.getElementById('modal').style.display='none'}
 let dashboardBooted=false;
-async function bootAuthenticatedDashboard(token,selectedCompanyId){
+async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=false,companyList=[]){
  if(dashboardBooted)return;dashboardBooted=true;
  try{
-  const response=await fetch('/api/company/auth/me',{method:'GET',headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit'});
+  if(ownerPreview){
+   const nativeFetch=window.fetch.bind(window);
+   window.fetch=(input,init={})=>{
+    const rawUrl=typeof input==='string'?input:(input&&input.url)||'';
+    let target='';try{target=new URL(rawUrl,location.href).pathname}catch(_){}
+    if(target.startsWith('/api/company/')){
+     const headers=new Headers(init.headers||(input instanceof Request?input.headers:undefined));
+     headers.set('X-DAGA-Owner-Preview',String(selectedCompanyId||''));
+     init={...init,headers};
+    }
+    return nativeFetch(input,init);
+   };
+  }
+  const response=await fetch('/api/company/auth/me',{method:'GET',headers:{Authorization:'Bearer '+token,...(ownerPreview?{'X-DAGA-Owner-Preview':String(selectedCompanyId||'')}: {})},cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok||!data.account||!Array.isArray(data.companies)||!data.companies.length){window.location.replace('/shop-access/');return;}
+  if(!response.ok||!data.account||!Array.isArray(data.companies)||!data.companies.length){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
   const company=data.companies.find(c=>c.id===selectedCompanyId);
-  if(!company||company.ledgerEnabled!==true){window.location.replace('/shop-access/');return;}
+  if(!company||company.ledgerEnabled!==true){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
   let role=String(company.role||data.account.role||'').toLowerCase();
   if(role==='owner')role='store_owner';
-  if(!['store_owner','manager','employee'].includes(role)){window.location.replace('/shop-access/');return;}
+  if(!['store_owner','manager','employee'].includes(role)){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
   const storeSubscriptionActive=company.ledgerEnabled===true||company.smartAssistantEnabled===true;window.DAGA_SESSION_TOKEN=token;window.DAGA_AUTH_USER={id:data.account.id,displayName:data.account.displayName||'',role:role,storeId:company.id,storeName:company.displayName||'ضجه',contactPhone:company.contactPhone||'',permissions:company.permissions||{},liveWordsRemaining:Number(company.liveWordsRemaining||0),ledgerEnabled:storeSubscriptionActive,smartAssistantEnabled:storeSubscriptionActive&&(role==='store_owner'||company.permissions?.useSmartAssistant===true),historyEnabled:company.historyEnabled===true||storeSubscriptionActive,liveDagaEnabled:company.liveDagaEnabled===true&&(role==='store_owner'||company.permissions?.useLiveDaga===true)};
   // Keep both premium actions visible on every plan; entitlement controls whether they can run.
   const smartAllowed=window.DAGA_AUTH_USER.smartAssistantEnabled===true;
@@ -2117,7 +2130,14 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId){
   document.querySelectorAll('button[onclick="showReports()"]').forEach(b=>{b.hidden=false;b.disabled=false;b.title=window.DAGA_AUTH_USER.historyEnabled?'':'تفاصيل الأيام السابقة متاحة بعد تفعيل اشتراك DAGA للشركة.';});
   loadStoreData(company.id);migrateLegacyDailyAccounting();loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN);loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
   const header=document.querySelector('header.top .row');
-  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent='تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;try{await fetch('/api/company/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace('/shop-access/');}});header.insertBefore(b,header.lastElementChild);}
+  if(ownerPreview){
+   const bar=document.createElement('div');bar.id='ownerPreviewBar';bar.style.cssText='position:sticky;top:0;z-index:9999;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#17130b;border:1px solid #b99343;color:#f3dfb3;font:600 13px system-ui';
+   const label=document.createElement('span');label.textContent='وضع إدارة مالك التطبيق — '+(companyList.length>1?'كل الشركات':'شركة محددة');
+   bar.appendChild(label);
+   if(companyList.length>1){const select=document.createElement('select');select.id='ownerPreviewCompanySelect';select.style.cssText='min-width:180px;max-width:100%;padding:8px;background:#080807;color:#f4e5c2;border:1px solid #9c7939;border-radius:8px';companyList.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name+(item.email?' — '+item.email:'');select.appendChild(option)});select.value=selectedCompanyId;select.addEventListener('change',()=>{sessionStorage.setItem('DAGA_SHOP_AUTH_BRIDGE',JSON.stringify({token,companyId:select.value,companyList,ownerPreview:true,createdAt:Date.now()}));location.assign('/shop/?ownerPreview=1')});bar.appendChild(select);}
+   const back=document.createElement('button');back.type='button';back.textContent='العودة للوحة مالك التطبيق';back.style.cssText='padding:8px 12px;border:1px solid #9c7939;border-radius:8px;background:#c9a44c;color:#171208;font-weight:700';back.addEventListener('click',()=>location.assign('/owner-console/'));bar.appendChild(back);document.body.insertBefore(bar,document.body.firstChild);
+  }
+  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace('/owner-console/');return;}try{await fetch('/api/company/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace('/shop-access/');}});header.insertBefore(b,header.lastElementChild);}
   render();
  }catch(_){window.location.replace('/shop-access/');}
 }
@@ -2129,9 +2149,11 @@ function consumeShopAuthBridge(){
   if(!raw)return;
   const bridge=JSON.parse(raw);
   sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE');
-  if(!bridge||typeof bridge.token!=='string'||!bridge.token||typeof bridge.companyId!=='string'||!bridge.companyId||!Number.isFinite(bridge.createdAt)||Date.now()-bridge.createdAt>120000)return;
+  if(!bridge||typeof bridge.token!=='string'||!bridge.token||!Number.isFinite(bridge.createdAt)||Date.now()-bridge.createdAt>120000)return;
+  if(bridge.ownerPreview===true&&(!Array.isArray(bridge.companyList)||!bridge.companyList.length||!bridge.companyList.some(x=>x.id===bridge.companyId)))return;
+  if(typeof bridge.companyId!=='string'||!bridge.companyId)return;
   bridgeConsumed=true;
-  bootAuthenticatedDashboard(bridge.token,bridge.companyId);
+  bootAuthenticatedDashboard(bridge.token,bridge.companyId,bridge.ownerPreview===true,Array.isArray(bridge.companyList)?bridge.companyList:[]);
  }catch(_){}
 }
 if(window.opener){
