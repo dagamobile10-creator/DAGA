@@ -160,6 +160,8 @@ jobs:
         run: python3 tests/test_shop_dashboard_auth_bridge.py
       - name: Run company-only dashboard and server persistence regression tests
         run: python3 tests/test_company_dashboard_persistence.py
+      - name: Run owner company dashboard editor synchronization tests
+        run: python3 tests/test_owner_company_dashboard_editor.py
       - name: Check official DAGA QR page JavaScript syntax
         run: |
           python3 - <<'PY'

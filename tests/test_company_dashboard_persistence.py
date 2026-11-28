@@ -13,7 +13,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn('companyList:[{id:String(companyId)', owner)
         self.assertNotIn('id="layoutLoad"', owner)
         self.assertNotIn('id="layoutSave"', owner)
-        self.assertNotIn('id="layoutCompanySave"', owner)
+        self.assertIn('id="layoutCompanySave"', owner)
         self.assertNotIn('داشبورد الشركات — التحكم العام', owner)
 
     def test_owner_preview_has_no_company_switcher(self):
