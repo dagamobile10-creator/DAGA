@@ -93,6 +93,7 @@ details summary{font-size:12px;font-weight:700;color:var(--gold-soft)!important}
 <section class="card"><h2>سجل العمليات الإدارية</h2><p>بيسجل الإجراءات الحساسة اللي تمت من لوحة المالك.</p><div id="auditLog" class="tablewrap"></div></section>
 <section class="card"><h2>داشبورد الشركات — التحكم العام</h2><p>اعرض وعدّل الهيكل الافتراضي لكل الشركات من لوحة مرئية.</p><div class="row"><button type="button" id="layoutLoad">عرض الداشبورد العام</button><button type="button" id="layoutSave">حفظ التعديلات العامة</button></div><div id="layoutEditor"></div><div id="layoutHistory"></div></section>
 <section class="card"><h2>داشبورد شركة محددة</h2><label>ابحث بإيميل مالك الشركة</label><input id="layoutEmailSearch" type="search" placeholder="اكتب الإيميل"><label for="layoutStoreSelect">الشركة</label><select id="layoutStoreSelect"><option value="">اختار الشركة</option></select><div class="row"><button type="button" id="layoutCompanyLoad">فتح داشبورد الشركة</button><button type="button" id="layoutCompanySave">حفظ تعديلات الشركة</button></div><div id="companyLayoutEditor"></div><div id="companyLayoutHistory"></div></section>
+<section class="card"><h2>تخصيص أسماء الأعمدة والبنود لشركة محددة</h2><p>تغيير أسماء العرض فقط لهذه الشركة، بدون تعديل الأرصدة أو الحركات أو قواعد الحسابات.</p><label for="labelStoreSelect">الشركة</label><select id="labelStoreSelect"><option value="">اختار الشركة</option></select><div id="storeLabelEditor"></div></section>
 </section>
 </main>
 <script>
