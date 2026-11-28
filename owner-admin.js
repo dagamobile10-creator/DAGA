@@ -25,6 +25,17 @@ export async function handleOwnerAdmin(request, env, url) {
       return json(env,{ok:true,whatsapp:phone});
     }
 
+    if (path === "/owner/admin/dashboard-preview" && request.method === "POST") {
+      const b = await readJson(request); if (!b) return json(env,{error:"invalid_json"},400);
+      const storeId = String(b.storeId || "").trim();
+      const scope = b.scope === "global" ? "global" : "company";
+      if (!/^[a-f0-9-]{36}$/i.test(storeId)) return json(env,{error:"valid_company_required"},400);
+      const store = await db.prepare("SELECT id,display_name FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(storeId).first();
+      if (!store) return json(env,{error:"company_not_found_or_not_approved"},404);
+      await audit(db,owner.id,"company_dashboard_preview_opened","daga_stores",store.id,{scope,displayName:store.display_name});
+      return json(env,{ok:true,storeId:store.id,scope});
+    }
+
     if (path === "/owner/admin/overview" && request.method === "GET") {
       const [stores, pendingAccounts, plans, pendingPayments, activeEntitlements, wordBalance] = await Promise.all([
         db.prepare("SELECT status,COUNT(*) AS count FROM daga_stores WHERE owner_list_removed_at IS NULL GROUP BY status").all(),
