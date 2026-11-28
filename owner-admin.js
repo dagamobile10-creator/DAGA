@@ -93,7 +93,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const rows=await db.prepare("SELECT id,actor_account_id,action,target_type,target_id,details_json,created_at FROM daga_audit_log WHERE owner_archived_at IS NULL ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit).all();
       return json(env,{ok:true,events:rows.results||[]});
     }
-    const auditArchiveMatch=path.match(/^\\/owner\\/admin\\/audit-log\\/([a-f0-9-]{36})\\/archive$/i);
+    const auditArchiveMatch=path.match(/^\/owner\/admin\/audit-log\/([a-f0-9-]{36})\/archive$/i);
     if(auditArchiveMatch&&request.method==="POST"){
       const row=await db.prepare("SELECT id,action,target_type FROM daga_audit_log WHERE id=? AND owner_archived_at IS NULL").bind(auditArchiveMatch[1]).first();
       if(!row)return json(env,{error:"audit_record_not_found"},404);
