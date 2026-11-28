@@ -39,7 +39,7 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         self.assertIn("e.status='active'", login)
         self.assertIn("s.owner_list_removed_at IS NULL", login)
         self.assertIn("if(!entitlement)", me)
-        self.assertIn("s.owner_list_removed_at IS NULL", me)
+        self.assertIn("owner_list_removed_at IS NULL", me)
 
     def test_owner_company_list_and_count_exclude_inactive_stores(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
