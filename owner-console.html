@@ -98,7 +98,7 @@ main,.card,.grid,.stats,.row{min-width:0;max-width:100%}
 <section class="card"><h2>سجل العمليات الإدارية</h2><p>بيسجل الإجراءات الحساسة اللي تمت من لوحة المالك.</p><div id="auditLog" class="tablewrap"></div></section>
 <section class="card"><h2>داشبورد الشركات — التحكم العام</h2><p>اعرض وعدّل الهيكل الافتراضي لكل الشركات من لوحة مرئية.</p><div class="row"><button type="button" id="layoutLoad">فتح الداشبورد العام</button><button type="button" id="layoutSave">حفظ التعديلات العامة</button></div><details style="margin-top:12px"><summary style="cursor:pointer;color:var(--gold-soft)">إعدادات الهيكل الافتراضي (متقدمة)</summary><div id="layoutEditor"></div><div id="layoutHistory"></div></details></section>
 <section class="card"><h2>داشبورد شركة محددة</h2><label>ابحث بإيميل مالك الشركة</label><input id="layoutEmailSearch" type="search" placeholder="اكتب الإيميل"><label for="layoutStoreSelect">الشركة</label><select id="layoutStoreSelect"><option value="">اختار الشركة</option></select><div class="row"><button type="button" id="layoutCompanyLoad">فتح داشبورد الشركة نفسه</button><button type="button" id="layoutCompanySave">حفظ تعديلات الشركة</button></div><details style="margin-top:12px"><summary style="cursor:pointer;color:var(--gold-soft)">إعدادات هيكل الشركة (متقدمة)</summary><div id="companyLayoutEditor"></div><div id="companyLayoutHistory"></div></details></section>
-<section class="card"><h2>تخصيص أسماء الأعمدة والبنود لشركة محددة</h2><p>تغيير أسماء العرض فقط لهذه الشركة، بدون تعديل الأرصدة أو الحركات أو قواعد الحسابات.</p><label for="labelStoreSelect">الشركة</label><select id="labelStoreSelect"><option value="">اختار الشركة</option></select><div id="storeLabelEditor"></div></section>
+<details class="card"><summary style="cursor:pointer;color:var(--gold-soft);font-weight:700">تخصيص أسماء الأعمدة والبنود (إعدادات متقدمة)</summary><p>تغيير أسماء العرض فقط لهذه الشركة، بدون تعديل الأرصدة أو الحركات أو قواعد الحسابات.</p><label for="labelStoreSelect">الشركة</label><select id="labelStoreSelect"><option value="">اختار الشركة</option></select><div id="storeLabelEditor"></div></details>
 </section>
 </main>
 <script>
@@ -164,6 +164,7 @@ async function openOwnerDashboardPreview(scope){
  if(!companies.length)throw new Error("مفيش شركات معتمدة متاحة للفتح.");
  const companyId=selected||companies[0].id;
  const bridge={token:sessionToken,companyId,companyList:scope==="global"?companies:companies.filter(x=>x.id===companyId),ownerPreview:true,createdAt:Date.now()};
+ await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope})});
  sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));
  const opened=window.open("/shop/?ownerPreview=1","_blank");
  if(!opened){sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
