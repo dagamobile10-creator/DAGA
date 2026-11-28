@@ -228,7 +228,6 @@ async function openOwnerDashboardPreview(){
 }
 $("layoutCompanyLoad").addEventListener("click",()=>openOwnerDashboardPreview().catch(e=>message(e.message,"error")));
 $("layoutEmailSearch").addEventListener("input",()=>{const q=$("layoutEmailSearch").value.trim().toLowerCase(),items=allOwnerCompanies.filter(x=>String(x.email||"").toLowerCase().includes(q));$("layoutStoreSelect").innerHTML='<option value="">اختار الشركة</option>'+items.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.display_name)+' — '+escapeHtml(x.email)+'</option>').join("");if(items.length===1)$("layoutStoreSelect").value=items[0].id;});
-let allOwnerCompanies=[];
 async function openOwnerDashboardPreview(){
  const companyId=$("layoutStoreSelect").value;
  if(!companyId){message("اختار الشركة الأول علشان أفتح داشبوردها.", "error");return;}
@@ -243,29 +242,6 @@ async function openOwnerDashboardPreview(){
 }
 $("layoutCompanyLoad").addEventListener("click",()=>openOwnerDashboardPreview().catch(e=>message(e.message,"error")));
 $("layoutEmailSearch").addEventListener("input",()=>{const q=$("layoutEmailSearch").value.trim().toLowerCase(),items=allOwnerCompanies.filter(x=>String(x.email||"").toLowerCase().includes(q));$("layoutStoreSelect").innerHTML='<option value="">اختار الشركة</option>'+items.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.display_name)+' — '+escapeHtml(x.email)+'</option>').join("");if(items.length===1)$("layoutStoreSelect").value=items[0].id;});
-async function loadStoreLabelEditor(){
- const storeId=$('labelStoreSelect').value,host=$('storeLabelEditor');if(!storeId){host.innerHTML='<p class="muted">اختار شركة لعرض الأعمدة والبنود.</p>';return;}
- host.innerHTML='<p class="muted">جاري تحميل إعدادات الشركة…</p>';
- try{
-  const data=await api('/owner/admin/store-labels?storeId='+encodeURIComponent(storeId));
-  const saved=data.labels||{};let html='';
-  for(const group of ['column','entry']){
-   const items=STORE_LABEL_ITEMS.filter(x=>x.type===group);
-   html+='<h3 style="margin:18px 0 10px;color:var(--gold)">'+(group==='column'?'أسماء الأعمدة':'أسماء البنود')+'</h3>';
-   for(const item of items){const current=String(saved[item.key]||item.label);const parent=item.type==='entry'?STORE_LABEL_ITEMS.find(x=>x.type==='column'&&item.key.startsWith('entry:entry-'+x.key.slice(7)+'-')):null;const parentNote=parent?'<div class="muted" style="font-size:12px;margin:-3px 0 8px">العمود: '+escapeHtml(saved[parent.key]||parent.label)+'</div>':'';html+='<div style="padding:12px;border:1px solid var(--line);border-radius:12px;margin:9px 0"><div style="font-weight:700;margin-bottom:8px">الاسم الحالي: '+escapeHtml(current)+'</div>'+parentNote+'<label>الاسم الجديد</label><div class="row"><input data-label-input="'+escapeHtml(item.key)+'" value="'+escapeHtml(current)+'" maxlength="80"><button type="button" data-label-save="'+escapeHtml(item.key)+'" style="flex:0 0 auto">حفظ</button></div></div>';}
-  }
-  host.innerHTML=html;
- }catch(err){host.innerHTML='<p class="notice error">'+escapeHtml(err.message)+'</p>';}
-}
-$('labelStoreSelect').addEventListener('change',loadStoreLabelEditor);
-$('storeLabelEditor').addEventListener('click',async e=>{
- const button=e.target.closest('button[data-label-save]');if(!button)return;
- const key=button.dataset.labelSave,input=$('storeLabelEditor').querySelector('[data-label-input="'+CSS.escape(key)+'"]'),displayName=String(input?.value||'').trim(),storeId=$('labelStoreSelect').value;
- if(!storeId||!displayName){message('اختار شركة واكتب الاسم الجديد.','error');return;}
- button.disabled=true;try{await api('/owner/admin/store-labels',{method:'PUT',body:JSON.stringify({storeId,targetKey:key,displayName})});await loadStoreLabelEditor();message('تم حفظ الاسم لهذه الشركة فقط.','ok');}catch(err){message(err.message,'error');}finally{button.disabled=false;}
-});
-
-
 function sum(rows){return (rows||[]).reduce((n,r)=>n+Number(r.count||0),0);}
 
 $('bootstrapStartForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('bootstrapStartButton');button.disabled=true;bootstrapTokenInMemory=$('bootstrapToken').value;try{const r=await fetch(API+'/owner/bootstrap/start',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+bootstrapTokenInMemory},body:JSON.stringify({email:$('bootstrapEmail').value.trim()})});const d=await readApiJson(r);if(!r.ok)throw new Error(d.error||'تعذر إرسال كود التحقق');$('bootstrapVerifyForm').classList.remove('hidden');$('bootstrapDeliveryNote').textContent='تم إرسال كود التحقق إلى '+(d.emailMasked||'البريد المسجل')+'. الكود صالح لمدة 10 دقائق.';$('bootstrapStartForm').classList.add('hidden');message('تم إرسال كود التحقق للبريد. أدخله لإكمال التسجيل.','ok')}catch(err){bootstrapTokenInMemory='';$('bootstrapToken').value='';message(err.message,'error')}finally{button.disabled=false;}});
