@@ -126,8 +126,9 @@ async function login(request,env,db){
   const email=normalizeEmail(b.email),password=String(b.password||"");
   if(!validEmail(email)||password.length>128)return json(env,{error:"invalid_credentials"},401);
   if(!await rateLimit(db,env,"shop-login:"+email+":"+(request.headers.get("CF-Connecting-IP")||"unknown"),8,900))return json(env,{error:"rate_limited"},429);
-  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id WHERE lower(a.email)=? LIMIT 1").bind(email).first();
-  if(!account||account.role!=="store_owner"||account.status!=="approved")return json(env,{error:account&&account.status==="pending"?"shop_pending_approval":"invalid_credentials"},401);
+  const now=new Date().toISOString();
+  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' AND a.status='approved' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(email,now,now).first();
+  if(!account)return json(env,{error:"invalid_credentials"},401);
   const attempt=await passwordHash(password,account.password_salt,Number(account.password_iterations)||ITERATIONS);
   if(!same(attempt,account.password_hash))return json(env,{error:"invalid_credentials"},401);
   const store=await db.prepare("SELECT id,status,owner_list_removed_at FROM daga_stores WHERE id=? AND owner_account_id=? LIMIT 1").bind(account.store_id,account.id).first();
@@ -178,10 +179,11 @@ async function recoveryComplete(request,env,db){
 async function me(request,env,db){
   const account=await authenticatedAccount(request,db);
   if(!account||account.role!=="store_owner"||account.status!=="approved")return json(env,{error:"authentication_required"},401);
-  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(account.store_id,account.id).first();
-  if(!store)return json(env,{error:"shop_not_approved"},403);
   const now=new Date().toISOString();
+  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
+  if(!store)return json(env,{error:"shop_not_approved"},403);
   const entitlement=await db.prepare("SELECT e.id,p.name,p.features_json FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
+  if(!entitlement)return json(env,{error:"company_subscription_inactive"},403);
   const liveWordBalance=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(store.id).first();
   const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE account_id=? AND store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? ORDER BY starts_at DESC,created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
   let features={};try{features=JSON.parse(entitlement?.features_json||"{}");if(!features||typeof features!=="object"||Array.isArray(features))features={};}catch(_){features={};}

@@ -126,7 +126,15 @@ export async function authenticatedAccount(request, db) {
   const row = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' LIMIT 1")
     .bind(tokenHash, new Date().toISOString()).first();
   if (!row) return null;
-  await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(new Date().toISOString(), tokenHash).run();
+  const now=new Date().toISOString();
+  if(row.role==="store_owner"){
+    const allowed=await db.prepare("SELECT s.id FROM daga_stores s WHERE s.id=? AND s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.store_id,row.id,now,now).first();
+    if(!allowed)return null;
+  }else if(row.role==="manager"||row.role==="employee"){
+    const allowed=await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.id,now,now).first();
+    if(!allowed)return null;
+  }else return null;
+  await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(now, tokenHash).run();
   return row;
 }
 
