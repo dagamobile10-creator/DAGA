@@ -112,6 +112,43 @@ export default {
       return json({ error: "owner_auth_internal_error", ...(url.hostname === "daga-app-staging.dagamobile10.workers.dev" ? { diagnostic: error instanceof Error ? error.message.slice(0, 200) : "unknown_error" } : {}) }, 500);
     }
     if (ownerAuthResponse) return ownerAuthResponse;
+    if (url.pathname === "/api/company/dashboard-data" && (request.method === "GET" || request.method === "PUT")) {
+      const db = env.DAGA_APP_DB;
+      if (!db) return json({ error: "application_database_not_configured" }, 503);
+      const account = await authenticatedAccount(request, db);
+      if (!account || account.status !== "approved" || !["store_owner","manager","employee"].includes(account.role)) return json({ error: "company_session_required" }, 401);
+      let body = null;
+      if (request.method === "PUT") {
+        const parsed = await readBoundedJson(request, 1500000);
+        if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
+        body = parsed.value || {};
+      }
+      const selected = String((body && body.storeId) || url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || account.store_id || "").trim();
+      if (!selected) return json({ error: "company_selection_required" }, 400);
+      let store = null;
+      if (account.role === "store_owner") {
+        store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
+      } else {
+        store = await db.prepare("SELECT s.id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.store_id=? AND m.status='active' AND m.role=? AND s.status='approved'").bind(account.id, selected, account.role).first();
+      }
+      if (!store) return json({ error: "company_membership_required" }, 403);
+      if (request.method === "GET") {
+        const row = await db.prepare("SELECT snapshot_json,version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
+        if (!row) return json({ ok: true, storeId: store.id, snapshot: null, version: 0, updatedAt: null });
+        let snapshot;
+        try { snapshot = JSON.parse(row.snapshot_json); } catch (_) { return json({ error: "stored_dashboard_data_invalid" }, 500); }
+        return json({ ok: true, storeId: store.id, snapshot, version: Number(row.version || 0), updatedAt: row.updated_at || null });
+      }
+      const snapshot = body.snapshot;
+      if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) || !Array.isArray(snapshot.cols) || snapshot.cols.length < 2 || snapshot.cols.length > 30 || !Array.isArray(snapshot.ledger) || !Array.isArray(snapshot.closedDays)) return json({ error: "invalid_dashboard_snapshot" }, 400);
+      const serialized = JSON.stringify(snapshot);
+      if (serialized.length > 1400000 || snapshot.ledger.length > 20000 || snapshot.closedDays.length > 5000) return json({ error: "dashboard_snapshot_too_large" }, 413);
+      const now = new Date().toISOString();
+      await db.prepare("INSERT INTO daga_company_dashboard_data (store_id,snapshot_json,version,updated_by,updated_at) VALUES (?,?,1,?,?) ON CONFLICT(store_id) DO UPDATE SET snapshot_json=excluded.snapshot_json,version=daga_company_dashboard_data.version+1,updated_by=excluded.updated_by,updated_at=excluded.updated_at")
+        .bind(store.id, serialized, account.id, now).run();
+      const saved = await db.prepare("SELECT version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
+      return json({ ok: true, storeId: store.id, version: Number(saved?.version || 1), updatedAt: saved?.updated_at || now });
+    }
     if (url.pathname === "/api/company/dashboard-layout" && request.method === "PUT") {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
