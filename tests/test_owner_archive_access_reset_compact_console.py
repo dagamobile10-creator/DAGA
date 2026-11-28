@@ -25,10 +25,12 @@ class OwnerArchiveAndCompanyReRegistrationTests(unittest.TestCase):
         self.assertIn("owner_list_removed_at=NULL", (ROOT / "shop-auth.js").read_text(encoding="utf-8"))
         self.assertIn("إزالة الوصول وإعادة التسجيل", owner)
 
-    def test_same_email_can_re_register_only_after_archived_store(self):
+    def test_same_email_can_re_register_after_cancelled_or_archived_store(self):
         auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
-        self.assertIn("existing.owner_list_removed_at", auth)
-        self.assertIn("existing.store_status!==\"suspended\"", auth)
+        self.assertIn("existing.has_active_subscription", auth)
+        self.assertIn("existing.account_status", auth)
+        self.assertIn("has_active_subscription", auth)
+        self.assertIn("Number(existing.has_active_subscription||0)===1", auth)
         self.assertIn("UPDATE daga_accounts SET display_name=?,status='pending'", auth)
         self.assertIn("UPDATE daga_stores SET display_name=?,contact_phone=?,status='pending',onboarding_status='pending'", auth)
         self.assertIn("DELETE FROM daga_account_credentials", (ROOT / "owner-admin.js").read_text(encoding="utf-8"))
