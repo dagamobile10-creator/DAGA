@@ -491,7 +491,7 @@ async function loadCompanyDashboardLayout(storeId,token){
    const entries=(column.entries||[]).filter(x=>x&&x.enabled!==false).map((entry,j)=>{
     const prior=oldEntries.find(x=>String(x[2]?.id||'')===String(entry.id))||oldEntries.find(x=>String(x[2]?.stableKey||'')===String(entry.key));
     const meta=Object.assign({},prior&&prior[2]&&typeof prior[2]==='object'?prior[2]:{});
-    Object.assign(meta,{id:entry.id,stableKey:entry.key,role:entry.treatment==='asset'?'asset':entry.treatment==='other_company'?'other-company':entry.treatment==='service'?'card-agent:'+String(entry.linkedCompany||''):meta.role||'custom',treatment:entry.treatment,linkedCompany:entry.linkedCompany||''});
+    Object.assign(meta,{id:entry.id,stableKey:entry.key,adminLabel:entry.name,role:entry.treatment==='asset'?'asset':entry.treatment==='other_company'?'other-company':entry.treatment==='service'?'card-agent:'+String(entry.linkedCompany||''):meta.role||'custom',treatment:entry.treatment,linkedCompany:entry.linkedCompany||''});
     return [entry.name,prior?prior[1]:'0',meta];
    });
    return {id:column.id,key:column.key,name:column.name,adminLabel:column.name,role:column.role||old?.role||'custom',entries};
@@ -504,7 +504,7 @@ async function loadCompanyLayoutLabels(storeId,token){
   const r=await fetch('/api/company/layout-labels?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'layout_labels_load_failed');
   const labels=d.labels||{};
-  cols.forEach(col=>{const ck='column:'+col.id;if(labels[ck])col.adminLabel=String(labels[ck]);else delete col.adminLabel;col.entries.forEach(entry=>{const id=entry[2]&&entry[2].id;if(!id)return;const label=labels['entry:'+id];if(label){entry[2].adminLabel=String(label)}else delete entry[2].adminLabel;});});
+  cols.forEach(col=>{const ck='column:'+col.id;if(!col.adminLabel&&labels[ck])col.adminLabel=String(labels[ck]);col.entries.forEach(entry=>{const id=entry[2]&&entry[2].id;if(!id)return;const label=labels['entry:'+id];if(!entry[2].adminLabel&&label)entry[2].adminLabel=String(label);});});
   render();
  }catch(err){console.warn('company_layout_labels_unavailable',String(err&&err.message||err));}
 }
