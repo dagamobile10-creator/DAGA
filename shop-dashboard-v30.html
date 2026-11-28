@@ -481,7 +481,7 @@ function isCompanyLinkedBalanceEntry(col,entry){
 }
 async function loadCompanyDashboardLayout(storeId,token){
  try{
-  const r=await fetch('/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
+  const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');
   if(!d.layout||!Array.isArray(d.layout.columns)||!d.layout.columns.length)return;
   const previous=cols.slice();

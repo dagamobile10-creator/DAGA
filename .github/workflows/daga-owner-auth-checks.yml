@@ -162,6 +162,8 @@ jobs:
         run: python3 tests/test_company_dashboard_persistence.py
       - name: Run owner company dashboard editor synchronization tests
         run: python3 tests/test_owner_company_dashboard_editor.py
+      - name: Run owner preview company layout loading tests
+        run: python3 tests/test_owner_preview_company_layout.py
       - name: Check official DAGA QR page JavaScript syntax
         run: |
           python3 - <<'PY'

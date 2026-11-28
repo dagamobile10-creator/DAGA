@@ -209,10 +209,16 @@ export default {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
-      if (!account || account.status !== "approved" || account.role === "program_owner") return json({ error: "company_session_required" }, 401);
+      if (!account || account.status !== "approved") return json({ error: "company_session_required" }, 401);
       const selected = String(url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || "").trim();
       let storeId = "";
-      if (account.role === "store_owner") {
+      if (account.role === "program_owner") {
+        const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+        if (!selected || !previewStoreId || previewStoreId !== selected) return json({ error: "owner_preview_company_required" }, 403);
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(selected).first();
+        if (!previewStore) return json({ error: "company_not_found" }, 404);
+        storeId = previewStore.id;
+      } else if (account.role === "store_owner") {
         if (!selected) return json({ error: "company_selection_required" }, 400);
         const owned = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
         if (!owned) return json({ error: "company_membership_required" }, 403);
