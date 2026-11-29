@@ -16,7 +16,7 @@ export async function handleOwnerAdmin(request, env, url) {
     if (!permission || !programStaff.permissions.includes(permission)) return json(env, { error: "program_staff_permission_denied", permission: permission || null }, 403);
     owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true };
   }
-  if (!owner && !programStaff) return json(env, { error: "owner_session_required" }, 401);
+  if (!owner) return json(env, { error: "owner_session_required" }, 401);
 
   try {
     const path = url.pathname.replace(/\/+$/, "");
