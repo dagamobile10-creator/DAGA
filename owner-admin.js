@@ -20,6 +20,7 @@ export async function handleOwnerAdmin(request, env, url) {
 
   try {
     const path = url.pathname.replace(/\/+$/, "");
+    if (programStaff && path.startsWith("/owner/admin/program-team")) return json(env, { error: "program_owner_only" }, 403);
     if (path === "/owner/admin/support-contact" && request.method === "GET") {
       const row = await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first();
       return json(env,{ok:true,whatsapp:row?.setting_value||""});
