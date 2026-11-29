@@ -609,7 +609,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),role=String(b.role||"");
       if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["manager","employee"].includes(role))return json(env,{error:"valid_name_email_and_program_role_required"},400);
       const checked=validateProgramPermissions(b.permissions);if(!checked.ok)return json(env,{error:checked.error},400);
-      if(await db.prepare("SELECT id FROM daga_program_staff WHERE lower(email)=?").bind(email).first())return json(env,{error:"program_team_email_already_exists"},409);
+      if(await db.prepare("SELECT id FROM daga_program_staff WHERE lower(email)=? AND status<>'deleted'").bind(email).first())return json(env,{error:"program_team_email_already_exists"},409);
       const id=crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
       await db.prepare("INSERT INTO daga_program_staff (id,display_name,email,program_role,status,permissions_json,invite_token_hash,invite_expires_at,invited_at,created_at,updated_at,created_by) VALUES (?,?,?,?,'invited',?,?,?,?,?,?,?)").bind(id,name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,now,owner.id).run();
       try{
