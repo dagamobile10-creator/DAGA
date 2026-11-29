@@ -9,7 +9,7 @@ export async function handleShopAuth(request, env, url) {
   const routes = new Set([
     "/api/shop/registration/start", "/api/shop/registration/verify",
     "/api/shop/auth/setup/start", "/api/shop/auth/setup/verify",
-    "/api/shop/auth/login", "/api/shop/auth/me", "/api/shop/auth/logout", "/api/shop/auth/recovery/start", "/api/shop/auth/recovery/complete"
+    "/api/shop/auth/login", "/api/shop/auth/me", "/api/shop/auth/portal", "/api/shop/auth/logout", "/api/shop/auth/recovery/start", "/api/shop/auth/recovery/complete"
   ]);
   if (!routes.has(path)) return null;
   if (request.method === "OPTIONS") return new Response(null, {status:204,headers:cors(env)});
@@ -23,7 +23,8 @@ export async function handleShopAuth(request, env, url) {
     if (path === "/api/shop/auth/login" && request.method === "POST") return await login(request,env,db);
     if (path === "/api/shop/auth/recovery/start" && request.method === "POST") return await recoveryStart(request,env,db);
     if (path === "/api/shop/auth/recovery/complete" && request.method === "POST") return await recoveryComplete(request,env,db);
-    if (path === "/api/shop/auth/me" && request.method === "GET") return await me(request,env,db);
+    if (path === "/api/shop/auth/me" && request.method === "GET") return await me(request,env,db,false);
+    if (path === "/api/shop/auth/portal" && request.method === "GET") return await me(request,env,db,true);
     if (path === "/api/shop/auth/logout" && request.method === "POST") return await logout(request,env,db);
     return json(env,{error:"method_not_allowed"},405);
   } catch (e) {
@@ -39,15 +40,14 @@ async function registrationStart(request,env,db){
   const ip=request.headers.get("CF-Connecting-IP")||"unknown";
   if(!await rateLimit(db,env,"shop-register-ip:"+ip,8,3600)||!await rateLimit(db,env,"shop-register-email:"+email,3,3600))return json(env,{error:"rate_limited"},429);
   if(name.length<2||owner.length<2||!validEmail(email))return json(env,{error:"valid_shop_owner_name_and_email_required"},400);
-  if(contactPhone&&contactPhone.replace(/[^0-9]/g,"").length<10)return json(env,{error:"valid_optional_company_contact_phone_required"},400);
-  const existing=await db.prepare("SELECT a.id,a.public_id,a.status AS account_status,a.store_id,s.id AS archived_store_id,s.owner_list_removed_at,s.status AS store_status,EXISTS(SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) AS has_active_subscription FROM daga_accounts a LEFT JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' LIMIT 1").bind(new Date().toISOString(),new Date().toISOString(),email).first();
-  if(existing&&(!existing.archived_store_id||!["approved","suspended"].includes(existing.account_status)||!["approved","suspended"].includes(existing.store_status)||Number(existing.has_active_subscription||0)===1))return json(env,{error:"account_email_already_exists"},409);
+  if(!/^\+?[0-9]{10,15}$/.test(contactPhone))return json(env,{error:"valid_shop_whatsapp_required"},400);
+  if(await db.prepare("SELECT id FROM daga_accounts WHERE lower(email)=? LIMIT 1").bind(email).first())return json(env,{error:"account_email_already_exists"},409);
   const code=digits(),id=crypto.randomUUID(),now=new Date(),expires=new Date(now.getTime()+OTP_TTL_SECONDS*1000).toISOString();
   const [codeHash,destinationHash]=await Promise.all([sha(id+":"+code+":"+env.DAGA_OTP_PEPPER),sha("email:"+email)]);
   const internalIdentity="request:"+crypto.randomUUID();
   await db.prepare("INSERT INTO daga_shop_registration_challenges (id,email,owner_name,shop_name,contact_phone,internal_identity,destination_hash,code_hash,expires_at) VALUES (?,?,?,?,?,?,?,?,?)")
     .bind(id,email,owner,name,contactPhone,internalIdentity,destinationHash,codeHash,expires).run();
-  try { await sendEmail(env,email,"DAGA shop registration verification","<p>Your DAGA company registration code is <strong>"+code+"</strong>.</p><p>It expires in 10 minutes. The company remains pending until app-owner approval.</p>"); }
+  try { await sendEmail(env,email,"DAGA shop registration verification","<p>Your DAGA shop registration code is <strong>"+code+"</strong>.</p><p>It expires in 10 minutes. The shop remains pending until app-owner approval.</p>"); }
   catch(e){await db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=? WHERE id=?").bind(new Date().toISOString(),id).run();const diagnostic={error:"verification_delivery_failed"};if(Number.isInteger(e?.providerStatus))diagnostic.providerStatus=e.providerStatus;if(typeof e?.providerCode==="string")diagnostic.providerCode=e.providerCode;return json(env,diagnostic,502);}
   return json(env,{ok:true,emailMasked:maskEmail(email),expiresInSeconds:OTP_TTL_SECONDS});
 }
@@ -61,30 +61,17 @@ async function registrationVerify(request,env,db){
   if(!ch)return json(env,{error:"invalid_expired_or_used_verification_code"},400);
   const claimed=await db.prepare("UPDATE daga_shop_registration_challenges SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5 AND expires_at>? RETURNING attempts").bind(ch.id,new Date().toISOString()).first();
   if(!claimed||!same(await sha(ch.id+":"+code+":"+env.DAGA_OTP_PEPPER),ch.code_hash))return json(env,{error:"invalid_expired_or_used_verification_code"},400);
-  const now=new Date().toISOString(),internalIdentity="internal:"+crypto.randomUUID();
-  const existing=await db.prepare("SELECT a.id,a.public_id,a.status AS account_status,a.store_id,s.id AS archived_store_id,s.owner_list_removed_at,s.status AS store_status,EXISTS(SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) AS has_active_subscription FROM daga_accounts a LEFT JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' LIMIT 1").bind(now,now,email).first();
-  const accountId=existing?.id||crypto.randomUUID(),storeId=existing?.archived_store_id||crypto.randomUUID();
-  const userPublicId=existing?.public_id||"DAGA-USER-"+accountId.replace(/-/g,"").toUpperCase(),storePublicId=existing?.archived_store_id?(await db.prepare("SELECT public_id FROM daga_stores WHERE id=?").bind(storeId).first())?.public_id:"DAGA-SHOP-"+storeId.replace(/-/g,"").toUpperCase();
-  if(existing&&(!existing.archived_store_id||!["approved","suspended"].includes(existing.account_status)||!["approved","suspended"].includes(existing.store_status)||Number(existing.has_active_subscription||0)===1))return json(env,{error:"account_email_already_exists"},409);
+  const now=new Date().toISOString(),accountId=crypto.randomUUID(),storeId=crypto.randomUUID();
+  const userPublicId="DAGA-USER-"+accountId.replace(/-/g,"").toUpperCase(),storePublicId="DAGA-SHOP-"+storeId.replace(/-/g,"").toUpperCase();
+  const internalIdentity="internal:"+crypto.randomUUID();
   try {
-    const statements=[
-      db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=?,claim_id=? WHERE id=? AND consumed_at IS NULL").bind(now,accountId,ch.id)
-    ];
-    if(existing){
-      statements.push(
-        db.prepare("UPDATE daga_accounts SET display_name=?,status='pending',email_verified_at=?,updated_at=? WHERE id=? AND role='store_owner' AND status IN ('approved','suspended') AND NOT EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.account_id=daga_accounts.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?)").bind(ch.owner_name,now,now,accountId,now,now),
-        db.prepare("UPDATE daga_stores SET display_name=?,contact_phone=?,status='pending',onboarding_status='pending',onboarding_order_id=NULL,onboarding_payment_method_id=NULL,onboarding_offer_name=NULL,owner_list_removed_at=NULL,updated_at=? WHERE id=? AND owner_account_id=? AND status IN ('approved','suspended') AND NOT EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=daga_stores.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?)").bind(ch.shop_name,ch.contact_phone,now,storeId,accountId,now,now)
-      );
-    }else{
-      statements.push(
-        db.prepare("INSERT INTO daga_accounts (id,public_id,email,display_name,role,status,store_id,email_verified_at,created_at,updated_at) VALUES (?,?,?,?,'store_owner','pending',?,?,?,?)").bind(accountId,userPublicId,email,ch.owner_name,storeId,now,now,now),
-        db.prepare("INSERT INTO daga_stores (id,public_id,owner_account_id,legal_identity,display_name,contact_phone,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(storeId,storePublicId,accountId,internalIdentity,ch.shop_name,ch.contact_phone,now,now)
-      );
-    }
-    const results=await db.batch(statements);
-    if(existing&&(Number(results?.[1]?.meta?.changes||0)!==1||Number(results?.[2]?.meta?.changes||0)!==1))return json(env,{error:"shop_registration_conflict_retry"},409);
+    await db.batch([
+      db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=?,claim_id=? WHERE id=? AND consumed_at IS NULL").bind(now,accountId,ch.id),
+      db.prepare("INSERT INTO daga_accounts (id,public_id,email,display_name,role,status,store_id,email_verified_at,created_at,updated_at) VALUES (?,?,?,?,'store_owner','pending',?,?,?,?)").bind(accountId,userPublicId,email,ch.owner_name,storeId,now,now,now),
+      db.prepare("INSERT INTO daga_stores (id,public_id,owner_account_id,legal_identity,display_name,contact_phone,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)").bind(storeId,storePublicId,accountId,internalIdentity,ch.shop_name,ch.contact_phone,now,now)
+    ]);
   } catch(_) {return json(env,{error:"shop_registration_conflict"},409);}
-  return json(env,{ok:true,status:"pending",message:"تم تأكيد البريد. طلب الشركة اتبعت لمالك التطبيق للموافقة المبدئية. هيوصلك تنبيه بعد القرار."},201);
+  return json(env,{ok:true,status:"pending",message:"تم تأكيد البريد. طلب المحل اتبعت لمالك التطبيق للموافقة المبدئية. هيوصلك تنبيه بعد القرار."},201);
 }
 
 async function setupStart(request,env,db){
@@ -127,20 +114,10 @@ async function login(request,env,db){
   const email=normalizeEmail(b.email),password=String(b.password||"");
   if(!validEmail(email)||password.length>128)return json(env,{error:"invalid_credentials"},401);
   if(!await rateLimit(db,env,"shop-login:"+email+":"+(request.headers.get("CF-Connecting-IP")||"unknown"),8,900))return json(env,{error:"rate_limited"},429);
-  const now=new Date().toISOString();
-  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' AND a.status='approved' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(email,now,now).first();
-  if(!account)return json(env,{error:"invalid_credentials"},401);
+  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id WHERE lower(a.email)=? LIMIT 1").bind(email).first();
+  if(!account||account.role!=="store_owner"||account.status!=="approved")return json(env,{error:account&&account.status==="pending"?"shop_pending_approval":"invalid_credentials"},401);
   const attempt=await passwordHash(password,account.password_salt,Number(account.password_iterations)||ITERATIONS);
   if(!same(attempt,account.password_hash))return json(env,{error:"invalid_credentials"},401);
-  const store=await db.prepare("SELECT id,status,owner_list_removed_at FROM daga_stores WHERE id=? AND owner_account_id=? LIMIT 1").bind(account.store_id,account.id).first();
-  if(!store||store.owner_list_removed_at||store.status!=="approved"){
-    const now=new Date().toISOString();
-    await db.batch([
-      db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id=? AND role='store_owner'").bind(now,account.id),
-      db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL").bind(now,account.id)
-    ]);
-    return json(env,{error:"company_access_revoked",message:"تم إيقاف الوصول لهذه الشركة. تواصل مع مالك التطبيق."},403);
-  }
   const session=await createSession(db,account.id);
   return json(env,{ok:true,account:{id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email)},sessionToken:session.token,expiresAt:session.expiresAt});
 }
@@ -177,22 +154,38 @@ async function recoveryComplete(request,env,db){
   ]);
   return json(env,{ok:true,message:"تم تغيير كلمة المرور وإلغاء الجلسات السابقة."});
 }
-async function me(request,env,db){
+async function me(request,env,db,allowCheckoutWithoutSubscription=false){
   const account=await authenticatedAccount(request,db);
-  if(!account||account.role!=="store_owner"||account.status!=="approved")return json(env,{error:"authentication_required"},401);
-  const now=new Date().toISOString();
-  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
+  if(!account||account.status!=="approved")return json(env,{error:"authentication_required"},401);
+  if(account.role==="manager"||account.role==="employee"){
+    const now=new Date().toISOString();
+    const member=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.archived_at IS NULL AND s.id=? LIMIT 1").bind(account.id,account.store_id).first();
+    if(!member)return json(env,{error:"active_company_membership_required"},403);
+    const entitlement=await db.prepare("SELECT e.id,p.features_json FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(member.id,now,now).first();
+    if(!entitlement)return json(env,{error:"active_store_subscription_required"},403);
+    let permissions={};try{permissions=JSON.parse(member.permissions_json||"{}");}catch(_){}
+    let features={};try{features=JSON.parse(entitlement.features_json||"{}");}catch(_){}
+    const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? LIMIT 1").bind(member.id,now,now).first();
+    const liveLedger=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(member.id).first();
+    const support=await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp_e164'").first();
+    return json(env,{ok:true,account:{id:account.id,role:member.role,displayName:account.display_name,emailMasked:maskEmail(account.email)},supportWhatsApp:support?.setting_value||"201020124846",shops:[{id:member.id,publicId:member.public_id,displayName:member.display_name,role:member.role,permissions,ledgerEnabled:true,smartAssistantEnabled:Boolean(features.smartAssistantEnabled===true||features.tier==="smart"),historyEnabled:Boolean(features.historyEnabled===true||features.tier==="smart"),liveDagaEnabled:Boolean(liveEntitlement),liveWordsRemaining:Math.max(0,Number(liveLedger?.remaining||0))}]});
+  }
+  if(account.role!=="store_owner")return json(env,{error:"authentication_required"},401);
+  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND archived_at IS NULL").bind(account.store_id,account.id).first();
   if(!store)return json(env,{error:"shop_not_approved"},403);
-  const entitlement=await db.prepare("SELECT e.id,p.name,p.features_json FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
-  if(!entitlement)return json(env,{error:"company_subscription_inactive"},403);
-  const liveWordBalance=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(store.id).first();
-  const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE account_id=? AND store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? ORDER BY starts_at DESC,created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
+  const now=new Date().toISOString();
+  const entitlement=await db.prepare("SELECT e.id,p.features_json FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? LIMIT 1").bind(account.id,store.id,now,now).first();
+   if(!entitlement&&!allowCheckoutWithoutSubscription)return json(env,{error:"active_store_subscription_required",message:"لازم الاشتراك يكون مدفوع ومعتمد من مالك التطبيق قبل دخول دفتر المحل."},403);
+  const liveEntitlement=await db.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' WHERE e.account_id=? AND e.store_id=? AND e.service='live_daga' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? LIMIT 1").bind(account.id,store.id,now,now).first();
+  const liveWordLedger=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(store.id).first();
+  const liveWordsRemaining=Math.max(0,Number(liveWordLedger?.remaining||0));
   let features={};try{features=JSON.parse(entitlement?.features_json||"{}");if(!features||typeof features!=="object"||Array.isArray(features))features={};}catch(_){features={};}
-  const ownerPreview=account.programOwnerPreview===true;
-  const storeEnabled=Boolean(entitlement)||ownerPreview;
-  const company={id:store.id,publicId:store.public_id,displayName:store.display_name,role:"store_owner",permissions:{},ledgerEnabled:storeEnabled,smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
-  const publicAccount={id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email),publicId:store.public_id};
-  return json(env,{ok:true,account:publicAccount,companies:[company],shops:[company]});
+  const smartAssistantEnabled=Boolean(entitlement&&(features.smartAssistantEnabled===true||features.tier==="smart"));
+  const historyEnabled=Boolean(entitlement&&(features.historyEnabled===true||features.tier==="smart"));
+  const columnRows=await db.prepare("SELECT scope,store_id,stable_key,display_name,is_enabled FROM daga_column_definitions WHERE is_enabled=1 AND (scope='system_default' OR (scope='store' AND store_id=?)) ORDER BY CASE scope WHEN 'system_default' THEN 0 ELSE 1 END").bind(store.id).all();
+  const columnDefinitions=columnRows.results||[];
+  const support=await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp_e164'").first();
+  return json(env,{ok:true,account:{id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email)},supportWhatsApp:support?.setting_value||"201020124846",shops:[{id:store.id,publicId:store.public_id,displayName:store.display_name,role:"store_owner",permissions:{},ledgerEnabled:Boolean(entitlement),smartAssistantEnabled,historyEnabled,liveDagaEnabled:Boolean(liveEntitlement),liveWordsRemaining,columnDefinitions}]});
 }
 
 async function logout(request,env,db){
