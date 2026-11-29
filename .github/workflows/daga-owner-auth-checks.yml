@@ -101,6 +101,27 @@ jobs:
         run: node --input-type=module --check < shop-auth.js
       - name: Check program team module syntax
         run: node --input-type=module --check < program-team.js
+      - name: Guard isolated app-team permissions and owner boundaries
+        run: |
+          python3 - <<'PY'
+          admin = open("owner-admin.js", encoding="utf-8").read()
+          team = open("program-team.js", encoding="utf-8").read()
+          owner = open("owner-console.html", encoding="utf-8").read()
+          worker = open("worker.js", encoding="utf-8").read()
+          checks = {
+              "staff authentication is separate from company accounts": "authenticatedProgramStaff" in admin and "daga_program_staff_sessions" in team,
+              "staff permissions are checked server-side": "programStaffPermissionFor" in admin and "program_staff_permission_denied" in admin,
+              "team management remains owner-only": 'path.startsWith("/owner/admin/program-team")' in admin and "program_owner_only" in admin,
+              "owner can change staff role and permissions": "program_role=COALESCE(?,program_role)" in admin and "validateProgramPermissions(b.permissions)" in admin,
+              "staff actions have a separate audit trail": "daga_program_staff_audit_log" in admin,
+              "owner console exposes app-team management": "إدارة فريق التطبيق" in owner and "data-team-permissions" in owner and "data-team-role" in owner,
+              "team portal calls scoped owner-admin routes": "/owner/admin/plans" in worker and "/owner/admin/payments" in worker and "/owner/admin/knowledge" in worker,
+              "staff portal supports independent sign-in and activation": "/team/auth/login" in team and "/team/auth/activate" in team,
+          }
+          for name, ok in checks.items():
+              print(("PASS" if ok else "FAIL") + ": " + name)
+          assert all(checks.values()), "App-team permission boundary guard failed"
+          PY
       - name: Run shop self-registration regression tests
         run: python3 tests/test_shop_self_registration.py
       - name: Run LIVE DAGA quota debit regression tests
