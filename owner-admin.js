@@ -12,7 +12,7 @@ export async function handleOwnerAdmin(request, env, url) {
   if (!owner) {
     programStaff = await authenticatedProgramStaff(request, db);
     if (!programStaff) return json(env, { error: "owner_session_required" }, 401);
-    const permission = programStaffPermissionFor(url.pathname.replace(/\\/+$/, ""), request.method);
+    const permission = programStaffPermissionFor(url.pathname.replace(/\/+$/, ""), request.method);
     if (!permission || !programStaff.permissions.includes(permission)) return json(env, { error: "program_staff_permission_denied", permission: permission || null }, 403);
     owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true };
   }
