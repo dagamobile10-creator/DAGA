@@ -90,7 +90,7 @@ async function ensure(db){
  await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_program_staff_sessions_token ON daga_program_staff_sessions(token_hash,revoked_at,expires_at)").run();
 }
 function validPassword(p){return typeof p==="string"&&p.length>=14&&p.length<=128&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)}
-function emailValid(x){return x.length<=254&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x)}
+function emailValid(x){return x.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)}
 async function derive(p,salt,iterations){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations,hash:"SHA-256"},k,256);return hex(new Uint8Array(b))}
 async function hash(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return hex(new Uint8Array(b))}
 function hex(b){return [...b].map(x=>x.toString(16).padStart(2,"0")).join("")}
