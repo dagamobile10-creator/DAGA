@@ -689,7 +689,13 @@ async function ensureKnowledgeTable(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_knowledge_active_updated ON daga_knowledge_entries (is_active, updated_at)").run();
 }
 async function audit(db,actor,action,targetType,targetId,details){
-  try{await db.prepare("INSERT INTO daga_audit_log (actor_account_id,action,target_type,target_id,details_json) VALUES (?,?,?,?,?)").bind(actor,action,targetType,targetId,JSON.stringify(details||{}).slice(0,4000)).run()}catch(_){}
+  const payload=JSON.stringify(details||{}).slice(0,4000);
+  try{
+    const account=await db.prepare("SELECT id FROM daga_accounts WHERE id=?").bind(actor).first();
+    if(account){await db.prepare("INSERT INTO daga_audit_log (actor_account_id,action,target_type,target_id,details_json) VALUES (?,?,?,?,?)").bind(actor,action,targetType,targetId,payload).run();return;}
+    await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_audit_log (id TEXT PRIMARY KEY,actor_staff_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT,details_json TEXT NOT NULL,created_at TEXT NOT NULL)").run();
+    await db.prepare("INSERT INTO daga_program_staff_audit_log (id,actor_staff_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),actor,action,targetType,targetId,payload,new Date().toISOString()).run();
+  }catch(_){}
 }
 function json(env,data,status=200){return new Response(JSON.stringify(data),{status,headers:cors(env,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"})})}
 function cors(env,extra={}){const allowed=String(env.DAGA_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);const origin=allowed.includes("*")?"*":allowed.length===1?allowed[0]:"";return {...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600","Vary":"Origin",...extra}}
