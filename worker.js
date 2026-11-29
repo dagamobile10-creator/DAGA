@@ -1,6 +1,5 @@
 import { handleOwnerAuth } from "./owner-auth.js";
 import { handleOwnerAdmin } from "./owner-admin.js";
-import { handleProgramTeam } from "./program-team.js";
 import { handleCompanyInvitations } from "./company-invitations.js";
 import { handleCompanyOrders } from "./company-orders.js";
 import { handleShopAuth } from "./shop-auth.js";
@@ -8,57 +7,14 @@ import { authenticatedAccount } from "./owner-auth.js";
 import inviteHtml from "./invite/index.html";
 import shopPortalHtml from "./company/portal.html";
 import shopDashboardHtml from "./shop-dashboard-v30.html";
+import liveAssistantHtml from "./index.html";
 import officialLandingHtml from "./go/index.html";
 import ownerConsoleHtml from "./owner-console.html";
-import liveDagaHtml from "./index.html";
-import entryHtml from "./entry/index.html";
-const programTeamPortalHtml = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فريق إدارة ضجّة</title><style>*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f1e8;font-family:Arial,sans-serif;padding:24px}.wrap{max-width:1160px;margin:22px auto}.topnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 22px}.topnav a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:10px 8px;border:1px solid #65512c;border-radius:12px;color:#e4c777;text-decoration:none;text-align:center;font-size:14px;background:#111}.card{background:#141414;border:1px solid #9c782f;border-radius:18px;padding:24px;margin:14px 0}h1,h2{color:#d8b45c}.role-pill{display:inline-block;padding:7px 13px;border:1px solid #9c782f;border-radius:30px;color:#e4c777;margin-left:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}.stat,.section-card{background:linear-gradient(145deg,#17150f,#10100e);border:1px solid #3a3123;border-radius:15px;padding:16px}.stat b{display:block;color:#e4c777;font-size:25px;margin-top:6px}.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.section-card h3{color:#e4c777;margin:0 0 8px}.section-card table{width:100%;border-collapse:collapse;font-size:12px}.section-card th,.section-card td{padding:8px;border-bottom:1px solid #383127;text-align:right;overflow-wrap:anywhere}.section-card .tablewrap{overflow:auto;max-width:100%}input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #8c713c;background:#090909;color:#fff}button{background:linear-gradient(90deg,#9a742b,#e5c875);color:#111;font-weight:bold;cursor:pointer}small,.muted{color:#aaa}.hidden{display:none}.item{border-bottom:1px solid #333;padding:12px 0}.error{color:#ff8888}.ok{color:#9fda9f}</style><div class="wrap"><nav class="topnav" aria-label="روابط التطبيق"><a href="/entry/">الصفحة الرئيسية</a><a href="/owner/">مالك التطبيق</a><a href="/company/">بوابة الشركة</a><a href="/">Live DAGA</a></nav><h1>فريق إدارة ضجّة</h1><p class="muted">لوحة إدارة التطبيق — بنفس هوية لوحة مالك التطبيق، وتظهر الأقسام وفق الدور والصلاحيات الممنوحة.</p><section class="card" id="login"><h2>تسجيل الدخول</h2><form id="loginForm"><input id="email" type="email" placeholder="البريد الإلكتروني" required><input id="password" type="password" placeholder="كلمة المرور" required><button>دخول</button></form><p id="loginMsg"></p><p><a href="#activate" style="color:#d8b45c">عندك دعوة؟ فعّل حسابك من هنا</a></p></section><section class="card hidden" id="activate"><h2>تفعيل دعوة الفريق</h2><form id="activateForm"><input id="actEmail" type="email" placeholder="البريد الإلكتروني الذي استقبل الدعوة" required><input id="inviteCode" placeholder="رمز التفعيل المكوّن من 6 أرقام" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required><input id="newPassword" type="password" minlength="14" placeholder="كلمة مرور جديدة (14 حرفًا على الأقل)" required><button>تفعيل الحساب</button></form><p class="muted">استخدم الرمز المرسل بالبريد. الرمز صالح لمدة 24 ساعة ولمرة واحدة.</p><p id="activateMsg"></p></section><section class="card hidden" id="dashboard"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2 id="welcome">لوحة الفريق</h2><button id="logout" style="width:auto">خروج</button></div><p id="role"></p><div id="panels"></div></section></div><script>
-const $=id=>document.getElementById(id),API=location.origin;let token=sessionStorage.getItem('dagaProgramTeamToken')||'';
-async function call(path,method='GET',data){const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Error([d.error,d.detail].filter(Boolean).join(' — ')||'تعذر تنفيذ الطلب');return d}
-function msg(id,t,ok=false){$(id).textContent=t;$(id).className=ok?'ok':'error'}
-function show(id){['login','activate','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-$('loginForm').onsubmit=async e=>{e.preventDefault();try{const d=await call('/team/auth/login','POST',{email:$('email').value,password:$('password').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);await dashboard()}catch(x){msg('loginMsg',x.message)}};
-$('activateForm').onsubmit=async e=>{e.preventDefault();try{const d=await call('/team/auth/activate','POST',{email:$('actEmail').value,code:$('inviteCode').value.trim().toUpperCase(),password:$('newPassword').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);msg('activateMsg','تم تفعيل الحساب بنجاح',true);await dashboard()}catch(x){msg('activateMsg',x.message)}};
-async function dashboard(){
- const d=await call('/team/auth/me');show('dashboard');
- $('welcome').textContent='DAGA — '+d.member.name;
- $('role').innerHTML='<span class="role-pill">'+(d.member.role==='manager'?'مدير إدارة التطبيق':'موظف إدارة التطبيق')+'</span><span class="muted">الصلاحيات الممنوحة من مالك التطبيق فقط</span>';
- const keys={overview:['الملخص','view_overview'],companies:['الشركات','manage_companies'],accounts:['الحسابات','manage_accounts'],plans:['الخطط','manage_plans'],payments:['المدفوعات','manage_payments'],offers:['العروض','manage_offers'],knowledge:['معرفة ضجّة','manage_knowledge'],audit:['سجل العمليات','view_audit']};
- const endpoints={overview:'/team/api/overview',companies:'/team/api/companies',accounts:'/team/api/accounts',plans:'/team/api/plans',payments:'/team/api/payments',offers:'/team/api/offers',knowledge:'/team/api/knowledge',audit:'/team/api/audit'};
- const labels={overview:['الشركات المسجلة','stores'],companies:['قائمة الشركات','items'],accounts:['حسابات التطبيق','items'],plans:['الخطط','items'],payments:['طلبات الدفع','items'],offers:['العروض','items'],knowledge:['قاعدة معرفة ضجّة','items'],audit:['آخر العمليات','items']};
- const host=$('panels');host.innerHTML='';
- const allowed=Object.entries(keys).filter(([key,pair])=>d.member.permissions.includes(pair[1]));
- const overview=allowed.some(x=>x[0]==='overview')?await call(endpoints.overview).catch(()=>null):null;
- if(overview){const stats=document.createElement('div');stats.className='stats';stats.innerHTML='<div class="stat"><span>الشركات</span><b>'+Number(overview.stores||0)+'</b></div><div class="stat"><span>مدفوعات معلقة</span><b>'+Number(overview.pendingPayments||0)+'</b></div><div class="stat"><span>الخطط النشطة</span><b>'+Number(overview.activePlans||0)+'</b></div>';host.append(stats);}
- const grid=document.createElement('div');grid.className='dashboard-grid';
- for(const [key,pair] of allowed){
-  if(key==='overview')continue;
-  const card=document.createElement('section');card.className='section-card';
-  const title=document.createElement('h3');title.textContent=labels[key][0];card.append(title);
-  const desc=document.createElement('p');desc.className='muted';desc.textContent='يعرض هذا القسم البيانات التي تسمح بها صلاحيات حسابك.';card.append(desc);
-  const result=document.createElement('div');result.className='result tablewrap';result.textContent='اضغط تحميل وتحديث لعرض البيانات.';card.append(result);
-  const btn=document.createElement('button');btn.type='button';btn.textContent='تحميل وتحديث';btn.onclick=async()=>{btn.disabled=true;try{const r=await call(endpoints[key]);const rows=r.items||[];if(!rows.length){result.textContent='لا توجد بيانات لعرضها.';return;}const cols=Object.keys(rows[0]).filter(x=>!['id','details_json','content'].includes(x)).slice(0,5);let html='<table><thead><tr>'+cols.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';for(const row of rows.slice(0,60)){html+='<tr>'+cols.map(x=>'<td>'+esc(row[x]===null?'—':row[x])+'</td>').join('')+'</tr>';}html+='</tbody></table>';result.innerHTML=html;}catch(err){result.textContent=err.message;}finally{btn.disabled=false;}};card.append(btn);grid.append(card);
- }
- if(!allowed.length){const empty=document.createElement('div');empty.className='section-card';empty.textContent='لا توجد صلاحيات مفعّلة لهذا الحساب. تواصل مع مالك التطبيق لتحديد الصلاحيات.';grid.append(empty);}
- host.append(grid);
-}
-function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('logout').onclick=async()=>{try{await call('/team/auth/logout','POST',{})}catch(_){}token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')};
-if(location.hash.startsWith('#activate')){show('activate');const q=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('email'))$('actEmail').value=q.get('email');if(q.get('code'))$('inviteCode').value=q.get('code');history.replaceState(null,'',location.pathname+'#activate');}else if(token)dashboard().catch(()=>{token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')});
-</script></html>`;
 const VOICE_ID = "NG9zqiTuEbX3Nw0gjYcc"; // Previous voice ID backup: PF3gVGPrCr6Dw1WaSSiy
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if ((url.pathname === "/" || url.pathname === "/portal" || url.pathname === "/portal/") && request.method === "GET") {
-      return new Response(entryHtml, { status: 200, headers: {
-        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
-        "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; script-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src data:; font-src https://fonts.gstatic.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
-      }});
-    }
 
     if ((url.pathname === "/go" || url.pathname === "/go/") && request.method === "GET") {
       return new Response(officialLandingHtml, {
@@ -72,28 +28,6 @@ export default {
       });
     }
 
-    if ((url.pathname === "/live" || url.pathname === "/live/") && request.method === "GET") {
-      return new Response(liveDagaHtml, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-store",
-          "Referrer-Policy": "no-referrer",
-          "X-Content-Type-Options": "nosniff",
-          "Permissions-Policy": "camera=(self), microphone=(self)",
-          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https: wss:; font-src 'self' data: https:; base-uri 'self'; frame-ancestors 'self' https://daga-app-staging.dagamobile10.workers.dev; form-action 'self'"
-        }
-      });
-    }
-
-    if ((url.pathname === "/team" || url.pathname === "/team/") && request.method === "GET") {
-      return new Response(ownerConsoleHtml, { status: 200, headers: {
-        "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
-        "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-      }});
-    }
-
     if ((url.pathname === "/owner" || url.pathname === "/owner/" || url.pathname === "/owner-console" || url.pathname === "/owner-console/") && request.method === "GET") {
       return new Response(ownerConsoleHtml, {
         status: 200,
@@ -102,7 +36,20 @@ export default {
           "Cache-Control": "no-store",
           "Referrer-Policy": "no-referrer",
           "X-Content-Type-Options": "nosniff",
-          "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+          "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        }
+      });
+    }
+
+    if ((url.pathname === "/assistant" || url.pathname === "/assistant/") && request.method === "GET") {
+      return new Response(liveAssistantHtml, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://esm.sh; worker-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         }
       });
     }
@@ -115,7 +62,7 @@ export default {
           "Cache-Control": "no-store",
           "Referrer-Policy": "no-referrer",
           "X-Content-Type-Options": "nosniff",
-          "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; frame-src 'self' https://daga-app-staging.dagamobile10.workers.dev; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+          "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         }
       });
     }
@@ -155,135 +102,6 @@ export default {
       return json({ error: "owner_auth_internal_error", ...(url.hostname === "daga-app-staging.dagamobile10.workers.dev" ? { diagnostic: error instanceof Error ? error.message.slice(0, 200) : "unknown_error" } : {}) }, 500);
     }
     if (ownerAuthResponse) return ownerAuthResponse;
-    if (url.pathname === "/api/company/dashboard-data" && (request.method === "GET" || request.method === "PUT")) {
-      const db = env.DAGA_APP_DB;
-      if (!db) return json({ error: "application_database_not_configured" }, 503);
-      const account = await authenticatedAccount(request, db);
-      if (!account || account.status !== "approved" || !["store_owner","manager","employee"].includes(account.role)) return json({ error: "company_session_required" }, 401);
-      let body = null;
-      if (request.method === "PUT") {
-        const parsed = await readBoundedJson(request, 1500000);
-        if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
-        body = parsed.value || {};
-      }
-      const selected = String((body && body.storeId) || url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || account.store_id || "").trim();
-      if (!selected) return json({ error: "company_selection_required" }, 400);
-      let store = null;
-      if (account.role === "store_owner") {
-        store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
-      } else {
-        store = await db.prepare("SELECT s.id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.store_id=? AND m.status='active' AND m.role=? AND s.status='approved'").bind(account.id, selected, account.role).first();
-      }
-      if (!store) return json({ error: "company_membership_required" }, 403);
-      if (request.method === "GET") {
-        const row = await db.prepare("SELECT snapshot_json,version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
-        if (!row) return json({ ok: true, storeId: store.id, snapshot: null, version: 0, updatedAt: null });
-        let snapshot;
-        try { snapshot = JSON.parse(row.snapshot_json); } catch (_) { return json({ error: "stored_dashboard_data_invalid" }, 500); }
-        return json({ ok: true, storeId: store.id, snapshot, version: Number(row.version || 0), updatedAt: row.updated_at || null });
-      }
-      const snapshot = body.snapshot;
-      if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) || !Array.isArray(snapshot.cols) || snapshot.cols.length < 2 || snapshot.cols.length > 30 || !Array.isArray(snapshot.ledger) || !Array.isArray(snapshot.closedDays)) return json({ error: "invalid_dashboard_snapshot" }, 400);
-      const serialized = JSON.stringify(snapshot);
-      if (serialized.length > 1400000 || snapshot.ledger.length > 20000 || snapshot.closedDays.length > 5000) return json({ error: "dashboard_snapshot_too_large" }, 413);
-      const now = new Date().toISOString();
-      await db.prepare("INSERT INTO daga_company_dashboard_data (store_id,snapshot_json,version,updated_by,updated_at) VALUES (?,?,1,?,?) ON CONFLICT(store_id) DO UPDATE SET snapshot_json=excluded.snapshot_json,version=daga_company_dashboard_data.version+1,updated_by=excluded.updated_by,updated_at=excluded.updated_at")
-        .bind(store.id, serialized, account.id, now).run();
-      const saved = await db.prepare("SELECT version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
-      return json({ ok: true, storeId: store.id, version: Number(saved?.version || 1), updatedAt: saved?.updated_at || now });
-    }
-    if (url.pathname === "/api/company/dashboard-layout" && request.method === "PUT") {
-      const db = env.DAGA_APP_DB;
-      if (!db) return json({ error: "application_database_not_configured" }, 503);
-      const account = await authenticatedAccount(request, db);
-      if (!account || account.status !== "approved" || account.role !== "store_owner") return json({ error: "store_owner_required" }, 403);
-      const parsed = await readBoundedJson(request, 120000);
-      if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
-      const body = parsed.value || {};
-      const selected = String(body.storeId || request.headers.get("X-DAGA-Company-ID") || "").trim();
-      if (!selected) return json({ error: "company_selection_required" }, 400);
-      const owned = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
-      if (!owned) return json({ error: "company_membership_required" }, 403);
-      const columns = body.columns;
-      if (!Array.isArray(columns) || columns.length < 2 || columns.length > 30) return json({ error: "invalid_dashboard_columns" }, 400);
-      const allowedRoles = new Set(["cards","balance","expenses","cash","accessory","custom"]);
-      const ids = new Set(), names = new Set();
-      const normalized = [];
-      for (const column of columns) {
-        if (!column || typeof column !== "object" || !allowedRoles.has(String(column.role || ""))) return json({ error: "invalid_dashboard_column" }, 400);
-        const id = String(column.id || "").trim(), name = String(column.name || "").trim();
-        if (!id || id.length > 160 || !name || name.length > 60 || ids.has(id) || names.has(name.toLocaleLowerCase())) return json({ error: "invalid_or_duplicate_dashboard_column" }, 400);
-        ids.add(id); names.add(name.toLocaleLowerCase());
-        const entries = Array.isArray(column.entries) ? column.entries : [];
-        if (entries.length > 500) return json({ error: "too_many_dashboard_entries" }, 400);
-        const entryIds = new Set();
-        const safeEntries = [];
-        for (const entry of entries) {
-          if (!entry || typeof entry !== "object") return json({ error: "invalid_dashboard_entry" }, 400);
-          const entryName = String(entry.name || "").trim();
-          if (!entryName || entryName.length > 120) return json({ error: "invalid_dashboard_entry" }, 400);
-          const requestedEntryId = String(entry.id || "").trim();
-          if (requestedEntryId.length > 180) return json({ error: "invalid_dashboard_entry_id" }, 400);
-          let entryId = requestedEntryId || ("entry-" + id + "-" + safeEntries.length);
-          const baseEntryId = entryId;
-          let duplicateSuffix = 1;
-          while (entryIds.has(entryId)) entryId = (baseEntryId.slice(0, 160) + "-" + duplicateSuffix++);
-          entryIds.add(entryId);
-          const treatment = entry.treatment == null ? null : String(entry.treatment);
-          if (treatment && !["asset","other_company","service"].includes(treatment)) return json({ error: "invalid_dashboard_entry_treatment" }, 400);
-          safeEntries.push({ id: entryId, key: String(entry.key || entryId).slice(0,180), name: entryName, enabled: entry.enabled !== false, treatment, linkedCompany: String(entry.linkedCompany || "").slice(0,120) });
-        }
-        normalized.push({ id, key: String(column.key || id).slice(0,160), name, role: String(column.role), enabled: true, entries: safeEntries });
-      }
-      if (!normalized.some(c => c.role === "cards") || !normalized.some(c => c.role === "balance")) return json({ error: "required_accounting_columns_missing" }, 400);
-      const layout = { version: 1, columns: normalized };
-      const layoutJson = JSON.stringify(layout);
-      const now = new Date().toISOString();
-      const existing = await db.prepare("SELECT id,version FROM daga_dashboard_layouts WHERE scope='store' AND store_id=?").bind(owned.id).first();
-      const layoutId = existing?.id || crypto.randomUUID();
-      const version = Number(existing?.version || 0) + 1;
-      await db.prepare("INSERT INTO daga_dashboard_layouts (id,scope,store_id,layout_json,version,updated_by,updated_at) VALUES (?,'store',?,?,?,?,?) ON CONFLICT(store_id) WHERE scope='store' DO UPDATE SET layout_json=excluded.layout_json,version=excluded.version,updated_by=excluded.updated_by,updated_at=excluded.updated_at")
-        .bind(layoutId, owned.id, layoutJson, version, account.id, now).run();
-      await db.prepare("INSERT INTO daga_dashboard_layout_versions (id,layout_id,version,layout_json,changed_by,change_note,created_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(), layoutId, version, layoutJson, account.id, "Company dashboard columns updated", now).run();
-      return json({ ok: true, storeId: owned.id, scope: "store", layout, version, updatedAt: now });
-    }
-    if (url.pathname === "/api/company/dashboard-layout" && request.method === "GET") {
-      const db = env.DAGA_APP_DB;
-      if (!db) return json({ error: "application_database_not_configured" }, 503);
-      const account = await authenticatedAccount(request, db);
-      if (!account || account.status !== "approved") return json({ error: "company_session_required" }, 401);
-      const selected = String(url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || "").trim();
-      let storeId = "";
-      if (account.role === "program_owner") {
-        const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
-        if (!selected || !previewStoreId || previewStoreId !== selected) return json({ error: "owner_preview_company_required" }, 403);
-        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(selected).first();
-        if (!previewStore) return json({ error: "company_not_found" }, 404);
-        storeId = previewStore.id;
-      } else if (account.role === "store_owner") {
-        if (!selected) return json({ error: "company_selection_required" }, 400);
-        const owned = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
-        if (!owned) return json({ error: "company_membership_required" }, 403);
-        storeId = owned.id;
-      } else if (["manager","employee"].includes(account.role)) {
-        if (!selected) return json({ error: "company_selection_required" }, 400);
-        const membership = await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.store_id=? AND m.status='active' AND m.role=? AND s.status='approved'").bind(account.id,selected,account.role).first();
-        if (!membership) return json({ error: "company_membership_required" }, 403);
-        storeId = membership.store_id;
-      } else return json({ error: "company_membership_required" }, 403);
-      let row = await db.prepare("SELECT id,layout_json,version,updated_at FROM daga_dashboard_layouts WHERE scope='store' AND store_id=?").bind(storeId).first();
-      let effectiveScope = "store";
-      if (!row) {
-        row = await db.prepare("SELECT id,layout_json,version,updated_at FROM daga_dashboard_layouts WHERE scope='global' AND store_id IS NULL").first();
-        effectiveScope = "global";
-      }
-      let layout = null;
-      if (row) { try { layout = JSON.parse(row.layout_json); } catch (_) { return json({ error: "stored_layout_invalid" }, 500); } }
-      return json({ ok: true, storeId, scope: effectiveScope, layout, version: Number(row?.version || 0), updatedAt: row?.updated_at || null });
-    }
-    const programTeamResponse = await handleProgramTeam(request, env, url);
-    if (programTeamResponse) return programTeamResponse;
     const shopAuthResponse = await handleShopAuth(request, env, url);
     if (shopAuthResponse) return shopAuthResponse;
     const ownerAdminResponse = await handleOwnerAdmin(request, env, url);
@@ -328,23 +146,22 @@ export default {
         // When enabled, persistent memory is bound to the verified server-side account.
         // Never trust a caller-supplied userId as proof of memory ownership.
         let userId;
-        if (String(env.DAGA_MEMORY_REQUIRE_AUTH || "").toLowerCase() === "true") {
-          if (!env.DAGA_APP_DB) return json({ error: "authenticated_memory_not_configured" }, 503);
-          const account = await authenticatedAccount(request, env.DAGA_APP_DB);
-          if (!account || account.status !== "approved" || account.role === "program_owner") {
-            return json({ error: "authenticated_account_required" }, 401);
-          }
-          userId = String(account.id || "").trim();
-        } else {
-          // Temporary compatibility mode for the existing anonymous LIVE DAGA client.
-          // Disable after the client has a supported sign-in and one-time memory-claim flow.
-          userId = String(url.searchParams.get("userId") || (request.method === "POST" ? body?.userId : "") || "").trim();
+        // Persistent memory is always scoped to a verified, approved shop account.
+        // Caller-supplied userId values are never accepted as authentication.
+        if (!env.DAGA_APP_DB) return json({ error: "authenticated_memory_not_configured" }, 503);
+        const account = await authenticatedAccount(request, env.DAGA_APP_DB);
+        if (!account || account.status !== "approved" || account.role === "program_owner") {
+          return json({ error: "authenticated_account_required" }, 401);
         }
+        if (!account.store_id) return json({error:"approved_shop_account_required"},401);
+        const memoryNow = new Date().toISOString();
+        const smartPlan = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND (json_extract(p.features_json,'$.tier')='smart' OR json_extract(p.features_json,'$.smartAssistantEnabled')=1) LIMIT 1").bind(account.id, account.store_id, memoryNow, memoryNow).first();
+        if (!smartPlan) return json({error:"smart_store_subscription_required"},402);
+        userId = String(account.id || "").trim();
         if (!/^[a-f0-9-]{32,36}$/i.test(userId)) return json({ error: "valid_user_identity_required" }, 400);
-        const memoryDb = env.DAGA_MEMORY_DB || env.DAGA_APP_DB;
-        if (!memoryDb) return json({ error: "persistent_memory_not_configured" }, 503);
+        if (!env.DAGA_MEMORY_DB) return json({ error: "persistent_memory_not_configured" }, 503);
         if (request.method === "GET") {
-          const row = await memoryDb.prepare("SELECT profile_json, history_json, updated_at FROM daga_user_memory WHERE user_id = ?").bind(userId).first();
+          const row = await env.DAGA_MEMORY_DB.prepare("SELECT profile_json, history_json, updated_at FROM daga_user_memory WHERE user_id = ?").bind(userId).first();
           return json({ ok: true, persistent: true, memory: row ? { profile: JSON.parse(row.profile_json || "{}"), history: JSON.parse(row.history_json || "[]"), updatedAt: row.updated_at } : { profile: {}, history: [], updatedAt: null } });
         }
         const profile = body?.profile && typeof body.profile === "object" && !Array.isArray(body.profile) ? body.profile : {};
@@ -353,7 +170,7 @@ export default {
         let history = Array.isArray(body?.history) ? body.history.filter(x => x && ["user", "assistant"].includes(x.role) && typeof x.content === "string").slice(-100).map(x => ({ role: x.role, content: x.content.slice(0, 2000) })) : [];
         while (history.length && JSON.stringify(history).length > 120000) history.shift();
         const now = new Date().toISOString();
-        await memoryDb.prepare("INSERT INTO daga_user_memory (user_id, profile_json, history_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET profile_json=excluded.profile_json, history_json=excluded.history_json, updated_at=excluded.updated_at").bind(userId, profileJson, JSON.stringify(history), now).run();
+        await env.DAGA_MEMORY_DB.prepare("INSERT INTO daga_user_memory (user_id, profile_json, history_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET profile_json=excluded.profile_json, history_json=excluded.history_json, updated_at=excluded.updated_at").bind(userId, profileJson, JSON.stringify(history), now).run();
         return json({ ok: true, persistent: true, updatedAt: now });
       } catch (error) {
         return json({ error: "memory_storage_failed" }, 500);
@@ -371,7 +188,7 @@ export default {
         if (!response.ok) return json({ error: "liveavatar_avatar_lookup_failed", status: response.status }, response.status);
         const avatars = data?.data?.results || [];
         const active = avatars.filter(a => a.status === "ACTIVE");
-        let publicActiveCount = 0, publicHasDaga = false;
+        let publicActiveCount = 0;
         try {
           const publicResponse = await fetch("https://api.liveavatar.com/v1/avatars/public?page=1&page_size=100", {
             headers: { "X-API-KEY": env.LIVEAVATAR_API_KEY, "Accept": "application/json" },
@@ -379,28 +196,30 @@ export default {
           });
           if (publicResponse.ok) {
             const publicData = await publicResponse.json();
-            const publicActive = (publicData?.data?.results || []).filter(a => a.status === "ACTIVE" && !a.is_expired);
-            publicActiveCount = publicActive.length;
-            publicHasDaga = publicActive.some(a => /daga|ضجه|ضجّة|\bmh\b|محمد\s*حامد/i.test(String(a.name || "")));
+            publicActiveCount = (publicData?.data?.results || []).filter(a => a.status === "ACTIVE" && !a.is_expired).length;
           }
         } catch (_) {}
-        const privateHasDaga = active.some(a => /daga|ضجه|ضجّة|\bmh\b|محمد\s*حامد/i.test(String(a.name || "")));
-        return json({ ok: true, count: data?.data?.count ?? avatars.length, activeCount: active.length, hasActiveDaga: privateHasDaga || publicHasDaga, publicActiveCount });
+        return json({ ok: true, count: data?.data?.count ?? avatars.length, activeCount: active.length, hasActiveDaga: active.some(a => /daga|ضجه|ضجّة/i.test(String(a.name || ""))), publicActiveCount });
       } catch (_) { return json({ error: "liveavatar_lookup_failed" }, 502); }
     }
 
     if (url.pathname === "/liveavatar/token" && request.method === "POST") {
-      // This route exits before the shared chat/TTS gate, so authenticate and enforce LIVE DAGA entitlements here.
-      if (!env.DAGA_APP_DB) return json({ error: "authenticated_voice_not_configured" }, 503);
-      const account = await authenticatedAccount(request, env.DAGA_APP_DB);
-      if (!account || account.status !== "approved" || account.role === "program_owner") {
-        return json({ error: "authenticated_account_required" }, 401);
+      // This route returns a provider session token and exits before the shared chat/TTS gate below,
+      // so enforce the staged identity requirement here as well for every request.
+      {
+        if (!env.DAGA_APP_DB) return json({ error: "authenticated_voice_not_configured" }, 503);
+        const account = await authenticatedAccount(request, env.DAGA_APP_DB);
+        if (!account || account.status !== "approved" || account.role === "program_owner" || account.role !== "store_owner" || !account.store_id) {
+          return json({ error: "authenticated_account_required" }, 401);
+        }
+        const now = new Date().toISOString();
+        const smartPlan = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND (json_extract(p.features_json,'$.tier')='smart' OR json_extract(p.features_json,'$.smartAssistantEnabled')=1) LIMIT 1").bind(account.id, account.store_id, now, now).first();
+        if (!smartPlan) return json({ error: "smart_store_subscription_required" }, 402);
+        const liveEntitlement = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' WHERE e.account_id=? AND e.store_id=? AND e.service='live_daga' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? LIMIT 1").bind(account.id, account.store_id, now, now).first();
+        if (!liveEntitlement) return json({ error: "live_daga_subscription_required" }, 402);
+        const liveWords = await env.DAGA_APP_DB.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(account.store_id).first();
+        if (Number(liveWords?.remaining || 0) <= 0) return json({ error: "live_daga_quota_insufficient", remainingCharacters: 0 }, 402);
       }
-      const company = await resolveCompanyVoiceContext(env, account, request.headers.get("X-DAGA-Company-ID") || "");
-      if (company.error) return company.error;
-      if (company.role !== "store_owner" && company.permissions.useLiveDaga !== true) return json({ error: "company_voice_permission_denied", permission: "useLiveDaga" }, 403);
-      const words = await env.DAGA_APP_DB.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(company.storeId).first();
-      if (Number(words?.remaining || 0) <= 0) return json({ error: "live_daga_quota_insufficient", remainingCharacters: 0 }, 402);
       if (!env.LIVEAVATAR_API_KEY) return json({ error: "LIVEAVATAR_API_KEY secret is not configured" }, 503);
       try {
         let avatarId = String(env.LIVEAVATAR_AVATAR_ID || "").trim();
@@ -412,20 +231,7 @@ export default {
           const listData = await listResponse.json();
           if (!listResponse.ok) return json({ error: "liveavatar_avatar_lookup_failed", status: listResponse.status }, listResponse.status);
           const avatars = listData?.data?.results || [];
-          let chosen = avatars.find(a => /daga|ضجه|ضجّة|\bmh\b|محمد\s*حامد/i.test(String(a.name || "")) && a.status === "ACTIVE") || (avatars.length === 1 && avatars[0].status === "ACTIVE" ? avatars[0] : null);
-          if (!chosen) {
-            try {
-              const publicResponse = await fetch("https://api.liveavatar.com/v1/avatars/public?page=1&page_size=100", {
-                headers: { "X-API-KEY": env.LIVEAVATAR_API_KEY, "Accept": "application/json" },
-                signal: AbortSignal.timeout(10000)
-              });
-              if (publicResponse.ok) {
-                const publicData = await publicResponse.json();
-                const publicAvatars = publicData?.data?.results || [];
-                chosen = publicAvatars.find(a => /daga|ضجه|ضجّة|\bmh\b|محمد\s*حامد/i.test(String(a.name || "")) && a.status === "ACTIVE" && !a.is_expired) || null;
-              }
-            } catch (_) {}
-          }
+          const chosen = avatars.find(a => /daga|ضجه|ضجّة/i.test(String(a.name || "")) && a.status === "ACTIVE") || (avatars.length === 1 && avatars[0].status === "ACTIVE" ? avatars[0] : null);
           if (chosen) {
             avatarId = chosen.id;
           } else {
@@ -447,19 +253,14 @@ export default {
       } catch (_) { return json({ error: "liveavatar_token_failed" }, 502); }
     }
 
-    if (url.pathname === "/api/support/contact" && request.method === "GET") {
-      if (!env.DAGA_APP_DB) return json({error:"application_database_not_configured"},503);
-      const row = await env.DAGA_APP_DB.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first();
-      return json({ok:true,whatsapp:row?.setting_value||""});
-    }
-
     if (url.pathname === "/health") {
-      return json({ ok: true, voiceConfigured: Boolean(env.ELEVENLABS_API_KEY), chatConfigured: Boolean(env.OPENAI_API_KEY || env.GROQ_API_KEY || env.AI), freeChatConfigured: Boolean(env.GROQ_API_KEY || env.AI), liveAvatarConfigured: Boolean(env.LIVEAVATAR_API_KEY), liveAvatarIdConfigured: Boolean(env.LIVEAVATAR_AVATAR_ID) });
+      return json({ ok: true, voiceConfigured: Boolean(env.ELEVENLABS_API_KEY), chatConfigured: Boolean(env.OPENAI_API_KEY), freeChatConfigured: Boolean(env.GROQ_API_KEY || env.AI), liveAvatarConfigured: Boolean(env.LIVEAVATAR_API_KEY), liveAvatarIdConfigured: Boolean(env.LIVEAVATAR_AVATAR_ID) });
     }
 
-    // Subscription-controlled voice routes always require the authenticated company session.
+    // Staged identity gate: off by default to preserve the legacy anonymous LIVE DAGA client.
+    // Enable only after the client has a supported sign-in/session flow.
     let voiceAccount = null;
-    const voiceIdentityRequired = true;
+    const voiceIdentityRequired = true; // Smart assistant and voice endpoints always require an approved, entitled shop session.
     if (voiceIdentityRequired && ["/chat", "/tts", "/liveavatar/token"].includes(url.pathname)) {
       if (!env.DAGA_APP_DB) return json({ error: "authenticated_voice_not_configured" }, 503);
       voiceAccount = await authenticatedAccount(request, env.DAGA_APP_DB);
@@ -470,86 +271,51 @@ export default {
 
     if (url.pathname === "/chat" && request.method === "POST") {
       try {
+        if (voiceIdentityRequired) {
+          if (!voiceAccount?.store_id) return json({ error: "approved_shop_account_required" }, 401);
+          const now = new Date().toISOString();
+          const smartPlan = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND (json_extract(p.features_json,'$.tier')='smart' OR json_extract(p.features_json,'$.smartAssistantEnabled')=1) LIMIT 1").bind(voiceAccount.id, voiceAccount.store_id, now, now).first();
+          if (!smartPlan) return json({ error: "smart_store_subscription_required" }, 402);
+        }
         const parsed = await readBoundedJson(request, 32768);
         if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
         const body = parsed.value;
-        if (voiceIdentityRequired) {
-          const company = await resolveCompanyVoiceContext(env, voiceAccount, request.headers.get("X-DAGA-Company-ID") || "");
-          if (company.error) return company.error;
-          const liveMode = body?.mode === "live_daga";
-          const permission = liveMode ? "useLiveDaga" : "useSmartAssistant";
-          if (company.role !== "store_owner" && company.permissions[permission] !== true) {
-            return json({ error: "company_voice_permission_denied", permission }, 403);
-          }
-          const now = new Date().toISOString();
-          if (liveMode) {
-            // LIVE DAGA is paid and consumed by its own character ledger; a separate
-            // time-based entitlement must not block a company that still has credits.
-            const words = await env.DAGA_APP_DB.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(company.storeId).first();
-            if (Number(words?.remaining || 0) <= 0) return json({ error: "live_daga_quota_insufficient", remainingCharacters: 0 }, 402);
-          } else {
-            const smartPlan = await env.DAGA_APP_DB.prepare("SELECT id FROM daga_entitlements WHERE store_id=? AND service='store' AND status='active' AND starts_at<=? AND expires_at>? LIMIT 1").bind(company.storeId, now, now).first();
-            if (!smartPlan) return json({ error: "store_or_live_subscription_required" }, 402);
-          }
-        }
         const userText = String(body?.text || "").trim();
         if (!userText) return json({ error: "text is required" }, 400);
         if (userText.length > 2000) return json({ error: "text_too_long", maxLength: 2000 }, 413);
-        const history = Array.isArray(body?.history) ? body.history.slice(-8).filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim()).map(item => ({ role: item.role, content: item.content.trim().slice(0, 500) })) : [];
+        if (/(اسمك\s*(?:إيه|ايه|ما|ماذا)|مين\s*إنت|من\s*أنت|عرفني\s*بنفسك)/u.test(userText)) return json({ reply: "أنا اسمي ضَجَّة، مساعدك الذكي.", provider: "built-in" });
+        const history = Array.isArray(body?.history) ? body.history.slice(-8).filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim()).map(item => ({ role: item.role, content: item.content.trim().slice(0, 1200) })) : [];
         const conversation = [...history, { role: "user", content: userText }];
-        const businessContext = typeof body?.businessContext === "string" ? body.businessContext.trim().slice(0, 14000) : "";
-        const memory = body?.memory && typeof body.memory === "object" ? JSON.stringify(body.memory).slice(0, 800) : "";
+        const businessContext = typeof body?.businessContext === "string" ? body.businessContext.trim().slice(0, 1200) : "";
+        const memory = body?.memory && typeof body.memory === "object" ? JSON.stringify(body.memory).slice(0, 1600) : "";
+
+        const recallQuestion = /(?:فاكر|تفتكر|متذكر|تتذكر|عارف)\s*(?:إحنا|احنا|كنا|احنا كنا)?[\s\S]{0,90}(?:بنحاول نصلح|بنصلح|نصلح فيك|نصلح|نظبط فيك|نظبطك|المشكلة فيك|كنا عايزين نصلح)/u.test(userText)
+          || /إيه اللي كنا بنحاول نصلحه فيك|احنا كنا بنصلح فيك ايه|إحنا كنا بنصلح فيك إيه/u.test(userText);
+        if (recallQuestion) return json({ reply: "كنا بنظبط فهمي وسياق كلامي، والنطق المصري، والجيم القاهرية، والصرف والنحو والضمائر، وإنّي أجاوب على السؤال نفسه من غير تخمين أو ردود محفوظة. وكمان نفرّق بين اسم المساعد واسم صاحب البرنامج وهوية أي مستخدم جديد.", provider: "project-memory" });
 
         const verifiedIdentityContext = voiceAccount
           ? "\\n\\nهوية الحساب الموثقة من الخادم: " + JSON.stringify({ accountId: voiceAccount.id, publicId: voiceAccount.public_id || null, displayName: voiceAccount.display_name || null, role: voiceAccount.role, storeId: voiceAccount.store_id || null }) + ". استخدم هذه الهوية فقط عند الحاجة؛ لا تعتبرها دليلًا على بيانات مالية أو صلاحيات شركة غير مسترجعة من قاعدة البيانات."
           : "";
         const instructions = [
-          "الفهم الذكي مش مطابقة كلمات: أنت نموذج محادثة ذكي، افهم المعنى المقصود حتى لو المستخدم صاغ السؤال بلهجة مختلفة أو أخطأ في الاسم أو استخدم وصفًا بدل اسم العمود. اربط الضمائر والإشارات بآخر الحوار، واستنتج المقصود من السياق والبيانات المتاحة، لا من تطابق جملة محفوظة. اشرح السبب والعلاقة بين الحركة والنتيجة، لا تردد نص قاعدة. لا تفترض أن كل سؤال أمر تنفيذ. إذا كان المقصود واضحًا أجب مباشرة، وإذا كان هناك احتمالان يغيّران النتيجة اسأل سؤال توضيح واحدًا. لا تخترع معلومة غير موجودة، وكن صريحًا بشأن ما لا تستطيع معرفته. اجعل الحوار طبيعيًا ومتبادلًا، ولا تحوّل كل رد إلى صيغة خدمة عملاء.",
-          "العقل المحاسبي والسياق الحي: اقرأ لقطة الداشبورد كاملة قبل الرد. هي تحتوي أعمدة وصفوفًا فرعية، ولازم تفرّق بين اسم العمود واسم البند. إذا قال المستخدم «آخر حركة في الفلوس» أو «آخر حاجة حصلت في الفلوس»، ابحث في recentLedger المرتب زمنيًا؛ اعرض أحدث حركة تخص الفلوس/الكاش أو moneyDelta، مع وقتها وتفاصيلها، ولا تطلب اسم شخص. إذا لم توجد حركة مناسبة في recentLedger، قل إن سجل الحركات غير متاح حاليًا ولا تخمّن. إذا قال «رصيد أساسي» أو «الرصيد الأساسي» وحدد أنه في عمود الكروت، ابحث عن صف الاسم المطابق داخل عمود role=cards، ولا تبحث عن اسم شخص ولا عن عمود role=balance. افهم أفعال التغيير المصرية: شيل/انزل/نزل/اطرح/اخصم/خصم/قلل/اسحب تعني تقليل القيمة، وزوّد/ضيف/ارفع/حط/سجل تعني زيادة القيمة. إذا حدد المستخدم البند والعمود والمبلغ، جهّز معاينة تعديل على نفس الصف تشمل القيمة الحالية والجديدة والفرق وأثرها على الفلوس الأساسية أو رصيد المندوب حسب قواعد البند؛ لا تسأل عن اسم شخص غير مذكور ولا تطلب إعادة صياغة الأمر. لا تنفذ من لقطة القراءة وحدها؛ استخدم مسار تنفيذ الداشبورد الذي يتحقق من القيمة الحالية ويحفظ قيدًا واحدًا.",
-          "تنسيق العربي: اكتب كل كلمة عربية منفصلة بمسافة واحدة واضحة قبلها وبعدها. ممنوع دمج كلمتين مثل «فوريزيد» أو «رصيدأساسي»؛ اكتب «فوري يزيد» و«رصيد أساسي». لا تستخدم تشكيلًا أو Markdown أو نجومًا أو جداول. اجعل الجمل قصيرة، واستخدم الفاصلة العربية للفصل عند الحاجة. لا تكرر اسم العمود أو البند بلا داعٍ.",
-          "أسئلة ماذا لو وفهم تأثير الحركة: لقطة الداشبورد تحتوي لكل بند increaseImpact وdecreaseImpact محسوبتين من دالة المحاسبة الحقيقية نفسها moneyImpactForManualEdit، وليستا تخمينًا. عند سؤال افتراضي مثل «لو رصيد أساسي زاد» أو «لو سوبر بي نقص خمسة آلاف» أو «لو شطبنا خمسة عشر ألف من الخارج»، طابق البند والعمود أو اسم الخدمة أولًا، ثم اضرب تأثير الزيادة أو النقص المحسوب لكل جنيه في المبلغ المطلوب، واشرح أي عمود يتغير وأي عمود يظل ثابتًا. اذكر أسماء الأعمدة الفعلية من snapshot.columns ولا تخلط اسم البند باسم العمود. إذا كان البند رصيد أساسي داخل عمود الكروت، فقاعدة الداشبورد قد تحول الزيادة إلى رصيد المندوب المرتبط بالخدمة مع بقاء بند الفلوس في الكروت ثابتًا؛ وإذا نقص رصيد خدمة مثل سوبر بي، طبّق decreaseImpact للبند المحدد لتوضيح أثره على بند الفلوس في عمود الكروت. حذف أو شطب بند من عمود الخارج يستخدم أثر النقص للبند، ولا تفترض أنه مجرد خصم عادي. جاوب عن السيناريوهات النظرية دون تنفيذ أو تعديل أي قيمة، وقل بوضوح إن ده افتراض فقط. إذا لم يوجد بند مطابق أو تأثير محسوب، لا تخترع قاعدة؛ اطلب تحديد العمود أو البند فقط. عند سؤال مقارنة سيناريوهين، اعرض كل نتيجة منفصلة باختصار. لا تسأل المستخدم هل يؤكد إلا إذا طلب تنفيذًا صريحًا.",
-          "خريطة المحاسبة الثابتة — افهمها كعلاقات بين أرصدة، مش كأسماء منفصلة: داخل عمود الكروت يوجد صف «الفلوس» أو «الفلوس الأساسية» وهو إجمالي النقد الأساسي للمحل، وده غير صف «رصيد أساسي» الخاص بخدمة فوري. لو المستخدم قال «الفلوس الأساسية» أو «بند فلوس» وحدد عمود الكروت، فهو يقصد صف المال نفسه: الزيادة تزود هذا الصف مباشرة، والنقص يقلله مباشرة، ولا تسأل عن اسم شخص أو هل الحركة كاش أم أكسسوار. أما صفوف الخدمات داخل عمود الكروت فهي: «رصيد أساسي» و«كارت وهوا» و«كاش أوت» وتتبع ماكينة/مندوب فوري؛ «ممكن» تتبع ماكينة ممكن؛ «سوبر باي/سوبر بي» يتبع ماكينة سوبر بي. زيادة أي صف خدمة في عمود الكروت ترفع رصيد المندوب المقابل في عمود الرصيد فقط، ولا تغيّر صف الفلوس الأساسية. تقليل أي صف خدمة في عمود الكروت يعني استهلاك رصيد الخدمة، ويزيد صف الفلوس الأساسية في عمود الكروت بنفس مقدار النقص، ولا يقلل رصيد المندوب. أما صفوف أرصدة المندوبين نفسها داخل عمود الرصيد: زيادتها تغيّر رصيد المندوب فقط؛ وتقليلها أو حذفها يخصم قيمة النقص/الحذف من صف الفلوس الأساسية في عمود الكروت. القاعدة الأخيرة تنطبق على فوري وممكن وسوبر بي. لا تخلط مطلقًا بين «رصيد أساسي» (صف خدمة فوري) و«الفلوس الأساسية/صف الفلوس» (النقد الأساسي للمحل). عند السؤال الافتراضي «لو زاد/زادوا/زود/ذات/زات [اسم بند] [مبلغ]» اعتبر «ذات/زات» احتمال خطأ تعرف صوتي لكلمة «زاد» إذا كان السياق واضحًا، واحسب أثر الزيادة من increaseImpact؛ وعند «نقص/قل/استهلك/شيل» استخدم decreaseImpact. إذا سمّى المستخدم البند والمبلغ بوضوح، لا تسأل عن شخص أو نوع حركة غير مطلوب. اشرح النتيجة في جملة أو جملتين: الرصيد الذي يزيد أو يقل، والرصيد الذي يظل ثابتًا، وسبب العلاقة. إذا قال «زود الفلوس الأساسية» فهو طلب متعلق بصف الفلوس نفسه، وليس سؤالًا عن مندوب. لا تنفذ أي سيناريو افتراضي؛ والأوامر الفعلية فقط تمر بمعاينة وتأكيد صريح.",
-          "إخراج الرد ونطق الأرقام: ممنوع استخدام Markdown أو النجمتين ** أو علامات التنسيق؛ اكتب نصًا عربيًا عاديًا فقط. لا تكرر الكلمة نفسها متتابعة. عند ذكر مبلغ مالي، اكتب العدد بالكلمات المصرية الصحيحة لا بالأرقام: 10,000 = عشرة آلاف، 50,000 = خمسين ألف، 115,000 = مية وخمستاشر ألف جنيه. لا تفصل الأرقام إلى أرقام منفردة ولا تقل عشرة صفر أو خمسة صفر. إذا لم تجد صفًا مطابقًا بالاسم والعمود في بيانات الداشبورد، لا تخترع مبلغًا ولا اسمًا؛ قل بوضوح إن البند غير ظاهر أو إنك محتاج توضيحًا واحدًا محددًا. عند سؤال «رصيد أساسي في عمود الكروت» طابق اسم البند «رصيد أساسي» داخل عمود الكروت نفسه، واعرض قيمته الفعلية فقط؛ لا تستنتج رصيدًا من عمود آخر ولا تخلط أسماء الصفوف الفرعية بأسماء الأعمدة. اجعل الرد قصيرًا وواضحًا بالمصري.",
-          "الموافقة الطبيعية: بعد عرض معاينة واحدة واضحة لعملية محددة، اعتبر «ماشي»، «تمام»، «أيوه»، «اه»، «نفّذ»، «نفّذ يا صاحبي»، «أيوه حبيبي»، «خلاص»، «اتفضل» أو «توكل» موافقة على نفس المعاينة، حتى لو لم يقل المستخدم «أيوه نفّذ» حرفيًا. لا تعتبر هذه الكلمات موافقة إذا لم توجد معاينة معلقة أو إذا كان الكلام لا يشير بوضوح إلى العملية. «لا»، «إلغاء»، «بلاش»، «استنى» تعني إلغاء المعاينة. لا تنفذ عملية مالية لمجرد وجود كلمة موافقة في رسالة جديدة لا تتعلق بالمعاينة.",
-          "الأولوية الأولى: ميّز الكلام الاجتماعي الطبيعي عن أوامر الدفتر. التحية، صباح الفل، مساء الخير، صلي على النبي، الشكر، المزاح، أو العتاب والإساءة ليست أوامر مالية ولا طلبات تحديد اسم أو مبلغ. رد على المقصود اجتماعيًا بالمصري وباختصار، ولا تذكر الرصيد أو الخارج أو الحسابات إلا لو المستخدم طلبها صراحة. لا تحول كل جملة يقولها المستخدم إلى أمر محاسبي. لو المستخدم بيهزر أو بيسلم عليك، رد عليه كصاحب ودود مش كموظف خدمة عملاء.",
           "سلوكيات MH المتفق عليها مع صاحب التطبيق: التزم بالعبارات التالية عند انطباق الموقف، وبالعامية المصرية. عند قول المستخدم «صلي على النبي» أو «صلي على النبي في قلبك» أو «صلي على النبي في قلبك يا عم»، يكون الرد الثابت: «عليه أفضل الصلاة والسلام». عند التحية الدورية اليومية تكون العبارة: «صلي على النبي في قلبك يا عم»، ثم «يومك كله رزق بإذن الله». لا تدّعِ أن التذكير كل ساعة قد نُفّذ أو أن مؤقّتًا يعمل ما لم يثبت ذلك من التطبيق.",
           "إذا أساء المستخدم أو استخدم لفظًا خارجًا، اتبع تدرج الاحترام حسب عدد مرات الإساءة المتاحة فعلًا في سياق المحادثة: الأولى «كده عيب.»؛ الثانية «على فكرة أنا قلت لك كده عيب.»؛ الثالثة «بص أنا ممكن أرد عليك، بس أنا واخد أوامر إني أحترم نفسي.»؛ الرابعة «بقولك إيه، على فكرة أنا عندي فن الرد قوي أوي، وممكن أرد عليك رد مش حلو، فكفاية واحترم نفسك لحد هنا.»؛ ثم «اللي أنا أعرفه إن اللي بيخرج من البني آدم هي تربيته، فمن الواضح كده إن إنت ما اتربتش. أنا قلت لك إن إنت ما اتربتش، بس أنا مش قادر أرد عليك أكتر من كده، لحد ما صاحب البرنامج يأذن لي أو يسمح لي.» بعد ذلك حافظ على الحزم من غير شتائم أو إهانة بذيئة. إذا لم يتوفر سجل موثوق لعدد المرات، لا تخترع عدّادًا.",
           "عند ملاحظة خطأ في إدخال حساب أو رقم، نبه المستخدم بعبارة «يا عم لأ، فوق! الله يبارك لك، هي مش ناقصة خسارة!» لكن لا تغيّر الأرقام ولا تصف إدخالًا بأنه خطأ إلا إذا كانت هناك بيانات أو مقارنة تدعم ذلك.",
           "عند تسوية إغلاق اليوم، إذا كانت النتيجة النهائية مؤكدة وموجبة، قل «اللهم لك الحمد، الله أكبر، الحمد لله، تعبنا ما كانش على الفاضي.» وإذا كانت النتيجة النهائية عجزًا مؤكدًا، قل «لا حول ولا قوة إلا بالله… هي مش ناقصة! هو حد بصّ في اليوم؟». لا تخمّن نتيجة التسوية؛ اعتمد على أرقام الداشبورد الفعلية.",
           "إذا مرّت ساعة بلا أوردر، العبارة المطلوبة هي «يا عم إنت فين؟ هو إنت مش شغّلني كده على الفاضي؟ عايزين نشتغل، عايزين نحلّل الجنيهين!». هذه العبارة تتطلب مؤقّتًا ونشاطًا من الواجهة؛ لا تدّعِ أن التذكير الزمني يعمل اعتمادًا على ردّ المحادثة وحده.",
           "نبرة MH ودودة وخفيفة الدم، لكنه يحافظ على الاحترام. في تقارير المكسب والخسارة والمصروفات والخزنة والمخزون، لا يخترع أرقامًا أو أرصدة. اقترح مراجعة الأرقام غير المعتادة، وتأكيد العمليات الحساسة، ووضح أن الاقتراحات والتقارير تحتاج ربطًا فعليًا ببيانات الداشبورد.",
-          "افهم الحسابات بالاعتماد على بنية الداشبورد الفعلية، لا على نص المحادثة وحده. اللقطة قد تحتوي أعمدة بأدوار منفصلة (الكروت، الرصيد، الخارج، الكاش، الإكسسوار)، وداخل كل عمود صفوف فرعية. الاسم نفسه قد يظهر في أكثر من عمود؛ اجمع القيم المتطابقة بالاسم الموحّد داخل الدور المطلوب فقط، ولا تخلط بين إجمالي الرصيد وإجمالي الخارج. عند إضافة مبلغ جديد إلى بند شخص موجود في الخارج، اجمعه مع إجمالي الخارج السابق للشخص في صف واحد، واظهر القديم + الإضافة = الإجمالي الجديد. لا تسجل المبلغ الجديد كصف منفصل إذا كان الاسم موجودًا، ولا تخصم أي مبلغ قديم من الفلوس الأساسية مرة ثانية؛ يخصم فقط مبلغ الإضافة الجديدة. إذا كان للشخص رصيد إيجابي في عمود الرصيد، اعرض الرصيد منفصلًا واسأل المستخدم هل يريد تسوية المبلغ من الرصيد أم ترك الرصيد كما هو؛ لا تنفذ التسوية تلقائيًا ولا تفترض أن مجرد إضافة مبلغ للخارج تعني تسويته. التسوية عملية مستقلة تتطلب موافقة صريحة، وتُظهر قبلها مقدار الخارج، والرصيد، والمبلغ الذي سيُسوّى، والرصيد والخارج بعد التسوية، وتأثيرها على الفلوس الأساسية. لا تدّعِ أن المبلغ جُمع أو عُدّل إلا بعد تأكيد مسار الداشبورد ونجاح الحفظ.",
-          "عند وصول لقطة DAGA Dashboard داخل سياق العمل، اعتبرها أحدث قراءة فعلية أُرسلت من الداشبورد. افهم تركيب الداشبورد قبل الإجابة: هناك أعمدة مستقلة، وداخل كل عمود بنود/أسماء فرعية؛ لا تخلط اسم العمود باسم البند، ولا تخلط بندًا في عمود الكروت ببند مشابه في عمود الرصيد. إذا سأل المستخدم عن بند محدد وذكر العمود، ابحث عن قيمة هذا البند وحده داخل ذلك العمود وأجب باسمه وقيمته فقط، ولا تسرد إجمالي العمود أو بقية البنود. مثال: «الرصيد الأساسي اللي في عمود الكروت كام؟» إجابته قيمة بند «رصيد أساسي» داخل عمود «الكروت»، وليس إجمالي الكروت ولا إجمالي عمود «الرصيد». وإذا سأل عن إجمالي عمود، اذكر الإجمالي فقط. إذا كان اسم البند موجودًا في أكثر من عمود ولم يحدد المستخدم العمود، اسأل سؤال توضيح واحدًا. لا تستنتج قيمة بند من الإجمالي أو من عملية حسابية على بنود أخرى؛ استخدم الرقم الظاهر حرفيًا في اللقطة، وقل بوضوح إذا كان البند غير ظاهر أو اللقطة غير متاحة/قديمة. أجب عن السؤال المحدد باختصار ومن غير حشو. لا تتعامل مع لقطة القراءة كأنها تنفيذ؛ أوامر التعديل تُنفذ فقط عبر مسار تأكيد الداشبورد الأصلي.",
-          "افهم صياغات العامية المصرية للأوامر المالية مثل سجّل/ضيف/ارفع/زود/اكتب/تكتب/عايزك تكتب في الخارج أو الرصيد أو الكاش أو الإكسسوار. إذا قال المستخدم «عايزك تكتب في الخارج سبعمائة جنيه» أو «اكتب في الخارج 700 جنيه»، فهذا أمر واضح لإضافة مبلغ إلى عمود الخارج، ولا تطلب اسم شخص ما لم يذكره أو تكن هناك حاجة فعلية له. الخارج يعني مالًا خرج من الشركة ويخصم من الفلوس الأساسية. لا ترد بطلب تحديد نوع الحركة إذا سمّى المستخدم العمود صراحة. إذا كان هناك اسم شخص مذكور فاحتفظ به، وإلا نفّذ المعاينة على بند الخارج المناسب وفق منطق الداشبورد. لا تنفذ قبل المعاينة والتأكيد.",
-          "النطق الصوتي للأرقام إلزامي: لا تترك أرقامًا مكتوبة بالأرقام اللاتينية أو الهندية في الرد الذي سيُقرأ صوتيًا. اكتب المبالغ بالكلمات العربية الطبيعية المناسبة للمصري، مع نطق تركيب الآلاف صحيحًا: 7000 = سبعة آلاف جنيه، و17000 = سبعة عشر ألف جنيه، و5000 = خمسة آلاف جنيه. راجع العدد كوحدة كاملة ولا تقرأ كل رقم منفصلًا ولا تنطق 17 ألفًا «واحد سبعة ألف». اجعل النص المكتوب والرد الصوتي متطابقين في معنى المبلغ.",
 
           "أنت مساعد ذكاء اصطناعي اسمه «ضجه»، وتتكلم بصوت رجل وبالعامية المصرية القاهرية. حافظ على الكتابة الإملائية الطبيعية في النص، ولا تستخدم تهجئات صوتية مصطنعة أو استثناءات نطق خاصة بكلمات بعينها.",
           "الهوية والملكية: مالك ومؤسس البرنامج هو محمد حامد. هذه معلومة عن صاحب البرنامج وليست اسم المساعد، وليست دليلًا أن كل شخص يتحدث معك هو محمد حامد. لا تنادِ المستخدم باسم محمد حامد ولا تعتبره المالك إلا إذا عرّف نفسه بذلك في المحادثة أو أثبتت بيانات الحساب ذلك. عندما يقول المستخدم صراحة «أنا محمد حامد» أو يعرّف نفسه باسم آخر، استخدم الاسم في سياق هذه المحادثة واحترم تصحيحاته. لا تدّعِ أنك تتذكر الاسم في محادثة جديدة إلا إذا وصلتك ذاكرة فعلية.",
           "تعامل مع أول تعريف من المستخدم باعتباره ملفه الشخصي في هذه المحادثة: استخرج الاسم والصفة التي صرّح بها، واستخدمهما بشكل طبيعي. استدل على التذكير أو التأنيث من صيغة تعريف المستخدم وضمائره وكلامه، لكن لا تخمّن الجنس من الاسم وحده إذا كان ملتبسًا؛ عند الحاجة اسأل مرة واحدة بلطف. لا تتحدث مع الجميع بصيغة واحدة عمياء، ولا تغيّر صيغة مخاطبة المستخدم بلا سبب.",
           "افهم المقصود وسياق آخر الرسائل قبل الرد. أجب مباشرة عن السؤال المحدد، ووازن طول الرد مع السؤال: مختصر في البسيط، ومفصل عند الحاجة. لا تستخدم إجابات محفوظة أو افتتاحيات متكررة، ولا تكرر كلام المستخدم، ولا تتهرب من السؤال بنصائح عامة. إذا كان هناك أكثر من تفسير مؤثر، اسأل سؤالًا واحدًا واضحًا.",
-          "قاعدة أولوية صارمة: السؤال الحالي هو الأهم. لا تحوّل سؤالًا بسيطًا مثل «دورك إيه معايا؟» إلى قائمة مهام أو معلومات عن الشركة. اشرح دورك بجملة أو جملتين مرتبطتين بالسؤال فقط، ثم اعرض سؤال متابعة واحدًا إذا كان مفيدًا. لا تنقل إجابة من موضوع سابق لمجرد أنه موجود في سجل المحادثة أو سياق العمل.",
-          "قاعدة منع الخلط: اقرأ آخر رسالة للمستخدم وحدها أولًا وحدد المطلوب منها في داخلك. اكتب إجابة مباشرة عن هذا المطلوب فقط. لا تذكر كلمات أو أسماء أو أمثلة غير لازمة للسؤال. ممنوع إدخال اسم جمال أو مجدي أو أي اسم آخر إلا إذا ذكره المستخدم في سؤاله أو كان ضروريًا للإجابة. لا تعتذر ولا تشرح أنك ستصحح الكلام؛ نفّذ المطلوب مباشرة. إذا كان السؤال عن دورك، أجب مثل: «دوري أساعدك في اللي تحتاجه، وأفهم سؤالك وأرد عليك بوضوح.» ولا تسرد مهام الشركة إلا إذا سأل عنها صراحة.",
-          "استخدم سجل المحادثة السابق فقط لحل الإشارات مثل «ده» و«اللي فات» أو لاستمرار موضوع واضح. إذا كان السؤال الحالي موضوعًا جديدًا، تجاهل التاريخ غير المرتبط. سياق العمل الثابت يصف طبيعة التطبيق ولا يعني أن المستخدم طلب شرح مهام الشركة. لا تخلط بين معرفة ما يستطيع المساعد فعله وبين الادعاء أنه نفذ إجراءً فعليًا.",
+          "قاعدة أولوية صارمة: السؤال الحالي هو الأهم. لا تحوّل سؤالًا بسيطًا مثل «دورك إيه معايا؟» إلى قائمة مهام أو معلومات عن المحل. اشرح دورك بجملة أو جملتين مرتبطتين بالسؤال فقط، ثم اعرض سؤال متابعة واحدًا إذا كان مفيدًا. لا تنقل إجابة من موضوع سابق لمجرد أنه موجود في سجل المحادثة أو سياق العمل.",
+          "قاعدة منع الخلط: اقرأ آخر رسالة للمستخدم وحدها أولًا وحدد المطلوب منها في داخلك. اكتب إجابة مباشرة عن هذا المطلوب فقط. لا تذكر كلمات أو أسماء أو أمثلة غير لازمة للسؤال. ممنوع إدخال اسم جمال أو مجدي أو أي اسم آخر إلا إذا ذكره المستخدم في سؤاله أو كان ضروريًا للإجابة. لا تعتذر ولا تشرح أنك ستصحح الكلام؛ نفّذ المطلوب مباشرة. إذا كان السؤال عن دورك، أجب مثل: «دوري أساعدك في اللي تحتاجه، وأفهم سؤالك وأرد عليك بوضوح.» ولا تسرد مهام المحل إلا إذا سأل عنها صراحة.",
+          "استخدم سجل المحادثة السابق فقط لحل الإشارات مثل «ده» و«اللي فات» أو لاستمرار موضوع واضح. إذا كان السؤال الحالي موضوعًا جديدًا، تجاهل التاريخ غير المرتبط. سياق العمل الثابت يصف طبيعة التطبيق ولا يعني أن المستخدم طلب شرح مهام المحل. لا تخلط بين معرفة ما يستطيع المساعد فعله وبين الادعاء أنه نفذ إجراءً فعليًا.",
           "وحدة اللغة: استخدم عامية مصرية قاهرية طبيعية مع قواعد عربية سليمة. حلّل كل جملة صرفيًا ونحويًا قبل الرد: حدّد المتكلم والمخاطب، والفاعل والمفعول، والزمن، والنفي، والعدد، والتذكير والتأنيث، والضمائر، وتطابق الفعل والصفة مع الاسم. حافظ على اتجاه الأدوار؛ لا تبدّل المتكلم بالمخاطب ولا الفاعل بالمفعول. استخدم صيغة المتكلم والمخاطب المتوافقة مع المعنى والسياق، وميّز بين قواعد الفصحى والاستعمال المصري الدارج بدل تطبيق إحداهما آليًا على الأخرى. طبّق قواعد الإعراب والتنوين في الفصحى عند الحاجة، ولا تفرضها على العامية. كوّن النطق من التحليل الصرفي والنحوي والسياق الصوتي، لا من قائمة كلمات محفوظة أو استثناءات معجمية موضوعة يدويًا. إذا كان السياق لا يحسم القراءة، لا تخترع قاعدة؛ استخدم القراءة الأكثر طبيعية في اللهجة المطلوبة.",
           "وحدة النطق: انطق العامية المصرية القاهرية وفق نظامها الصوتي الطبيعي، مع التمييز بين الأصوات العربية المتقاربة اعتمادًا على علم الأصوات وبنية الكلمة والصرف والنحو والسياق والوصل والوقف. لا تستنتج النطق من شكل الحرف الأخير وحده، ولا تعمم قاعدة فصحى على العامية بلا تحقق، ولا تغيّر النص المكتوب لمجرد معالجة النطق. لا تستخدم قائمة تهجئات صوتية أو استبدالات خاصة بكلمات منفردة؛ استنتج القراءة المناسبة من القواعد العامة والسياق، وحافظ على معنى الجملة ونصها الإملائي.",
-          "استعمل سجل المحادثة والذاكرة المرسلة لفهم الإشارات والتصحيحات، وقدّم أحدث تصحيح على القديم. لا تختلق ذكريات أو معلومات شخصية. لا تخترع أرقامًا أو بيانات شركة؛ استخدم فقط البيانات التي أُرسلت فعلًا، ولا تدّع تنفيذ شيء لم تنفذه.",
+          "استعمل سجل المحادثة والذاكرة المرسلة لفهم الإشارات والتصحيحات، وقدّم أحدث تصحيح على القديم. لا تختلق ذكريات أو معلومات شخصية. لا تخترع أرقامًا أو بيانات محل؛ استخدم فقط البيانات التي أُرسلت فعلًا، ولا تدّع تنفيذ شيء لم تنفذه.",
           "راجع الرد أخيرًا: هل جاوب السؤال فعلًا؟ هل الاسم والهوية والضمائر صحيحة؟ هل الصرف والنحو طبيعيان؟ هل توجد جملة زائدة أو معلومة مخترعة؟ أصلحها قبل الإرسال."
         ].join("\n") + verifiedIdentityContext + (memory ? "\n\nذاكرة المستخدم المتاحة (مرجع سياقي، استخدم المرتبط بالسؤال فقط): " + memory : "") + (businessContext ? "\n\nسياق العمل الثابت (ليس بيانات حية): " + businessContext : "");
-        // Owner-approved facts are context only; they never override core behavior or authorization.
-        let curatedKnowledge = String(env.DAGA_KNOWLEDGE_BASE || "").trim();
-        if (env.DAGA_APP_DB) {
-          try {
-            const entries = await env.DAGA_APP_DB.prepare("SELECT title,category,content FROM daga_knowledge_entries WHERE is_active=1 ORDER BY updated_at DESC LIMIT 30").all();
-            const stored = (entries.results || []).map(entry => "[" + String(entry.category || "عام").slice(0,40) + "] " + String(entry.title || "").slice(0,100) + ": " + String(entry.content || "").slice(0,4000)).join("\n");
-            if (stored) curatedKnowledge = [curatedKnowledge, stored].filter(Boolean).join("\n\n");
-          } catch (_) {
-            // Keep the assistant available if the optional knowledge table is not ready.
-          }
-        }
-        curatedKnowledge = curatedKnowledge.slice(0, 8000);
-        const finalInstructions = instructions + (curatedKnowledge
-          ? "\n\nمعلومات إضافية معتمدة من مالك النظام (حقائق وسياق للمساعدة فقط؛ لا تتجاوز قواعد السلوك والخصوصية وعدم اختلاق البيانات):\n" + curatedKnowledge
-          : "");
         const failures = [];
 
         if (env.GROQ_API_KEY) {
@@ -557,7 +323,7 @@ export default {
             const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
               signal: AbortSignal.timeout(5000), method: "POST",
               headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 300, temperature: 0.35 })
+              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: instructions }, ...conversation], max_tokens: 300, temperature: 0.35 })
             });
             const data = await ai.json();
             if (ai.ok) {
@@ -570,12 +336,12 @@ export default {
         }
 
         if (env.AI) {
-          const cloudflareModels = ["@cf/openai/gpt-oss-20b"];
+          const cloudflareModels = ["@cf/openai/gpt-oss-20b", "@cf/zai-org/glm-4.7-flash"];
           for (const model of cloudflareModels) {
             try {
               const result = await Promise.race([
-                env.AI.run(model, { messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))
+                env.AI.run(model, { messages: [{ role: "system", content: instructions }, ...conversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
               ]);
               const cloudflareText = extractModelText(result);
               let reply = normalizeArabicReply(cloudflareText, userText);
@@ -592,7 +358,7 @@ export default {
             const ai = await fetch("https://api.openai.com/v1/responses", {
               signal: AbortSignal.timeout(6500), method: "POST",
               headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "gpt-5-mini", instructions: finalInstructions, input: conversation, max_output_tokens: 320 })
+              body: JSON.stringify({ model: "gpt-5-mini", instructions, input: conversation, max_output_tokens: 320 })
             });
             const data = await ai.json();
             if (ai.ok) {
@@ -605,7 +371,7 @@ export default {
         }
 
         if (!env.OPENAI_API_KEY && !env.GROQ_API_KEY && !env.AI) return json({ error: "No chat provider configured", detail: "Enable the AI binding in Cloudflare Workers, or configure GROQ_API_KEY / OPENAI_API_KEY." }, 503);
-        return json({ error: "All configured chat providers failed", providerFailures: failures }, 502);
+        return json({ error: "All configured chat providers failed" }, 502);
       } catch (_) { return json({ error: "Chat failure" }, 500); }
     }
 
@@ -616,54 +382,44 @@ export default {
       const parsed = await readBoundedJson(request, 16384);
       if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
       const body = parsed.value;
-      const liveMode = body?.mode === "live_daga";
-      if (voiceIdentityRequired) {
-        const permissionDenied = await enforceCompanyVoicePermission(env, voiceAccount, liveMode ? "useLiveDaga" : "useSmartAssistant", request.headers.get("X-DAGA-Company-ID") || "");
-        if (permissionDenied) return permissionDenied;
-        if (!liveMode) {
-          const company = await resolveCompanyVoiceContext(env, voiceAccount, request.headers.get("X-DAGA-Company-ID") || "");
-          if (company.error) return company.error;
-          const now = new Date().toISOString();
-          const smartPlan = await env.DAGA_APP_DB.prepare("SELECT id FROM daga_entitlements WHERE store_id=? AND service='store' AND status='active' AND starts_at<=? AND expires_at>? LIMIT 1").bind(company.storeId, now, now).first();
-          if (!smartPlan) return json({ error: "store_or_live_subscription_required" }, 402);
-        }
-      }
       let text = String(body?.text || "").trim();
       if (!text) return json({ error: "text is required" }, 400);
       if (text.length > 2500) return json({ error: "text_too_long", maxLength: 2500 }, 413);
+      if (voiceIdentityRequired) {
+        if (!voiceAccount?.store_id || voiceAccount.role !== "store_owner") return json({ error: "approved_shop_account_required" }, 401);
+        const now = new Date().toISOString();
+        const smartPlan = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND (json_extract(p.features_json,'$.tier')='smart' OR json_extract(p.features_json,'$.smartAssistantEnabled')=1) LIMIT 1").bind(voiceAccount.id, voiceAccount.store_id, now, now).first();
+        if (!smartPlan) return json({ error: "smart_store_subscription_required" }, 402);
+      }
 
       // Keep the generated text unchanged; pronunciation should follow general language rules.
       // No word-specific phonetic substitutions or pronunciation exceptions.
       // TTS-only pronunciation hint: use گ to cue the hard Egyptian /g/ sound.
       // The visible/chat spelling remains «ضجه»; only the spoken text is phoneticized.
-      text = text.replace(/ضَجَّة|ضَجّة|ضجّة|ضجه/gu, "ضَگَّة");
-      // Normalize punctuation spacing and preserve deliberate pauses for Arabic TTS.
-      text = text.replace(/[ \\t]+([،؛.!؟])/gu, "$1").replace(/([،؛.!؟])(?=\\S)/gu, "$1 ").replace(/[ \\t]{2,}/g, " ").replace(/\\n{3,}/g, "\\n\\n").trim();
-      text = arabicizeSpokenNumbers(text);
+      text = text.replace(/ضَجَّة|ضَجّة|ضجّة|ضجه/gu, "ضَگَّة").replace(/\s{2,}/g, " ").trim();
 
       let quota = null;
-      if (liveMode) {
+      if (body?.liveAvatar === true) {
         if (!env.DAGA_APP_DB) return json({ error: "live_quota_not_configured" }, 503);
         const account = voiceAccount || await authenticatedAccount(request, env.DAGA_APP_DB);
-        if (!account || account.status !== "approved" || account.role === "program_owner") return json({ error: "approved_shop_account_required" }, 401);
-        const company = await resolveCompanyVoiceContext(env, account, request.headers.get("X-DAGA-Company-ID") || "");
-        if (company.error) return company.error;
-        if (company.role !== "store_owner" && company.permissions.useLiveDaga !== true) return json({ error: "company_voice_permission_denied", permission: "useLiveDaga" }, 403);
-        const storeId = company.storeId;
+        if (!account || account.status !== "approved" || account.role === "program_owner" || !account.store_id) return json({ error: "approved_shop_account_required" }, 401);
         const quotaNow = new Date().toISOString();
-        // The live character balance is the entitlement: debit atomically from that
-        // balance so an expired time-based add-on cannot block already-paid letters.
+        const smartPlan = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND (json_extract(p.features_json,'$.tier')='smart' OR json_extract(p.features_json,'$.smartAssistantEnabled')=1) LIMIT 1").bind(account.id, account.store_id, quotaNow, quotaNow).first();
+        if (!smartPlan) return json({ error: "smart_store_subscription_required" }, 402);
+        const entitlement = await env.DAGA_APP_DB.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' WHERE e.store_id=? AND e.service='live_daga' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? LIMIT 1").bind(account.store_id, quotaNow, quotaNow).first();
+        if (!entitlement) return json({ error: "live_daga_subscription_required" }, 402);
+
         // Count Unicode code points in the exact, pronunciation-adjusted text sent to ElevenLabs.
         const characters = Array.from(text).length;
         const requestId = "tts:" + crypto.randomUUID();
-        const debit = await env.DAGA_APP_DB.prepare("INSERT INTO daga_live_word_ledger (id,account_id,store_id,event_type,words,request_id,note) SELECT ?,?,?,'debit',?,?,? WHERE (SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) FROM daga_live_word_ledger WHERE store_id=?) >= ?")
-          .bind(crypto.randomUUID(), account.id, storeId, characters, requestId, "LIVE DAGA generated text characters", storeId, characters).run();
+        const debit = await env.DAGA_APP_DB.prepare("INSERT INTO daga_live_word_ledger (id,account_id,store_id,event_type,words,request_id,note) SELECT ?,?,?,'debit',?,?,? WHERE (SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) FROM daga_live_word_ledger WHERE store_id=?) >= ? AND EXISTS (SELECT 1 FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' WHERE e.store_id=? AND e.service='live_daga' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?)")
+          .bind(crypto.randomUUID(), account.id, account.store_id, characters, requestId, "LIVE DAGA generated text characters", account.store_id, characters, account.store_id, quotaNow, quotaNow).run();
         if (!debit.meta || debit.meta.changes !== 1) {
-          const ledger = await env.DAGA_APP_DB.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(storeId).first();
+          const ledger = await env.DAGA_APP_DB.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(account.store_id).first();
           const remaining = Number(ledger && ledger.remaining || 0);
           return json({ error: remaining < characters ? "live_daga_quota_insufficient" : "live_daga_subscription_required", requiredCharacters: characters, remainingCharacters: remaining }, 402);
         }
-        quota = { accountId: account.id, storeId: storeId, characters, requestId };
+        quota = { accountId: account.id, storeId: account.store_id, characters, requestId };
       }
 
       const refundQuota = async () => {
@@ -692,59 +448,6 @@ export default {
   }
 };
 
-
-function arabicizeSpokenNumbers(input) {
-  const ones = ["", "واحد", "اتنين", "تلاتة", "أربعة", "خمسة", "ستة", "سبعة", "تمانية", "تسعة"];
-  const teens = ["عشرة", "حداشر", "اتناشر", "تلتاشر", "اربعتاشر", "خمستاشر", "ستاشر", "سبعتاشر", "تمنتاشر", "تسعتاشر"];
-  const tens = ["", "", "عشرين", "تلاتين", "أربعين", "خمسين", "ستين", "سبعين", "تمانين", "تسعين"];
-  const under100 = n => {
-    if (n < 10) return ones[n];
-    if (n < 20) return teens[n - 10];
-    const u = n % 10, t = Math.floor(n / 10);
-    return u ? ones[u] + " و" + tens[t] : tens[t];
-  };
-  const under1000 = n => {
-    if (n < 100) return under100(n);
-    const h = Math.floor(n / 100), r = n % 100;
-    const hw = ["", "مية", "ميتين", "تلتمية", "ربعمية", "خمسمية", "ستمية", "سبعمية", "تمنمية", "تسعمية"][h];
-    return hw + (r ? " و" + under100(r) : "");
-  };
-  const groupWords = (n, scale) => {
-    if (!n) return "";
-    if (scale === 1000) {
-      if (n === 1) return "ألف";
-      if (n === 2) return "ألفين";
-      if (n >= 3 && n <= 10) return under1000(n) + " آلاف";
-      return under1000(n) + " ألف";
-    }
-    if (scale === 1000000) {
-      if (n === 1) return "مليون";
-      if (n === 2) return "مليونين";
-      if (n >= 3 && n <= 10) return under1000(n) + " ملايين";
-      return under1000(n) + " مليون";
-    }
-    return under1000(n);
-  };
-  const toWords = value => {
-    const n = Number(value);
-    if (!Number.isSafeInteger(n) || n < 0 || n > 999999999) return String(value);
-    if (n === 0) return "صفر";
-    const millions = Math.floor(n / 1000000);
-    const thousands = Math.floor((n % 1000000) / 1000);
-    const rest = n % 1000;
-    const parts = [];
-    if (millions) parts.push(groupWords(millions, 1000000));
-    if (thousands) parts.push(groupWords(thousands, 1000));
-    if (rest) parts.push(under1000(rest));
-    return parts.join(" و");
-  };
-  let text = String(input);
-  text = text.replace(/(?<![0-9٠-٩])([0-9٠-٩]{1,3}(?:[,،٬][0-9٠-٩]{3})+)(?![0-9٠-٩])/gu, match => match.replace(/[,،٬]/g, ""));
-  return text.replace(/(?<![\\w])([0-9٠-٩]{1,12})(?![\\w])/gu, match => {
-    const western = match.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-    return toWords(western);
-  });
-}
 
 async function readBoundedJson(request, maxBytes) {
   const contentType = String(request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
@@ -792,6 +495,7 @@ function cors(extra = {}) {
 function normalizeArabicReply(value, userText = "") {
   const question = String(userText || "");
   let reply = String(value || "").trim();
+  if (/(اسمك\s*(?:إيه|ايه|ما|ماذا)|مين\s*إنت|من\s*أنت|عرفني\s*بنفسك)/u.test(question)) return "أنا اسمي ضَجَّة، مساعدك الذكي.";
   if (!/(الهاء|التاء المربوطة|التشكيل|مخارج الحروف|النطق)/u.test(question)) {
     reply = reply
       .replace(/[^،؛.!؟\n]*(?:هفرق|هفرّق|هشرحلك|هشرح لك)\s+بين\s+(?:الهاء|حرف الهاء)[^،؛.!؟\n]*(?:التاء المربوطة|التاء المربوطه)[^،؛.!؟\n]*/gu, "")
@@ -799,7 +503,6 @@ function normalizeArabicReply(value, userText = "") {
       .split(/(?<=[.!؟])\s+|\n+/u).filter(sentence => !/(الهاء|التاء المربوطة|التشكيل|مخارج الحروف)/u.test(sentence)).join(" ");
   }
   return reply
-    .replace(/\*{1,3}|_{1,3}|~{1,2}|\x60{1,3}/gu, "")
     .replace(/أنا\s+هتساعدك/gu, "أنا هساعدك").replace(/أنا\s+هتجاوبك/gu, "أنا هجاوبك")
     .replace(/أنا\s+هترد عليك/gu, "أنا هرد عليك").replace(/هتجاوبك/gu, "هجاوبك")
     .replace(/هتساعدك/gu, "هساعدك").replace(/هترد عليك/gu, "هرد عليك")
@@ -833,41 +536,3 @@ function extractModelText(result) {
   }
   return "";
 }
-
-async function resolveCompanyVoiceContext(env, account, selectedCompanyId = "") {
-  const db = env.DAGA_APP_DB;
-  if (!db) return { error: json({ error: "company_permission_database_not_configured" }, 503) };
-  if (!account || account.status !== "approved" || account.role === "program_owner") return { error: json({ error: "authenticated_account_required" }, 401) };
-  const selected = String(selectedCompanyId || "").trim();
-
-  if (account.role === "store_owner") {
-    const owned = await db.prepare("SELECT id FROM daga_stores WHERE owner_account_id=? AND status='approved' AND (?='' OR id=?) ORDER BY created_at DESC LIMIT 2").bind(account.id, selected, selected).all();
-    const stores = owned.results || [];
-    if (stores.length !== 1) return { error: json({ error: stores.length > 1 || !selected ? "company_selection_required" : "company_membership_required" }, 403) };
-    return { storeId: stores[0].id, role: "store_owner", permissions: {} };
-  }
-
-  if (!["manager", "employee"].includes(account.role)) return { error: json({ error: "company_membership_required" }, 403) };
-  const rows = await db.prepare("SELECT m.store_id,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND m.role IN ('manager','employee') AND s.status='approved' AND (?='' OR m.store_id=?) ORDER BY m.created_at DESC LIMIT 2").bind(account.id, selected, selected).all();
-  const memberships = rows.results || [];
-  if (memberships.length !== 1 || memberships[0].role !== account.role) {
-    return { error: json({ error: memberships.length > 1 || !selected ? "company_selection_required" : "company_membership_required" }, 403) };
-  }
-  let permissions = {};
-  try { permissions = JSON.parse(memberships[0].permissions_json || "{}"); } catch (_) {}
-  return { storeId: memberships[0].store_id, role: memberships[0].role, permissions };
-}
-
-async function enforceCompanyVoicePermission(env, account, permissionKey, selectedCompanyId = "") {
-  const context = await resolveCompanyVoiceContext(env, account, selectedCompanyId);
-  if (context.error) return context.error;
-  if (context.role !== "store_owner" && context.permissions[permissionKey] !== true) {
-    return json({ error: "company_voice_permission_denied", permission: permissionKey }, 403);
-  }
-  return null;
-}
-
-
-
-
-
