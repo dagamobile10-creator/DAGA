@@ -141,7 +141,7 @@ $('programTeamList').addEventListener('click',async e=>{
 });
 async function load(){
 const [ov,pl,pm,of,pay,st,ac,audit,rate,supportContact,knowledge,team]=await Promise.all([
-api('/owner/admin/overview'),api('/owner/admin/plans'),api('/owner/admin/payment-methods'),api('/owner/admin/offers'),api('/owner/admin/payments'),api('/owner/admin/stores'),api('/owner/admin/accounts'),api('/owner/admin/audit-log?limit=100'),api('/owner/admin/live-daga-rate'),api('/owner/admin/support-contact'),api('/owner/admin/knowledge')
+api('/owner/admin/overview'),api('/owner/admin/plans'),api('/owner/admin/payment-methods'),api('/owner/admin/offers'),api('/owner/admin/payments'),api('/owner/admin/stores'),api('/owner/admin/accounts'),api('/owner/admin/audit-log?limit=100'),api('/owner/admin/live-daga-rate'),api('/owner/admin/support-contact'),api('/owner/admin/knowledge'),api('/owner/admin/program-team')
 ]);
 $('supportWhatsapp').value=supportContact.whatsapp||'';$('liveRate').value=rate.pricePer1000Minor==null?'':(Number(rate.pricePer1000Minor)/100).toFixed(2);$('liveRateState').textContent=rate.pricePer1000Minor==null?'لا يمكن إنشاء باقات LIVE DAGA قبل ضبط السعر هنا.':'السعر الحالي: '+(Number(rate.pricePer1000Minor)/100).toFixed(2)+' جنيه لكل 1000 حرف. أسعار تعريفات الباقات النشطة وغير النشطة تتحدث عند تغيير السعر؛ الطلبات القديمة لا تتغير.';
 const pendingShopApprovals=(ov.stores||[]).find(x=>x.status==='pending')?.count||0;const activeCompanyCount=(ov.activeEntitlements||[]).find(x=>x.service==='store')?.count||0;const stats=[['طلبات موافقة الشركات',pendingShopApprovals],['الشركات المسموح لها بالدخول',activeCompanyCount],['طلبات الدفع المعلقة',ov.pendingPaymentReviews],['الخطط النشطة',sum(ov.activePlans)],['رصيد الحروف المتبقي',ov.liveWordsOutstanding]];
