@@ -607,7 +607,7 @@ export async function handleOwnerAdmin(request, env, url) {
       await ensureProgramStaffTable(db);
       const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
       const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),role=String(b.role||"");
-      if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!["manager","employee"].includes(role))return json(env,{error:"valid_name_email_and_program_role_required"},400);
+      if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["manager","employee"].includes(role))return json(env,{error:"valid_name_email_and_program_role_required"},400);
       const checked=validateProgramPermissions(b.permissions);if(!checked.ok)return json(env,{error:checked.error},400);
       if(await db.prepare("SELECT id FROM daga_program_staff WHERE lower(email)=?").bind(email).first())return json(env,{error:"program_team_email_already_exists"},409);
       const id=crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
