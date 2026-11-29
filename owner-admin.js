@@ -732,7 +732,7 @@ function validateProgramPermissions(value){
  return {ok:true,value:[...new Set(values.map(String))]};
 }
 function parseProgramPermissions(value){try{const x=JSON.parse(value||"[]");return Array.isArray(x)?x:[]}catch(_){return []}}
-function randomProgramToken(){return [...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()}
+function randomProgramToken(){const value=new Uint32Array(1);crypto.getRandomValues(value);return String(value[0]%1000000).padStart(6,"0")}
 async function hashProgramToken(value){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value)));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function escapeProgramEmail(value){return String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function ensureProgramStaffTable(db){
