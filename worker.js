@@ -47,7 +47,7 @@ async function dashboard(){
  }
 }
 $('logout').onclick=async()=>{try{await call('/team/auth/logout','POST',{})}catch(_){}token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')};
-if(location.hash==='#activate')show('activate');else if(token)dashboard().catch(()=>{token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')});
+if(location.hash.startsWith('#activate')){show('activate');const q=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('email'))$('actEmail').value=q.get('email');if(q.get('code'))$('inviteCode').value=q.get('code');history.replaceState(null,'',location.pathname+'#activate');}else if(token)dashboard().catch(()=>{token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')});
 </script></html>`;
 const VOICE_ID = "NG9zqiTuEbX3Nw0gjYcc"; // Previous voice ID backup: PF3gVGPrCr6Dw1WaSSiy
 
