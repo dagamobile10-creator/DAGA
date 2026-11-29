@@ -14,3 +14,7 @@ CREATE TABLE IF NOT EXISTS daga_program_staff_sessions (
 );
 CREATE INDEX IF NOT EXISTS idx_daga_program_staff_sessions_token
  ON daga_program_staff_sessions(token_hash,revoked_at,expires_at);
+
+ALTER TABLE daga_program_staff ADD COLUMN password_salt TEXT;
+ALTER TABLE daga_program_staff ADD COLUMN password_hash TEXT;
+ALTER TABLE daga_program_staff ADD COLUMN password_iterations INTEGER;
