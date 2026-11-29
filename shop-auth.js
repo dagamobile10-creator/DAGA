@@ -159,7 +159,7 @@ async function me(request,env,db,allowCheckoutWithoutSubscription=false){
   if(!account||account.status!=="approved")return json(env,{error:"authentication_required"},401);
   if(account.role==="manager"||account.role==="employee"){
     const now=new Date().toISOString();
-    const member=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.id=? LIMIT 1").bind(account.id,account.store_id).first();
+    const member=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.archived_at IS NULL AND s.id=? LIMIT 1").bind(account.id,account.store_id).first();
     if(!member)return json(env,{error:"active_company_membership_required"},403);
     const entitlement=await db.prepare("SELECT e.id,p.features_json FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(member.id,now,now).first();
     if(!entitlement)return json(env,{error:"active_store_subscription_required"},403);
@@ -171,7 +171,7 @@ async function me(request,env,db,allowCheckoutWithoutSubscription=false){
     return json(env,{ok:true,account:{id:account.id,role:member.role,displayName:account.display_name,emailMasked:maskEmail(account.email)},supportWhatsApp:support?.setting_value||"201020124846",shops:[{id:member.id,publicId:member.public_id,displayName:member.display_name,role:member.role,permissions,ledgerEnabled:true,smartAssistantEnabled:Boolean(features.smartAssistantEnabled===true||features.tier==="smart"),historyEnabled:Boolean(features.historyEnabled===true||features.tier==="smart"),liveDagaEnabled:Boolean(liveEntitlement),liveWordsRemaining:Math.max(0,Number(liveLedger?.remaining||0))}]});
   }
   if(account.role!=="store_owner")return json(env,{error:"authentication_required"},401);
-  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(account.store_id,account.id).first();
+  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND archived_at IS NULL").bind(account.store_id,account.id).first();
   if(!store)return json(env,{error:"shop_not_approved"},403);
   const now=new Date().toISOString();
   const entitlement=await db.prepare("SELECT e.id,p.features_json FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id AND o.status='paid_approved' JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? LIMIT 1").bind(account.id,store.id,now,now).first();
