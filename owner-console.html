@@ -204,7 +204,10 @@ if(isProgramStaffPortal){
  const sectionPermissions=[['إدارة فريق التطبيق','program_owner_only'],['رقم دعم DAGA على واتساب','manage_support'],['سعر حروف LIVE DAGA','manage_plans'],['الخطط والأسعار','manage_plans'],['العروض والخصومات','manage_offers'],['طرق الدفع','manage_payments'],['مراجعة المدفوعات','manage_payments'],['طلبات تسجيل الشركات','manage_companies'],['إضافة رصيد حروف LIVE DAGA','manage_accounts'],['معرفة ضجّة','manage_knowledge'],['سجل العمليات الإدارية','view_audit'],['إدارة داشبورد الشركة','manage_companies']];
  document.querySelectorAll('#dashboard .card,#dashboard details.owner-collapsible').forEach(card=>{const heading=card.querySelector('h2')||card.querySelector(':scope > summary');if(!heading)return;const rule=sectionPermissions.find(x=>heading.textContent.trim().startsWith(x[0]));if(!rule){card.classList.add('hidden');return;}const allowed=rule[1]!=='program_owner_only'&&staffMember?.permissions?.includes(rule[1]);if(!allowed){card.classList.add('staff-locked');const lock=document.createElement('div');lock.className='staff-lock-notice';lock.textContent='🔒 ليس لديك صلاحية لفتح هذا القسم';const body=card.querySelector('.owner-collapsible-body')||card;body.append(lock);card.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);}});
  document.querySelectorAll('#dashboard .card,#dashboard details.owner-collapsible').forEach(card=>{const heading=card.querySelector('h2')||card.querySelector(':scope > summary');if(heading&&heading.textContent.trim()==='إدارة فريق التطبيق')card.classList.add('hidden');});
- document.querySelectorAll('#dashboard details').forEach(el=>el.classList.add('hidden'));
+ // Keep the same expandable dashboard sections used by the owner.
+ // Visibility is controlled above by the member's actual granted permissions.
+ document.querySelectorAll('#dashboard details.owner-collapsible').forEach(el=>{if(!el.classList.contains('hidden'))el.classList.remove('hidden');});
+
 }
 
 }
