@@ -625,10 +625,11 @@ export async function handleOwnerAdmin(request, env, url) {
       const old=await db.prepare("SELECT id,status,permissions_json FROM daga_program_staff WHERE id=?").bind(teamMatch[1]).first();
       if(!old)return json(env,{error:"program_team_member_not_found"},404);
       if(b.status!==undefined&&!["active","suspended"].includes(String(b.status)))return json(env,{error:"invalid_program_team_status"},400);
+      if(b.role!==undefined&&!["manager","employee"].includes(String(b.role)))return json(env,{error:"invalid_program_team_role"},400);
       const checked=b.permissions===undefined?{ok:true,value:parseProgramPermissions(old.permissions_json)}:validateProgramPermissions(b.permissions);
       if(!checked.ok)return json(env,{error:checked.error},400);
-      const status=b.status===undefined?old.status:String(b.status),now=new Date().toISOString();
-      await db.prepare("UPDATE daga_program_staff SET status=?,permissions_json=?,updated_at=?,updated_by=? WHERE id=?").bind(status,JSON.stringify(checked.value),now,owner.id,old.id).run();
+      const status=b.status===undefined?old.status:String(b.status),role=b.role===undefined?null:String(b.role),now=new Date().toISOString();
+      await db.prepare("UPDATE daga_program_staff SET status=?,program_role=COALESCE(?,program_role),permissions_json=?,updated_at=?,updated_by=? WHERE id=?").bind(status,role,JSON.stringify(checked.value),now,owner.id,old.id).run();
       if(status!=="active")await db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,old.id).run();
       await audit(db,owner.id,"program_team_member_updated","daga_program_staff",old.id,{status,permissions:checked.value});
       return json(env,{ok:true});
