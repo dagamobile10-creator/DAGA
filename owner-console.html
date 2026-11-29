@@ -202,7 +202,33 @@ if(isProgramStaffPortal){
  chipWrap.innerHTML=granted.length?granted.map(key=>'<span class="staff-permission-chip">'+escapeHtml(permissionLabels[key]||key)+'</span>').join(''):'<span class="muted">لا توجد صلاحيات ممنوحة حاليًا.</span>';
  const statsNode=$('stats');if(statsNode&&statsNode.parentElement)statsNode.parentElement.insertBefore(permissionCard,statsNode.nextSibling);
  const sectionPermissions=[['إدارة فريق التطبيق','program_owner_only'],['رقم دعم DAGA على واتساب','manage_support'],['سعر حروف LIVE DAGA','manage_plans'],['الخطط والأسعار','manage_plans'],['العروض والخصومات','manage_offers'],['طرق الدفع','manage_payments'],['مراجعة المدفوعات','manage_payments'],['طلبات تسجيل الشركات','manage_companies'],['إضافة رصيد حروف LIVE DAGA','manage_accounts'],['معرفة ضجّة','manage_knowledge'],['سجل العمليات الإدارية','view_audit'],['إدارة داشبورد الشركة','manage_companies']];
- document.querySelectorAll('#dashboard .card,#dashboard details.owner-collapsible').forEach(card=>{const heading=card.querySelector('h2')||card.querySelector(':scope > summary');if(!heading)return;const rule=sectionPermissions.find(x=>heading.textContent.trim().startsWith(x[0]));if(!rule){card.classList.add('hidden');return;}const allowed=rule[1]!=='program_owner_only'&&staffMember?.permissions?.includes(rule[1]);if(!allowed){card.classList.add('staff-locked');const lock=document.createElement('div');lock.className='staff-lock-notice';lock.textContent='🔒 ليس لديك صلاحية لفتح هذا القسم';const body=card.querySelector('.owner-collapsible-body')||card;body.append(lock);card.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);}});
+ const overviewCard=$('stats')?.closest('.card');
+ if(overviewCard){
+  const canViewOverview=granted.includes('view_overview');
+  overviewCard.classList.remove('hidden','staff-locked');
+  const statsBox=$('stats');
+  if(!canViewOverview){
+   if(statsBox)statsBox.classList.add('hidden');
+   let locked=overviewCard.querySelector('.staff-overview-lock');
+   if(!locked){locked=document.createElement('p');locked.className='staff-lock-notice staff-overview-lock';locked.textContent='🔒 ملخص وإحصائيات التطبيق غير متاحة لحسابك — اطلب من مالك التطبيق صلاحية «عرض الملخص».';overviewCard.append(locked);}
+  }else{
+   if(statsBox)statsBox.classList.remove('hidden');
+   overviewCard.querySelector('.staff-overview-lock')?.remove();
+  }
+ }
+ document.querySelectorAll('#dashboard .card,#dashboard details.owner-collapsible').forEach(card=>{
+  if(card===overviewCard)return;
+  const heading=card.querySelector('h2')||card.querySelector(':scope > summary');if(!heading)return;
+  const rule=sectionPermissions.find(x=>heading.textContent.trim().startsWith(x[0]));
+  if(!rule){card.classList.add('hidden');return;}
+  const allowed=rule[1]!=='program_owner_only'&&granted.includes(rule[1]);
+  if(!allowed){
+   card.classList.add('staff-locked');
+   const body=card.querySelector('.owner-collapsible-body')||card;
+   if(!body.querySelector('.staff-lock-notice')){const lock=document.createElement('div');lock.className='staff-lock-notice';lock.textContent='🔒 ليس لديك صلاحية لفتح هذا القسم';body.append(lock);}
+   card.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=true);
+  }else{card.classList.remove('hidden','staff-locked');card.querySelector('.staff-lock-notice')?.remove();card.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=false);}
+ });
  document.querySelectorAll('#dashboard .card,#dashboard details.owner-collapsible').forEach(card=>{const heading=card.querySelector('h2')||card.querySelector(':scope > summary');if(heading&&heading.textContent.trim()==='إدارة فريق التطبيق')card.classList.add('hidden');});
  // Keep the same expandable dashboard sections used by the owner.
  // Visibility is controlled above by the member's actual granted permissions.
