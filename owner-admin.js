@@ -610,7 +610,7 @@ export async function handleOwnerAdmin(request, env, url) {
       await audit(db,owner.id,"program_team_invited","daga_program_staff",id,{email,role,permissions:checked.value});
       return json(env,{ok:true,id,status:"invited"},201);
     }
-    const teamMatch=path.match(/^\\/owner\\/admin\\/program-team\\/([a-f0-9-]{36})$/i);
+    const teamMatch=path.match(/^\/owner\/admin\/program-team\/([a-f0-9-]{36})$/i);
     if(teamMatch&&request.method==="PATCH"){
       await ensureProgramStaffTable(db);
       const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
