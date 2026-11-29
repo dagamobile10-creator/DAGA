@@ -8,7 +8,7 @@ export async function handleProgramTeam(request,env,url){
  try{
   if(p==="/team/auth/activate"&&request.method==="POST"){
    const b=await body(request),email=String(b?.email||"").trim().toLowerCase(),code=String(b?.code||"").trim().toUpperCase(),password=String(b?.password||"");
-   if(!emailValid(email)||code.length!==48||!/^[A-F0-9]{48}$/.test(code)||!validPassword(password))return json(env,{error:"valid_email_invitation_code_and_password_required"},400);
+   if(!emailValid(email)||code.length!==6||!/^\d{6}$/.test(code)||!validPassword(password))return json(env,{error:"valid_email_invitation_code_and_password_required"},400);
    const row=await db.prepare("SELECT id,invite_token_hash,invite_expires_at,status FROM daga_program_staff WHERE lower(email)=?").bind(email).first();
    if(!row||row.status!=="invited"||!row.invite_expires_at||row.invite_expires_at<=new Date().toISOString()||!equal(await hash(code),row.invite_token_hash||""))return json(env,{error:"invalid_expired_or_used_invitation"},400);
    const salt=token(16),passwordHash=await derive(password,salt),now=new Date().toISOString();
