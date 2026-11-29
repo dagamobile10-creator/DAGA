@@ -87,10 +87,10 @@ export default {
     }
 
     if ((url.pathname === "/team" || url.pathname === "/team/") && request.method === "GET") {
-      return new Response(programTeamPortalHtml, { status: 200, headers: {
+      return new Response(ownerConsoleHtml, { status: 200, headers: {
         "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
       }});
     }
 
