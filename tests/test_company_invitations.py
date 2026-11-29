@@ -281,6 +281,11 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("use_count=1", handler)
         self.assertIn("[0,1,2,3,4,5].some(i=>Number(results?.[i]?.meta?.changes||0)!==1)", handler)
 
+    def test_program_team_invitation_email_validation_regex_is_not_double_escaped(self):
+        source = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn(r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/", source)
+        self.assertNotIn(r"\\s", source[source.index('valid_name_email_and_program_role_required')-180:source.index('valid_name_email_and_program_role_required')])
+
     def test_registration_validation_regexes_are_not_double_escaped(self):
         source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
         start = source.index("async function registerVerify(")
