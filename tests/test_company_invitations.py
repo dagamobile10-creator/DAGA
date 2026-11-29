@@ -654,13 +654,17 @@ class InvitationSchemaTests(unittest.TestCase):
         handler_start = admin.index("export async function handleOwnerAdmin")
         handler_end = admin.index("\n}", handler_start) + 2
         handler = admin[handler_start:handler_end]
-        gate = handler.index("const owner = await authenticatedOwner(request, db)")
-        denial = handler.index('return json(env, { error: "owner_session_required" }, 401)')
+        gate = handler.index("let owner = await authenticatedOwner(request, db)")
+        staff_gate = handler.index("programStaff = await authenticatedProgramStaff(request, db)")
+        denial = handler.index('if (!programStaff) return json(env, { error: "owner_session_required" }, 401)')
         dispatch = handler.index("try {")
         self.assertLess(handler.index('if (!url.pathname.startsWith("/owner/admin/")) return null;'), gate)
-        self.assertLess(gate, denial)
+        self.assertLess(gate, staff_gate)
+        self.assertLess(staff_gate, denial)
         self.assertLess(denial, dispatch)
         self.assertIn('import { authenticatedOwner } from "./owner-auth.js";', admin)
+        self.assertIn('import { authenticatedProgramStaff } from "./program-team.js";', admin)
+        self.assertIn('if (programStaff && path.startsWith("/owner/admin/program-team")) return json(env, { error: "program_owner_only" }, 403);', handler)
         self.assertNotIn("request.headers.get(\"X-Owner-Role\")", handler)
         self.assertNotIn("url.searchParams.get(\"ownerId\")", handler)
 
