@@ -706,20 +706,20 @@ function programStaffPermissionFor(path, method) {
   if (path === "/owner/admin/overview" && m === "GET") return "view_overview";
   if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
   if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
-  if (/^\\/owner\\/admin\\/stores\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
-  if (/^\\/owner\\/admin\\/stores\\/[a-f0-9-]{36}\\/contact$/i.test(path) && m === "PATCH") return "manage_companies";
+  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
+  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}\/contact$/i.test(path) && m === "PATCH") return "manage_companies";
   if (path === "/owner/admin/accounts" && m === "GET") return "manage_accounts";
   if (path === "/owner/admin/plans" && ["GET","POST"].includes(m)) return "manage_plans";
-  if (/^\\/owner\\/admin\\/plans\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_plans";
-  if (/^\\/owner\\/admin\\/plans\\/[a-f0-9-]{36}\\/archive$/i.test(path) && m === "POST") return "manage_plans";
+  if (/^\/owner\/admin\/plans\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_plans";
+  if (/^\/owner\/admin\/plans\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "manage_plans";
   if (path === "/owner/admin/offers" && ["GET","POST"].includes(m)) return "manage_offers";
-  if (/^\\/owner\\/admin\\/offers\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_offers";
+  if (/^\/owner\/admin\/offers\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_offers";
   if (path === "/owner/admin/payments" && m === "GET") return "manage_payments";
-  if (/^\\/owner\\/admin\\/payments\\/[a-f0-9-]{36}\\/review$/i.test(path) && m === "POST") return "manage_payments";
-  if (/^\\/owner\\/admin\\/payments\\/[a-f0-9-]{36}\\/archive$/i.test(path) && m === "POST") return "manage_payments";
+  if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/review$/i.test(path) && m === "POST") return "manage_payments";
+  if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "manage_payments";
   if (path === "/owner/admin/support-contact" && ["GET","PUT"].includes(m)) return "manage_support";
   if (path === "/owner/admin/knowledge" && ["GET","POST"].includes(m)) return "manage_knowledge";
-  if (/^\\/owner\\/admin\\/knowledge\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_knowledge";
+  if (/^\/owner\/admin\/knowledge\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_knowledge";
   return null;
 }
 
