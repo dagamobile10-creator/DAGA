@@ -52,7 +52,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if ((url.pathname === "/" || url.pathname === "/portal" || url.pathname === "/portal/") && request.method === "GET") {
+    if ((url.pathname === "/" || url.pathname === "/portal" || url.pathname === "/portal/" || url.pathname === "/entry" || url.pathname === "/entry/") && request.method === "GET") {
       return new Response(entryHtml, { status: 200, headers: {
         "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store",
         "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
