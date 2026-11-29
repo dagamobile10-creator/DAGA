@@ -11,7 +11,7 @@ export async function handleProgramTeam(request,env,url){
    if(!emailValid(email)||code.length!==6||!/^\d{6}$/.test(code)||!validPassword(password))return json(env,{error:"valid_email_invitation_code_and_password_required"},400);
    const row=await db.prepare("SELECT id,invite_token_hash,invite_expires_at,status FROM daga_program_staff WHERE lower(email)=?").bind(email).first();
    if(!row||row.status!=="invited"||!row.invite_expires_at||row.invite_expires_at<=new Date().toISOString()||!equal(await hash(code),row.invite_token_hash||""))return json(env,{error:"invalid_expired_or_used_invitation"},400);
-   const salt=token(16),passwordHash=await derive(password,salt),now=new Date().toISOString();
+   const salt=token(16),passwordHash=await derive(password,salt,ITERATIONS),now=new Date().toISOString();
    const changed=await db.prepare("UPDATE daga_program_staff SET status='active',password_salt=?,password_hash=?,password_iterations=?,invite_token_hash=NULL,invite_expires_at=NULL,activated_at=?,updated_at=? WHERE id=? AND status='invited' AND invite_token_hash=?").bind(salt,passwordHash,ITERATIONS,now,now,row.id,row.invite_token_hash).run();
    if((changed?.meta?.changes||0)!==1)return json(env,{error:"invitation_already_used"},409);
    return await issue(db,env,row.id);
