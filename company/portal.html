@@ -32,6 +32,32 @@
  button.secondary{background:linear-gradient(145deg,#292722,#1b1a17);border-color:rgba(199,164,91,.32);color:#f5f2eb}
  input,select{border-color:rgba(199,164,91,.35)}
 }
+
+/* Reference-matched DAGA gold/black mobile skin. Presentation only; no form or auth changes. */
+@media (max-width:700px){
+ body{zoom:1;padding:18px 0 30px;background:#070707;isolation:isolate;position:relative}
+ body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.7))}
+ body:before{top:-112px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.28),transparent 65%)}
+ body:after{bottom:-115px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.26),transparent 65%)}
+ main{width:82vw;max-width:760px;margin:0 auto;position:relative}
+ .brand{font-size:22px;color:#e0bb65;text-shadow:0 0 14px rgba(224,187,101,.28);margin:2px 0 16px}
+ .app-nav{justify-content:flex-start;gap:8px;margin:12px 0 26px}
+ .app-nav a{background:linear-gradient(145deg,#17140e,#080808);border:1px solid #8f6b2e;border-radius:14px;padding:10px 12px;font-size:12px;color:#f4e8c9;box-shadow:inset 0 0 12px rgba(214,170,77,.06)}
+ h1{text-align:center;font-size:clamp(25px,5.8vw,34px);line-height:1.35;color:#f1d58f;margin:22px 0 8px;text-shadow:0 2px 12px rgba(217,171,75,.2)}
+ h1:after{content:"";display:block;width:58%;height:2px;margin:12px auto 18px;background:linear-gradient(90deg,transparent,#d8ad55 35%,#f1d58f 50%,#d8ad55 65%,transparent)}
+ main>p{text-align:center;color:#e0d8c8;font-size:14px;line-height:1.75;margin:0 auto 22px;max-width:95%}
+ #login.card{width:100%;margin:0 auto 18px;padding:22px 18px 24px;border:1.5px solid #b88a38;border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(123,88,28,.2),transparent 55%),linear-gradient(145deg,#191711,#0c0c0b 70%);box-shadow:0 0 0 1px rgba(241,205,119,.12),0 12px 32px rgba(0,0,0,.5),inset 0 0 26px rgba(188,141,51,.055)}
+ #login h2{text-align:center;color:#e0bb65;font-size:21px;margin:4px 0 18px}
+ #login label{font-size:13px;color:#eee3cf;margin:13px 0 7px}
+ #login input{background:linear-gradient(110deg,#111,#191713);border:1px solid #7f683e;border-radius:13px;padding:12px 14px;color:#fff;font-size:14px;min-height:48px}
+ #login button{border-radius:13px;font-size:14px;padding:12px 14px;min-height:48px}
+ #login #sendCode{display:block;width:100%;margin:16px 0 10px;background:linear-gradient(110deg,#f0d58e,#c99b43 55%,#e4bd68);color:#171006;border:1px solid #f2d88e;box-shadow:0 3px 14px rgba(207,159,62,.18)}
+ #login .row{gap:10px}
+ #login .row button.secondary{background:linear-gradient(145deg,#24221d,#111);border:1px solid #806536;color:#f4ead8}
+ #login #showShopRegistration{display:block;width:100%;background:linear-gradient(145deg,#24221d,#111);border:1px solid #806536;color:#f4ead8}
+ #login .row>*{min-width:0}
+ .notice{border-color:#987437;background:#15120d}
+}
 </style></head><body><main><div class="brand">DAGA</div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/owner-console/">لوحة مالك التطبيق</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a></nav><h1>تسجيل ودخول الشركه</h1><p>سجّل الشركه بنفسك بالبريد الإلكتروني. طلبك هيظهر لمالك التطبيق للموافقة المبدئية، وبعدها تقدر تسجل الدفع. التفعيل النهائي بعد تأكيد المبلغ.</p><div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
 <section id="login" class="card"><h2>تسجيل الدخول</h2><label for="identifier">البريد الإلكتروني (اسم المستخدم)</label><input id="identifier" type="email" autocomplete="username" maxlength="254" placeholder="name@example.com" required><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required><button id="sendCode">تسجيل الدخول</button><div class="row"><button id="showSetup" class="secondary" type="button">إنشاء كلمة مرور لأول مرة</button><button id="showRecovery" class="secondary" type="button">استرداد الحساب</button></div><button id="showShopRegistration" class="secondary" type="button">تسجيل شركة جديدة</button></div><form id="setupForm" class="hidden"><h2>إعداد الحساب</h2><label for="setupEmailCode">كود البريد الإلكتروني</label><input id="setupEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="setupPassword">كلمة مرور جديدة (14 حرفًا على الأقل)</label><input id="setupPassword" type="password" autocomplete="new-password" minlength="14"><button id="verifySetup" type="button">تأكيد وإنشاء كلمة المرور</button></form><form id="recoveryForm" class="hidden"><h2>استرداد الحساب</h2><label for="recoveryEmailCode">كود البريد الإلكتروني</label><input id="recoveryEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="recoveryNewPassword">كلمة المرور الجديدة</label><input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="14"><button id="completeRecovery" type="button">تغيير كلمة المرور</button></form><form id="shopRegistrationForm" class="hidden">
 <h2>تسجيل شركة جديدة</h2>
