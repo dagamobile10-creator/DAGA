@@ -587,6 +587,55 @@ export async function handleOwnerAdmin(request, env, url) {
     }
 
 
+
+    if (path === "/owner/admin/program-team" && request.method === "GET") {
+      await ensureProgramStaffTable(db);
+      const rows=await db.prepare("SELECT id,display_name,email,program_role,status,permissions_json,created_at,updated_at FROM daga_program_staff ORDER BY created_at DESC").all();
+      return json(env,{ok:true,members:(rows.results||[]).map(x=>({...x,permissions:parseProgramPermissions(x.permissions_json)}))});
+    }
+    if (path === "/owner/admin/program-team" && request.method === "POST") {
+      await ensureProgramStaffTable(db);
+      const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
+      const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),role=String(b.role||"");
+      if(!name||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!["manager","employee"].includes(role))return json(env,{error:"valid_name_email_and_program_role_required"},400);
+      const checked=validateProgramPermissions(b.permissions);if(!checked.ok)return json(env,{error:checked.error},400);
+      if(await db.prepare("SELECT id FROM daga_program_staff WHERE lower(email)=?").bind(email).first())return json(env,{error:"program_team_email_already_exists"},409);
+      const id=crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
+      await db.prepare("INSERT INTO daga_program_staff (id,display_name,email,program_role,status,permissions_json,invite_token_hash,invite_expires_at,invited_at,created_at,updated_at,created_by) VALUES (?,?,?,?,'invited',?,?,?,?,?,?,?)").bind(id,name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,now,owner.id).run();
+      try{
+        if(!env.RESEND_API_KEY||!env.DAGA_EMAIL_FROM)throw new Error("email_not_configured");
+        const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.DAGA_EMAIL_FROM,to:[email],subject:"دعوة للانضمام إلى فريق إدارة DAGA",html:"<div dir='rtl'><h2>مرحبًا "+escapeProgramEmail(name)+"</h2><p>تمت دعوتك للانضمام إلى فريق إدارة تطبيق DAGA بدور "+(role==="manager"?"مدير التطبيق":"موظف التطبيق")+".</p><p>رمز الدعوة (صالح 24 ساعة):</p><h1>"+token+"</h1><p>احتفظ بالرمز لاستخدامه في تفعيل حساب فريق التطبيق.</p></div>"})});
+        if(!response.ok)throw new Error("email_delivery_failed");
+      }catch(_){await db.prepare("DELETE FROM daga_program_staff WHERE id=?").bind(id).run();return json(env,{error:"program_team_invitation_delivery_failed"},502);}
+      await audit(db,owner.id,"program_team_invited","daga_program_staff",id,{email,role,permissions:checked.value});
+      return json(env,{ok:true,id,status:"invited"},201);
+    }
+    const teamMatch=path.match(/^\\/owner\\/admin\\/program-team\\/([a-f0-9-]{36})$/i);
+    if(teamMatch&&request.method==="PATCH"){
+      await ensureProgramStaffTable(db);
+      const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
+      const old=await db.prepare("SELECT id,status,permissions_json FROM daga_program_staff WHERE id=?").bind(teamMatch[1]).first();
+      if(!old)return json(env,{error:"program_team_member_not_found"},404);
+      if(b.status!==undefined&&!["active","suspended"].includes(String(b.status)))return json(env,{error:"invalid_program_team_status"},400);
+      const checked=b.permissions===undefined?{ok:true,value:parseProgramPermissions(old.permissions_json)}:validateProgramPermissions(b.permissions);
+      if(!checked.ok)return json(env,{error:checked.error},400);
+      const status=b.status===undefined?old.status:String(b.status),now=new Date().toISOString();
+      await db.prepare("UPDATE daga_program_staff SET status=?,permissions_json=?,updated_at=?,updated_by=? WHERE id=?").bind(status,JSON.stringify(checked.value),now,owner.id,old.id).run();
+      if(status!=="active")await db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,old.id).run();
+      await audit(db,owner.id,"program_team_member_updated","daga_program_staff",old.id,{status,permissions:checked.value});
+      return json(env,{ok:true});
+    }
+    if(teamMatch&&request.method==="DELETE"){
+      await ensureProgramStaffTable(db);
+      const old=await db.prepare("SELECT id,email FROM daga_program_staff WHERE id=?").bind(teamMatch[1]).first();
+      if(!old)return json(env,{error:"program_team_member_not_found"},404);
+      const now=new Date().toISOString();
+      await db.prepare("UPDATE daga_program_staff SET status='deleted',updated_at=?,updated_by=? WHERE id=?").bind(now,owner.id,old.id).run();
+      await db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,old.id).run();
+      await audit(db,owner.id,"program_team_member_deleted","daga_program_staff",old.id,{email:old.email});
+      return json(env,{ok:true});
+    }
+
     return json(env, {error:"owner_admin_route_not_found"},404);
   } catch (error) {
     return json(env, {error:"owner_admin_operation_failed",detail:String(error?.message||error).slice(0,240)},500);
@@ -636,3 +685,19 @@ async function audit(db,actor,action,targetType,targetId,details){
 }
 function json(env,data,status=200){return new Response(JSON.stringify(data),{status,headers:cors(env,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"})})}
 function cors(env,extra={}){const allowed=String(env.DAGA_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);const origin=allowed.includes("*")?"*":allowed.length===1?allowed[0]:"";return {...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600","Vary":"Origin",...extra}}
+
+function validateProgramPermissions(value){
+ const allowed=["view_overview","manage_companies","manage_accounts","manage_plans","manage_payments","manage_offers","manage_support","manage_knowledge","view_audit"];
+ const values=Array.isArray(value)?value:[];
+ if(values.length>allowed.length||values.some(x=>!allowed.includes(String(x))))return {ok:false,error:"invalid_program_permissions"};
+ return {ok:true,value:[...new Set(values.map(String))]};
+}
+function parseProgramPermissions(value){try{const x=JSON.parse(value||"[]");return Array.isArray(x)?x:[]}catch(_){return []}}
+function randomProgramToken(){return [...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("").toUpperCase()}
+async function hashProgramToken(value){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value)));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function escapeProgramEmail(value){return String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+async function ensureProgramStaffTable(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff (id TEXT PRIMARY KEY,display_name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,program_role TEXT NOT NULL CHECK(program_role IN ('manager','employee')),status TEXT NOT NULL DEFAULT 'invited' CHECK(status IN ('invited','active','suspended','deleted')),permissions_json TEXT NOT NULL DEFAULT '[]',invite_token_hash TEXT,invite_expires_at TEXT,invited_at TEXT,activated_at TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,created_by TEXT NOT NULL,updated_by TEXT)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_sessions (id TEXT PRIMARY KEY,staff_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,last_seen_at TEXT,revoked_at TEXT,FOREIGN KEY(staff_id) REFERENCES daga_program_staff(id))").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_program_staff_sessions_token ON daga_program_staff_sessions(token_hash,revoked_at,expires_at)").run();
+}
