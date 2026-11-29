@@ -1,5 +1,6 @@
 import { handleOwnerAuth } from "./owner-auth.js";
 import { handleOwnerAdmin } from "./owner-admin.js";
+import { handleProgramTeam } from "./program-team.js";
 import { handleCompanyInvitations } from "./company-invitations.js";
 import { handleCompanyOrders } from "./company-orders.js";
 import { handleShopAuth } from "./shop-auth.js";
@@ -239,6 +240,8 @@ export default {
       if (row) { try { layout = JSON.parse(row.layout_json); } catch (_) { return json({ error: "stored_layout_invalid" }, 500); } }
       return json({ ok: true, storeId, scope: effectiveScope, layout, version: Number(row?.version || 0), updatedAt: row?.updated_at || null });
     }
+    const programTeamResponse = await handleProgramTeam(request, env, url);
+    if (programTeamResponse) return programTeamResponse;
     const shopAuthResponse = await handleShopAuth(request, env, url);
     if (shopAuthResponse) return shopAuthResponse;
     const ownerAdminResponse = await handleOwnerAdmin(request, env, url);
