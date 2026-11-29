@@ -1,13 +1,21 @@
 import { authenticatedOwner } from "./owner-auth.js";
 import { sendCompanySetupCodeForStore } from "./company-invitations.js";
+import { authenticatedProgramStaff } from "./program-team.js";
 
 export async function handleOwnerAdmin(request, env, url) {
   if (!url.pathname.startsWith("/owner/admin/")) return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env) });
   const db = env.DAGA_APP_DB;
   if (!db) return json(env, { error: "application_database_not_configured" }, 503);
-  const owner = await authenticatedOwner(request, db);
-  if (!owner) return json(env, { error: "owner_session_required" }, 401);
+  let owner = await authenticatedOwner(request, db);
+  let programStaff = null;
+  if (!owner) {
+    programStaff = await authenticatedProgramStaff(request, db);
+    if (!programStaff) return json(env, { error: "owner_session_required" }, 401);
+    const permission = programStaffPermissionFor(url.pathname.replace(/\\/+$/, ""), request.method);
+    if (!permission || !programStaff.permissions.includes(permission)) return json(env, { error: "program_staff_permission_denied", permission: permission || null }, 403);
+    owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true };
+  }
 
   try {
     const path = url.pathname.replace(/\/+$/, "");
@@ -685,6 +693,28 @@ async function audit(db,actor,action,targetType,targetId,details){
 }
 function json(env,data,status=200){return new Response(JSON.stringify(data),{status,headers:cors(env,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"})})}
 function cors(env,extra={}){const allowed=String(env.DAGA_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);const origin=allowed.includes("*")?"*":allowed.length===1?allowed[0]:"";return {...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600","Vary":"Origin",...extra}}
+
+function programStaffPermissionFor(path, method) {
+  const m = String(method || "GET").toUpperCase();
+  if (path === "/owner/admin/overview" && m === "GET") return "view_overview";
+  if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
+  if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
+  if (/^\\/owner\\/admin\\/stores\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
+  if (/^\\/owner\\/admin\\/stores\\/[a-f0-9-]{36}\\/contact$/i.test(path) && m === "PATCH") return "manage_companies";
+  if (path === "/owner/admin/accounts" && m === "GET") return "manage_accounts";
+  if (path === "/owner/admin/plans" && ["GET","POST"].includes(m)) return "manage_plans";
+  if (/^\\/owner\\/admin\\/plans\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_plans";
+  if (/^\\/owner\\/admin\\/plans\\/[a-f0-9-]{36}\\/archive$/i.test(path) && m === "POST") return "manage_plans";
+  if (path === "/owner/admin/offers" && ["GET","POST"].includes(m)) return "manage_offers";
+  if (/^\\/owner\\/admin\\/offers\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_offers";
+  if (path === "/owner/admin/payments" && m === "GET") return "manage_payments";
+  if (/^\\/owner\\/admin\\/payments\\/[a-f0-9-]{36}\\/review$/i.test(path) && m === "POST") return "manage_payments";
+  if (/^\\/owner\\/admin\\/payments\\/[a-f0-9-]{36}\\/archive$/i.test(path) && m === "POST") return "manage_payments";
+  if (path === "/owner/admin/support-contact" && ["GET","PUT"].includes(m)) return "manage_support";
+  if (path === "/owner/admin/knowledge" && ["GET","POST"].includes(m)) return "manage_knowledge";
+  if (/^\\/owner\\/admin\\/knowledge\\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_knowledge";
+  return null;
+}
 
 function validateProgramPermissions(value){
  const allowed=["view_overview","manage_companies","manage_accounts","manage_plans","manage_payments","manage_offers","manage_support","manage_knowledge","view_audit"];
