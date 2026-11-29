@@ -21,6 +21,7 @@ on:
       - "company/**"
       - "shop-dashboard-v30.html"
       - "go/**"
+      - "entry/**"
       - "tests/**"
 
 permissions:
