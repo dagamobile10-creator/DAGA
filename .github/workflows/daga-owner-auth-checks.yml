@@ -99,6 +99,8 @@ jobs:
         run: node --input-type=module --check < owner-admin.js
       - name: Check shop-auth module syntax
         run: node --input-type=module --check < shop-auth.js
+      - name: Check program team module syntax
+        run: node --input-type=module --check < program-team.js
       - name: Run shop self-registration regression tests
         run: python3 tests/test_shop_self_registration.py
       - name: Run LIVE DAGA quota debit regression tests
