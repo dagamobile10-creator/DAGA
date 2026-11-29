@@ -723,6 +723,9 @@ function programStaffPermissionFor(path, method) {
   if (path === "/owner/admin/offers" && ["GET","POST"].includes(m)) return "manage_offers";
   if (/^\/owner\/admin\/offers\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_offers";
   if (path === "/owner/admin/payments" && m === "GET") return "manage_payments";
+  if (path === "/owner/admin/payment-methods" && ["GET","POST"].includes(m)) return "manage_payments";
+  if (/^\/owner\/admin\/payment-methods\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_payments";
+  if (path === "/owner/admin/live-daga-rate" && ["GET","PUT"].includes(m)) return "manage_plans";
   if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/review$/i.test(path) && m === "POST") return "manage_payments";
   if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "manage_payments";
   if (path === "/owner/admin/support-contact" && ["GET","PUT"].includes(m)) return "manage_support";
