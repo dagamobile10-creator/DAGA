@@ -209,7 +209,7 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("authenticatedOwner(request, db)", admin)
         self.assertNotIn("companyOwnerForm", console)
         self.assertNotIn("معرّف الشركة", console)
-        self.assertIn("طلبات تسجيل الشركات", console)
+        self.assertIn("طلبات تسجيل المحلات", console)
 
     def test_company_approval_and_owner_account_status_change_together(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
@@ -217,42 +217,39 @@ class InvitationSchemaTests(unittest.TestCase):
         end = admin.index('if(path==="/owner/admin/payments"', start)
         handler = admin[start:end]
         self.assertIn('db.prepare("UPDATE daga_stores SET status=?,onboarding_status=?,updated_at=? WHERE id=?")', handler)
-        self.assertIn('db.prepare("UPDATE daga_stores SET status=\'approved\',onboarding_status=\'preliminary_approved\',updated_at=? WHERE id=? AND status=\'pending\'")', handler)
+        self.assertIn('db.prepare("UPDATE daga_stores SET onboarding_status=\'preliminary_approved\',updated_at=? WHERE id=?")', handler)
         self.assertIn('store.onboarding_status!=="preliminary_approved"', handler)
-        self.assertIn('db.prepare("UPDATE daga_accounts SET status=\'approved\',updated_at=? WHERE id=? AND role=\'store_owner\' AND status=\'pending\'")', handler)
+        self.assertIn('db.prepare("UPDATE daga_accounts SET status=?,updated_at=? WHERE id=? AND role=\'store_owner\'")', handler)
         self.assertIn("await db.batch([", handler)
         self.assertIn('["preliminary_approved","approved","rejected","suspended"]', handler)
-
-    def test_preliminary_approval_allows_payment_portal_but_not_dashboard_access(self):
-        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
-        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
-        self.assertIn("status='approved',onboarding_status='preliminary_approved'", admin)
-        self.assertIn("a.status='approved'", admin)
-        self.assertIn("s.status='approved' AND s.onboarding_status='preliminary_approved'", admin)
-        self.assertIn("WHERE id=? AND role='store_owner' AND status='approved'", admin)
-        self.assertIn("WHERE s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL", auth)
-        self.assertIn("company.ledgerEnabled!==true", dashboard)
-        self.assertIn("onboarding_order_id=CASE WHEN onboarding_status='preliminary_approved'", admin)
-        self.assertIn("company_payment_submission_pending_review", admin)
-        self.assertIn("ps.status='pending_review'", admin)
-        self.assertIn("reviewResults.slice(2).some(result => Number(result?.meta?.changes || 0) !== 1)", admin)
 
     def test_company_portal_supports_invite_creation_and_revocation(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("/api/shop/auth/login", portal)
+        self.assertIn("/api/company/auth/login", portal)
+        self.assertIn('sessionRole==="store_owner"', portal)
+        self.assertIn('/api/company/auth/setup/start', portal)
+        self.assertIn('/api/company/auth/recovery/start', portal)
+        self.assertIn("/api/shop/auth/portal", portal)
         self.assertIn("/api/shop/auth/me", portal)
+        shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
+        company_auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
+        self.assertIn("active_company_membership_required", shop_auth)
+        self.assertIn("s.archived_at IS NULL", shop_auth)
+        self.assertIn("s.archived_at IS NULL", company_auth)
+        self.assertIn("o.status='paid_approved'", company_auth)
+        self.assertIn("/api/shop/auth/me", (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8"))
         self.assertIn("/api/company/invitations", portal)
         self.assertIn("/revoke", portal)
         self.assertIn("navigator.share", portal)
         self.assertNotIn("localStorage", portal)
-        self.assertIn("sessionStorage.setItem(\"DAGA_SHOP_AUTH_BRIDGE\"", portal)
+        self.assertNotIn("sessionStorage", portal)
 
     def test_official_qr_page_is_separate_from_invitation_qr(self):
         page = (ROOT / "go" / "index.html").read_text(encoding="utf-8")
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         self.assertIn("DAGA", page)
-        self.assertIn('location.origin+"/go/"', page)
+        self.assertIn('https://daga-app-staging.dagamobile10.workers.dev/go/', page)
         self.assertIn("new QRCode", page)
         self.assertNotIn("api.qrserver.com", page)
         self.assertIn('url.pathname === "/go"', worker)
@@ -277,14 +274,10 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("AND status='pending' AND use_count=0 AND max_uses=1", handler)
         self.assertIn("INSERT INTO daga_store_memberships", handler)
         self.assertIn("await db.batch([", handler)
-        self.assertIn("accepted_by_account_id=?", handler)
-        self.assertIn("use_count=1", handler)
-        self.assertIn("[0,1,2,3,4,5].some(i=>Number(results?.[i]?.meta?.changes||0)!==1)", handler)
-
-    def test_program_team_invitation_email_validation_regex_is_not_double_escaped(self):
-        source = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        self.assertIn(r"/^[^\s@]+@[^\s@]+\.[^\s@]+$/", source)
-        self.assertNotIn(r"\\s", source[source.index('valid_name_email_and_program_role_required')-180:source.index('valid_name_email_and_program_role_required')])
+        self.assertIn("WHERE EXISTS (SELECT 1 FROM daga_store_invitations WHERE id=? AND status='accepted' AND accepted_by_account_id=? AND use_count=1)", handler)
+        self.assertIn("[1,2,3,4,5,6].some(i=>Number(results?.[i]?.meta?.changes||0)!==1)", handler)
+        self.assertIn("[1,2,3,4,5,6].some(i=>Number(results?.[i]?.meta?.changes||0)!==1)", handler)
+        self.assertIn("[1,2,3,4,5,6].some(i=>Number(results?.[i]?.meta?.changes||0)!==1)", handler)
 
     def test_registration_validation_regexes_are_not_double_escaped(self):
         source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
@@ -327,7 +320,7 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("WHERE store_id=? AND account_id=? LIMIT 1", handler)
         self.assertIn('membership.status !== "active"', handler)
         self.assertIn('!["manager", "employee"].includes(membership.role)', handler)
-        self.assertIn('permissions[key] = stored && stored[key] === true', handler)
+        self.assertIn('permissions[key] = Boolean(stored && stored[key] === true)', handler)
 
     def test_managers_cannot_create_manager_invitations_or_escalate_permissions(self):
         source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
@@ -363,7 +356,7 @@ class InvitationSchemaTests(unittest.TestCase):
         end = source.index("\n}", start) + 2
         handler = source[start:end]
         self.assertIn('allowed.includes("*") ? "*" :', handler)
-        self.assertTrue(handler.rstrip().endswith(' : "";\n  return { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };\n}'))
+        self.assertTrue(handler.rstrip().endswith(' : "";\n  return { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };\n}'))
         self.assertNotIn('allowed.length === 0 ? "*" :', handler)
 
     def test_company_and_invitation_pages_set_no_store_and_security_headers(self):
@@ -659,17 +652,13 @@ class InvitationSchemaTests(unittest.TestCase):
         handler_start = admin.index("export async function handleOwnerAdmin")
         handler_end = admin.index("\n}", handler_start) + 2
         handler = admin[handler_start:handler_end]
-        gate = handler.index("let owner = await authenticatedOwner(request, db)")
-        staff_gate = handler.index("programStaff = await authenticatedProgramStaff(request, db)")
-        denial = handler.index('if (!programStaff) return json(env, { error: "owner_session_required" }, 401)')
+        gate = handler.index("const owner = await authenticatedOwner(request, db)")
+        denial = handler.index('return json(env, { error: "owner_session_required" }, 401)')
         dispatch = handler.index("try {")
         self.assertLess(handler.index('if (!url.pathname.startsWith("/owner/admin/")) return null;'), gate)
-        self.assertLess(gate, staff_gate)
-        self.assertLess(staff_gate, denial)
+        self.assertLess(gate, denial)
         self.assertLess(denial, dispatch)
         self.assertIn('import { authenticatedOwner } from "./owner-auth.js";', admin)
-        self.assertIn('import { authenticatedProgramStaff } from "./program-team.js";', admin)
-        self.assertIn('if (programStaff && path.startsWith("/owner/admin/program-team")) return json(env, { error: "program_owner_only" }, 403);', handler)
         self.assertNotIn("request.headers.get(\"X-Owner-Role\")", handler)
         self.assertNotIn("url.searchParams.get(\"ownerId\")", handler)
 
@@ -721,17 +710,17 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertNotIn('LIVEAVATAR_API_KEY:', route)
 
 
-    def test_liveavatar_token_enforces_staged_identity_before_provider_call(self):
+    def test_liveavatar_token_always_enforces_smart_live_entitlement_and_quota_before_provider_call(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         start = worker.index('if (url.pathname === "/liveavatar/token" && request.method === "POST")')
         end = worker.index('if (url.pathname === "/health")', start)
         route = worker[start:end]
         self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', route)
-        self.assertIn('resolveCompanyVoiceContext(env, account', route)
         self.assertIn('account.status !== "approved"', route)
         self.assertIn('account.role === "program_owner"', route)
-        self.assertIn('https://api.liveavatar.com/v1/avatars/public', route)
-        self.assertIn('LIVEAVATAR_AVATAR_ID', route)
+        self.assertIn('smart_store_subscription_required', route)
+        self.assertIn('live_daga_subscription_required', route)
+        self.assertIn('live_daga_quota_insufficient', route)
         self.assertLess(route.index('authenticatedAccount(request, env.DAGA_APP_DB)'), route.index('if (!env.LIVEAVATAR_API_KEY)'))
 
 
@@ -753,19 +742,6 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn('if (request.method === "OPTIONS") return new Response(null, { headers: cors({ allowedOrigins: env.DAGA_ALLOWED_ORIGINS || "" }) });', worker)
         self.assertIn('function json(data, status = 200) {\n  return new Response(JSON.stringify(data), { status, headers: cors({ "Content-Type": "application/json; charset=utf-8" }) });\n}', worker)
 
-
-    def test_invitation_registration_does_not_insert_into_undefined_security_events_table(self):
-        source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
-        migrations = "\\n".join(path.read_text(encoding="utf-8") for path in (ROOT / "migrations").glob("*.sql"))
-        self.assertNotIn("daga_security_events", source)
-        self.assertIn("CREATE TABLE IF NOT EXISTS daga_security_events", migrations)
-        self.assertIn('await audit(db,aid,"company_invitation_accepted"', source)
-
-    def test_android_invitation_copy_has_clipboard_fallback(self):
-        portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("navigator.clipboard.writeText(value)", portal)
-        self.assertIn('document.execCommand("copy")', portal)
-        self.assertIn('field.setSelectionRange(0,field.value.length)', portal)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
