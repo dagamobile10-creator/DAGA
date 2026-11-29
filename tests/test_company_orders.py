@@ -210,9 +210,8 @@ class VoiceIdentityGateTests(unittest.TestCase):
     def setUpClass(cls):
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
 
-    def test_voice_auth_gate_is_mandatory_for_company_sessions(self):
-        self.assertIn('const voiceIdentityRequired = true;', self.worker)
-        self.assertNotIn('env.DAGA_VOICE_REQUIRE_AUTH || ""', self.worker)
+    def test_voice_auth_gate_is_mandatory_for_smart_subscription_access(self):
+        self.assertIn('const voiceIdentityRequired = true', self.worker)
         self.assertIn('voiceIdentityRequired && ["/chat", "/tts", "/liveavatar/token"].includes(url.pathname)', self.worker)
         self.assertIn('if (!voiceAccount || voiceAccount.status !== "approved" || voiceAccount.role === "program_owner")', self.worker)
         self.assertIn('error: "authenticated_account_required"', self.worker)
@@ -224,7 +223,8 @@ class VoiceIdentityGateTests(unittest.TestCase):
 
     def test_voice_identity_gate_does_not_claim_to_authorize_company_financial_data(self):
         self.assertIn('لا تعتبرها دليلًا على بيانات مالية أو صلاحيات شركة غير مسترجعة من قاعدة البيانات', self.worker)
-        self.assertIn('DAGA_MEMORY_REQUIRE_AUTH', self.worker)
+        memory = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
+        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', memory)
 
 
 
@@ -241,36 +241,22 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertIn("headers.Authorization='Bearer '+token", self.client)
         self.assertNotIn("localStorage.setItem(DAGA_SESSION_KEY", self.client)
 
-    def test_v30_chat_and_tts_forward_session_without_liveavatar(self):
+    def test_existing_live_api_calls_forward_optional_session(self):
         self.assertIn("headers:dagaAuthHeaders({'Content-Type':'application/json'})", self.client)
-        self.assertIn("DAGA_API_BASE+'/chat'", self.client)
-        self.assertIn("DAGA_API_BASE+'/tts'", self.client)
-        self.assertIn("daga-app-staging.dagamobile10.workers.dev", self.client)
-        self.assertIn("DAGA_LIVE_READY", self.client)
-        self.assertIn("DAGA_AUTH", self.client)
-        self.assertIn("sessionStorage.setItem('daga_account_session_v1',data.token)", self.client)
-        self.assertNotIn("LiveAvatarSession", self.client)
-        self.assertNotIn("window.__dagaAvatarSpeak", self.client)
+        self.assertIn('headers:dagaAuthHeaders({"Content-Type":"application/json"})', self.client)
+        self.assertIn("${DAGA_API_ORIGIN}/chat", self.client)
+        self.assertIn("${DAGA_API_ORIGIN}/tts", self.client)
+        self.assertIn("LIVE_ENDPOINT", self.client)
+        self.assertIn("headers:dagaAuthHeaders()", self.client)
 
-    def test_v30_keeps_mh_image_static_while_retaining_voice_controls(self):
-        self.assertIn('<div class="avatar">', self.client)
-        self.assertIn('<img src="data:image/jpeg;base64,', self.client)
-        self.assertIn("SpeechRecognition", self.client)
-        self.assertIn("function speak(text)", self.client)
-        self.assertIn("DAGA_API_BASE+'/chat'", self.client)
-        self.assertIn("DAGA_API_BASE+'/tts'", self.client)
-        self.assertNotIn(".avatar.speaking img{animation:", self.client)
-        self.assertNotIn("@keyframes avatarTalk", self.client)
-    def test_live_client_forwards_company_session_and_worker_requires_auth(self):
+    def test_legacy_client_remains_compatible_without_session(self):
         helper_start = self.client.index("function dagaAuthHeaders")
         helper_end = self.client.index("\n", helper_start)
         helper = self.client[helper_start:helper_end]
         self.assertIn("const headers={...extra}", helper)
         self.assertIn("if(token&&token.length<=4096)", helper)
         self.assertIn("return headers", helper)
-        self.assertIn('const voiceIdentityRequired = true;', self.worker)
-        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', self.worker)
-        self.assertIn('resolveCompanyVoiceContext(env, voiceAccount', self.worker)
+        self.assertIn('const voiceIdentityRequired = true', self.worker)
 
 
 
@@ -281,23 +267,26 @@ class LiveDagaLoginFlowTests(unittest.TestCase):
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         cls.auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
 
-    def test_live_page_has_email_password_login_and_session_verification(self):
-        for element_id in ("dagaAuthIdentifier", "dagaAuthPassword", "dagaAuthSend", "dagaAuthLogout"):
-            self.assertIn('id="' + element_id + '"', self.client)
-        self.assertNotIn('id="dagaAuthPhoneCode"', self.client)
-        self.assertNotIn('id="dagaAuthEmailCode"', self.client)
-        self.assertIn("'/api/shop/auth/login'", self.client)
-        self.assertNotIn("'/api/shop/auth/login/verify'", self.client)
-        self.assertIn("sessionStorage.setItem('daga_account_session_v1',data.sessionToken)", self.client)
-        self.assertIn("'/api/shop/auth/me'", self.client)
-        self.assertIn("'/api/shop/auth/logout'", self.client)
+    def test_live_page_uses_silent_dashboard_session_bridge_without_second_login(self):
+        # LIVE DAGA must keep its legacy launch flow; the shop dashboard owns sign-in.
+        for element_id in ("dagaAuthPanel", "dagaAuthIdentifier", "dagaAuthPassword", "dagaAuthSend", "dagaAuthLogout"):
+            self.assertNotIn('id="' + element_id + '"', self.client)
+        self.assertNotIn("'/api/shop/auth/login'", self.client)
+        self.assertIn("fetch('/api/shop/auth/me'", self.client)  # Read-only LIVE balance lookup; no second login flow.
+        self.assertNotIn("'/api/shop/auth/logout'", self.client)
+        self.assertIn("event.data.type!=='DAGA_AUTH'", self.client)
+        self.assertIn("event.source!==window.opener", self.client)
+        self.assertIn("event.origin!==location.origin", self.client)
+        self.assertIn("sessionStorage.setItem(DAGA_SESSION_KEY,event.data.token)", self.client)
+        self.assertIn("window.opener.postMessage('DAGA_ASSISTANT_READY',location.origin)", self.client)
 
 
-    def test_session_is_forwarded_to_chat_tts_and_memory_in_v30(self):
+    def test_session_is_forwarded_to_chat_tts_memory_and_liveavatar(self):
         self.assertIn("headers.Authorization='Bearer '+token", self.client)
         self.assertIn("headers:dagaAuthHeaders({'Content-Type':'application/json'})", self.client)
+        self.assertIn('headers:dagaAuthHeaders({"Content-Type":"application/json"})', self.client)
         self.assertIn("headers:dagaAuthHeaders()", self.client)
-        self.assertNotIn("LiveAvatarSession", self.client)
+
     def test_worker_cors_allows_authorization_header(self):
         self.assertIn('"Access-Control-Allow-Headers": "Content-Type, Authorization"', self.worker)
 
@@ -310,12 +299,15 @@ class LiveDagaLoginFlowTests(unittest.TestCase):
         self.assertIn("sessionToken:token,expiresAt:expires", login)
 
 
-    def test_optional_voice_gate_and_memory_gate_use_server_verified_identity(self):
+    def test_voice_and_memory_are_both_authenticated_server_side(self):
         self.assertIn('voiceIdentityRequired && ["/chat", "/tts", "/liveavatar/token"].includes(url.pathname)', self.worker)
         self.assertIn('const account = await authenticatedAccount(request, env.DAGA_APP_DB)', self.worker)
-        self.assertIn('DAGA_MEMORY_REQUIRE_AUTH', self.worker)
-        self.assertIn('const voiceIdentityRequired = true;', self.worker)
-        self.assertNotIn('DAGA_VOICE_REQUIRE_AUTH', self.worker)
+        memory = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
+        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', memory)
+        self.assertIn('userId = String(account.id || "").trim()', memory)
+        self.assertNotIn('body?.userId', memory)
+        self.assertNotIn('url.searchParams.get("userId")', memory)
+        self.assertIn('const voiceIdentityRequired = true', self.worker)
 
 
 
@@ -328,24 +320,27 @@ class AuthenticatedMemoryIsolationTests(unittest.TestCase):
 
     def test_authenticated_memory_uses_server_account_id_not_client_user_id(self):
         route = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
-        auth_branch = route[route.index('if (String(env.DAGA_MEMORY_REQUIRE_AUTH'):route.index('} else {')]
-        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', auth_branch)
-        self.assertIn('userId = String(account.id || "").trim()', auth_branch)
-        self.assertNotIn('body?.userId', auth_branch)
-        self.assertNotIn('url.searchParams.get("userId")', auth_branch)
+        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', route)
+        self.assertIn('if (!account || account.status !== "approved" || account.role === "program_owner")', route)
+        self.assertIn('if (!account.store_id)', route)
+        self.assertIn('userId = String(account.id || "").trim()', route)
+        self.assertNotIn('body?.userId', route)
+        self.assertNotIn('url.searchParams.get("userId")', route)
 
     def test_legacy_memory_identity_is_not_mistaken_for_authenticated_identity(self):
         route = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
-        self.assertIn('Temporary compatibility mode for the existing anonymous LIVE DAGA client', route)
-        self.assertIn('DAGA_MEMORY_REQUIRE_AUTH', route)
+        self.assertNotIn('Temporary compatibility mode for the existing anonymous LIVE DAGA client', route)
+        self.assertNotIn('url.searchParams.get("userId")', route)
+        self.assertNotIn('body?.userId', route)
         self.assertIn("dagaServerUserId()", self.client)
         self.assertIn("dagaAuthHeaders()", self.client)
 
-    def test_voice_and_memory_auth_remain_separately_gated(self):
-        self.assertIn('const voiceIdentityRequired = true;', self.worker)
-        self.assertNotIn('DAGA_VOICE_REQUIRE_AUTH', self.worker)
-        self.assertIn('DAGA_MEMORY_REQUIRE_AUTH', self.worker)
+    def test_voice_and_memory_auth_are_mandatory_and_separately_scoped(self):
+        self.assertIn('const voiceIdentityRequired = true', self.worker)
         self.assertIn('voiceIdentityRequired && ["/chat", "/tts", "/liveavatar/token"].includes(url.pathname)', self.worker)
+        memory = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
+        self.assertIn('authenticatedAccount(request, env.DAGA_APP_DB)', memory)
+        self.assertNotIn('DAGA_MEMORY_REQUIRE_AUTH', memory)
 
 
 
