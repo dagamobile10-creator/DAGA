@@ -697,20 +697,26 @@ async function moveDashboardColumn(index,direction){
   alert(error.message||'تعذر تغيير ترتيب العمود. تم الاحتفاظ بالترتيب القديم.');
  }
 }
-function moveDashboardEntry(columnIndex,entryIndex,direction){
+async function moveDashboardEntry(columnIndex,entryIndex,direction){
  if(!isShopOwner())return alert('إدارة البنود متاحة لمالك المحل فقط.');
  const col=cols[columnIndex],target=entryIndex+direction;
  if(!col||!Array.isArray(col.entries)||!Number.isInteger(entryIndex)||entryIndex<0||target<0||target>=col.entries.length)return;
  const entriesBackup=col.entries.slice(),ledgerBackup=ledger.slice();
- const moving=col.entries[entryIndex],other=col.entries[target];
+ const moving=col.entries[entryIndex];
  col.entries.splice(entryIndex,1);col.entries.splice(target,0,moving);
- const label=String((moving[2]&&moving[2].adminLabel)||moving[0]||'بند');
- ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),action:'ترتيب البنود',details:'تم نقل بند «'+label+'» '+(direction<0?'لأعلى':'لأسفل')+' داخل عمود «'+(col.adminLabel||col.name)+'» دون تغيير قيمته أو معاملته الحسابية.',columnId:col.id,columnName:col.adminLabel||col.name,entryId:moving[2]&&moving[2].id||null,fromIndex:entryIndex,toIndex:target});
- ledger=ledger.slice(0,2000);
- if(!persist()){
-  col.entries.splice(0,col.entries.length,...entriesBackup);ledger=ledgerBackup;render();return;
+ try{
+  await saveDashboardColumnLayout();
+  const label=String((moving[2]&&moving[2].adminLabel)||moving[0]||'بند');
+  ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),action:'ترتيب البنود',details:'تم نقل بند «'+label+'» '+(direction<0?'لأعلى':'لأسفل')+' داخل عمود «'+(col.adminLabel||col.name)+'» دون تغيير قيمته أو معاملته الحسابية.',columnId:col.id,columnName:col.adminLabel||col.name,entryId:moving[2]&&moving[2].id||null,fromIndex:entryIndex,toIndex:target});
+  ledger=ledger.slice(0,2000);
+  if(!persist())throw new Error('تعذر حفظ ترتيب البنود على الجهاز.');
+  render();openEntryManager(columnIndex);
+ }catch(error){
+  col.entries.splice(0,col.entries.length,...entriesBackup);ledger=ledgerBackup;
+  try{await saveDashboardColumnLayout();}catch(restoreError){console.error('DAGA item order rollback failed',restoreError);}
+  persist();render();openEntryManager(columnIndex);
+  alert(error.message||'تعذر حفظ ترتيب البند. تم الاحتفاظ بالترتيب القديم.');
  }
- render();openEntryManager(columnIndex);
 }
 function openEntryManager(selectedColumnIndex=0){
  if(!isShopOwner())return alert('إدارة البنود متاحة لمالك المحل فقط.');
