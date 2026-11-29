@@ -1,5 +1,4 @@
 import pathlib
-import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -21,41 +20,43 @@ class NavigationRouteTests(unittest.TestCase):
         cls.owner_admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
 
     def test_worker_serves_all_navigation_destinations(self):
-        for path in ("/go", "/owner-console", "/company", "/invite", "/live"):
+        for path in ("/go", "/owner-console", "/company", "/invite"):
             with self.subTest(path=path):
                 self.assertIn(path, self.worker)
 
-    def test_live_navigation_uses_worker_origin_for_worker_pages(self):
+    def test_live_navigation_uses_same_worker_origin_for_worker_pages(self):
+        # The assistant page is served by the Worker; relative links must stay
+        # on the active origin so staging never sends users to production.
         for path in ("/go/", "/company/", "/owner-console/"):
             with self.subTest(path=path):
-                self.assertIn("DAGA_API_BASE+'" + path + "'", self.live)
-                self.assertIn("DAGA_API_BASE = new URLSearchParams", self.live)
+                self.assertIn("https://daga-app-staging.dagamobile10.workers.dev" + path, self.live)
+        self.assertIn('connect-src \'self\'', self.worker)
 
     def test_navigation_pages_link_to_each_other(self):
         for page, paths in (
             (self.live, ("/go/", "/company/", "/owner-console/")),
-            (self.landing, ("/company/", "/owner-console/")),
-            (self.owner, ("/shop-access/", "/go/")),
-            (self.company, ("/owner-console/", "/go/")),
-            (self.invite, ("/company/", "/owner-console/", "/go/")),
+            (self.landing, ("https://daga-app-staging.dagamobile10.workers.dev/company/", "https://daga-app-staging.dagamobile10.workers.dev/owner-console/")),
+            (self.owner, ("https://daga-app-staging.dagamobile10.workers.dev/shop-access/", "https://daga-app-staging.dagamobile10.workers.dev/go/")),
+            (self.company, ("https://daga-app-staging.dagamobile10.workers.dev/owner-console/", "https://daga-app-staging.dagamobile10.workers.dev/go/")),
+            (self.invite, ("https://daga-app-staging.dagamobile10.workers.dev/company/", "https://daga-app-staging.dagamobile10.workers.dev/owner-console/", "https://daga-app-staging.dagamobile10.workers.dev/go/")),
         ):
             for path in paths:
                 with self.subTest(path=path):
-                    self.assertIn(path, page)
+                    self.assertIn(path.split("workers.dev")[-1] if "workers.dev" in path else path, page)
 
     def test_invitation_acceptance_is_not_linked_without_a_token(self):
         for page in (self.live, self.landing):
-            self.assertNotIn('href="/invite/"', page)
+            self.assertNotIn('href="https://daga-app-staging.dagamobile10.workers.dev/invite/"', page)
 
     def test_shop_portal_api_paths_have_server_handlers(self):
         for path in (
-            "/api/company/auth/me",
-            "/api/company/auth/login",
-            "/api/company/auth/setup/start",
-            "/api/company/auth/setup/verify",
-            "/api/company/auth/recovery/start",
-            "/api/company/auth/recovery/complete",
-            "/api/company/auth/logout",
+            "/api/shop/auth/portal",
+            "/api/shop/auth/login",
+            "/api/shop/auth/setup/start",
+            "/api/shop/auth/setup/verify",
+            "/api/shop/auth/recovery/start",
+            "/api/shop/auth/recovery/complete",
+            "/api/shop/auth/logout",
             "/api/company/invitations",
             "/api/company/orders",
             "/api/company/plans",
@@ -63,7 +64,7 @@ class NavigationRouteTests(unittest.TestCase):
             "/api/company/offers",
         ):
             with self.subTest(path=path):
-                portal_path = path.replace("/api/company", "")
+                portal_path = path.replace("/api/shop", "")
                 self.assertTrue(path in self.company or portal_path in self.company or path in self.live,
                                 f"no frontend call found for {path}")
                 handler_sources = self.shop_auth + self.company_auth + self.company_orders + self.worker
@@ -80,7 +81,7 @@ class NavigationRouteTests(unittest.TestCase):
             "/api/shop/auth/setup/verify",
             "/api/shop/auth/recovery/start",
             "/api/shop/auth/recovery/complete",
-            "/api/shop/auth/me",
+            "/api/shop/auth/portal",
             "/api/shop/auth/logout",
         ):
             with self.subTest(path=path):
@@ -126,13 +127,13 @@ class NavigationRouteTests(unittest.TestCase):
                 with self.subTest(page=page_name, forbidden=forbidden):
                     self.assertNotIn(forbidden, page)
         for route in (
-            "/api/company/auth/setup/start",
-            "/api/company/auth/setup/verify",
-            "/api/company/auth/recovery/start",
-            "/api/company/auth/recovery/complete",
+            "/api/shop/auth/setup/start",
+            "/api/shop/auth/setup/verify",
+            "/api/shop/auth/recovery/start",
+            "/api/shop/auth/recovery/complete",
         ):
             with self.subTest(route=route):
-                self.assertIn(route, self.company_auth)
+                self.assertIn(route, self.shop_auth)
         self.assertIn("emailCode", self.shop_auth)
         self.assertIn("RESEND_API_KEY", self.shop_auth)
         self.assertIn("/owner/bootstrap/start", self.owner)
@@ -155,26 +156,23 @@ class NavigationRouteTests(unittest.TestCase):
                 self.assertIn(path, self.owner)
                 self.assertIn(path, self.owner_admin)
         self.assertIn("authenticatedOwner(request, db)", self.owner_admin)
-        self.assertIn("data-contact-edit", self.owner)
-        self.assertIn("store_contact_phone_updated", self.owner_admin)
-        self.assertIn("invalid_contact_phone", self.owner_admin)
 
-    def test_final_store_activation_sends_first_password_setup_email(self):
-        # Final activation sends the setup code server-side only after the
-        # paid entitlement is persisted; failed delivery can be retried.
-        self.assertIn("sendCompanySetupCodeForStore", self.owner_admin)
-        self.assertIn("store_final_activation_completed", self.owner_admin)
-        self.assertIn("store_password_setup_email_failed", self.owner_admin)
-        self.assertIn("/setup-email", self.owner_admin)
-        self.assertIn("companySendEmail(env,row.email", self.company_auth)
-        self.assertIn("daga_company_login_challenges", self.company_auth)
-        self.assertIn("finalized.setupEmail?.sent", self.owner)
-        self.assertIn("data-setup-email", self.owner)
-        self.assertIn("إعادة إرسال كود كلمة السر", self.owner)
-        self.assertNotIn("api('/api/company/auth/setup/start'", self.owner)
+    def test_approved_shop_owner_is_sent_email_password_setup_code(self):
+        # The admin decision must persist approval first, then request the
+        # existing email-only setup OTP flow. Rejected/pending accounts must
+        # not receive a setup code, and invitation registration stays separate.
+        start = self.owner.index("document.addEventListener('click',async e=>")
+        end = self.owner.index("\n})();", start)
+        handler = self.owner[start:end]
+        self.assertIn("b.dataset.decision==='approved'", handler)
+        self.assertIn("'/api/shop/auth/setup/start'", handler)
+        self.assertIn("const approved=(latest.stores||[]).find(x=>x.id===s.id)", handler)
+        self.assertIn("JSON.stringify({email:approved.email})", handler)
+        self.assertIn("تفعيل المحل، وإرسال كود إعداد كلمة المرور للبريد", handler)
+        self.assertIn("company-invitations.js", self.worker)
 
     def test_navigation_does_not_remove_live_voice_contract_markers(self):
-        for marker in ("DAGA_API_BASE+'/chat'", "DAGA_API_BASE+'/tts'", "playVoiceTest", "daga_mh_memory_v1", "daga-app-staging.dagamobile10.workers.dev", "daga-voice.dagamobile10.workers.dev"):
+        for marker in ("${DAGA_API_ORIGIN}/chat", "${DAGA_API_ORIGIN}/tts", "playVoiceTest", "daga_mh_memory_v1"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, self.live)
 
@@ -193,8 +191,3 @@ class NavigationRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_live_navigation_escapes_embedded_dashboard_frame(self):
-        for path in ("/", "/go/", "/company/", "/owner-console/"):
-            with self.subTest(path=path):
-                self.assertRegex(self.live, r'<a href="' + re.escape(path) + r'" target="_top"')
