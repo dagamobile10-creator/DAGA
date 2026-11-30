@@ -133,7 +133,7 @@ jobs:
           html = open("owner-console.html", encoding="utf-8").read()
           scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
           assert len(scripts) >= 1, f"Expected inline scripts, found {len(scripts)}"
-          open("/tmp/owner-console.js", "w", encoding="utf-8").write("\\n;\\n".join(scripts))
+          open("/tmp/owner-console.js", "w", encoding="utf-8").write("\n;\n".join(scripts))
           PY
           node --check /tmp/owner-console.js
       - name: Guard email-only owner setup UI and secret handling
