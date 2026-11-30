@@ -38,7 +38,7 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         me = source[source.index("async function me"):source.index("async function logout")]
         self.assertIn("e.status='active'", login)
         self.assertIn("s.owner_list_removed_at IS NULL", login)
-        self.assertIn("if(!entitlement)", me)
+        self.assertIn("e.service='store' AND e.status='active'", me)
         self.assertIn("owner_list_removed_at IS NULL", me)
 
     def test_owner_company_list_and_count_exclude_inactive_stores(self):
