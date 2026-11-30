@@ -33,7 +33,18 @@ button{cursor:pointer;border:0;border-radius:11px;padding:13px 15px;font:inherit
  .tabs{gap:7px;margin-bottom:14px}
  .notice{padding:10px;font-size:13px;margin-top:12px}
  .tiny{font-size:11px;line-height:1.65;margin-top:12px}
-}</style>
+}
+/* Unified DAGA gold/black identity for invitation-based member login; no behavior changes. */
+body{background:radial-gradient(ellipse at 50% 0,#3b2c12 0,rgba(34,25,10,.72) 24%,transparent 52%),linear-gradient(145deg,#080808 0%,#14110b 52%,#080808 100%)}
+main{border:1.5px solid #b88a38;background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.2),transparent 55%),linear-gradient(145deg,#191711,#0c0c0b 70%);box-shadow:0 0 0 1px rgba(241,205,119,.12),0 12px 32px rgba(0,0,0,.5),inset 0 0 26px rgba(188,141,51,.055)}
+.brand,.mark,h2{color:#e0bb65}
+.app-nav a{border-color:#806536;background:linear-gradient(145deg,#24221d,#111);color:#f4ead8}
+input{border-color:#7f683e;background:linear-gradient(110deg,#111,#191713)}
+button:not(.secondary){background:linear-gradient(110deg,#f0d58e,#c99b43 55%,#e4bd68);color:#171006;border:1px solid #f2d88e}
+.secondary,.tabs button{background:linear-gradient(145deg,#24221d,#111);border:1px solid #806536;color:#f4ead8}
+@media(max-width:700px){main{width:min(92vw,420px);padding:18px 15px;border-radius:21px}.mark{font-size:23px}.sub{font-size:13px}}
+
+</style>
 </head>
 <body>
 <main>
