@@ -84,6 +84,17 @@ header strong{font-size:19px!important;letter-spacing:2px!important;color:#f0cf8
 #login button:not(.secondary){font-family:inherit!important;font-size:13px!important;background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important;border-radius:12px!important}
 #login button.secondary,#login details{background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
 
+
+/* DAGA exterior identity alignment — visual-only typography normalization */
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:13px!important;line-height:1.75!important}
+h1{font-size:22px!important;line-height:1.4!important;letter-spacing:0!important}
+h2{font-size:17px!important;line-height:1.45!important}
+h3{font-size:15px!important;line-height:1.5!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important}
+label{font-size:12px!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;min-height:44px;line-height:1.4!important}
+@media(max-width:600px){h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}body{font-size:12px!important}}
 </style></head>
 <body>
 <header><div><strong>DAGA</strong><div class="muted">لوحة مالك التطبيق — V30</div></div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/shop-access/">تسجيل ودخول الشركه</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a><button id="logout" class="secondary hidden">تسجيل الخروج</button></nav></header>
