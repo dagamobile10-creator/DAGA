@@ -2179,7 +2179,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.account||!Array.isArray(data.companies)||!data.companies.length){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
   const company=data.companies.find(c=>c.id===selectedCompanyId);
-  if(!company||company.ledgerEnabled!==true){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
+  if(!company){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
   let role=String(company.role||data.account.role||'').toLowerCase();
   if(role==='owner')role='store_owner';
   if(!['store_owner','manager','employee'].includes(role)){window.location.replace(ownerPreview?'/owner-console/':'/shop-access/');return;}
