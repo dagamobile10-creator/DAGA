@@ -33,9 +33,10 @@ export async function handleCompanyInvitations(request, env, url) {
   }
   if (path === "/api/company/auth/recovery/start" && request.method === "POST") return companyRecoveryStart(request, env, db);
   if (path === "/api/company/auth/recovery/complete" && request.method === "POST") return companyRecoveryComplete(request, env, db);
-  const account = path === "/api/company/auth/me"
-    ? await authenticatedCompanyPortalAccount(request, db)
-    : await authenticatedAccount(request, db);
+  // Company portal APIs must authenticate approved company accounts without
+  // requiring an active paid entitlement merely to load their membership,
+  // invitations, or account settings. Paid features remain gated by ledgerEnabled.
+  const account = await authenticatedCompanyPortalAccount(request, db);
   if (!account) return json(env, { error: "authenticated_account_required" }, 401);
   if (account.status !== "approved" || account.role === "program_owner") return json(env, { error: "active_company_account_required" }, 403);
   if (path === "/api/company/auth/me" && request.method === "GET") return companyAccountMe(env, db, account);
