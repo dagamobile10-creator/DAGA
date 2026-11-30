@@ -39,7 +39,7 @@ class ShopSelfRegistrationTests(unittest.TestCase):
         self.assertIn("data-wa-store", (ROOT / "owner-console.html").read_text(encoding="utf-8"))
         self.assertIn("company.contactPhone", dashboard)
         self.assertNotIn('const phone="201020124846"', dashboard)
-        self.assertIn("company.ledgerEnabled!==true", dashboard)
+        self.assertIn("window.DAGA_AUTH_USER.ledgerEnabled!==true", dashboard)
         self.assertIn("daga_entitlements", auth)
 
     def test_shop_data_is_not_opened_before_active_entitlement(self):
