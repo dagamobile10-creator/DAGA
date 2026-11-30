@@ -25,7 +25,7 @@ class CompanyOrderRegressionTests(unittest.TestCase):
 
     def test_all_routes_require_an_authenticated_store_owner(self):
         handler = self.source[self.source.index("export async function handleCompanyOrders"):self.source.index("async function ownedApprovedStore")]
-        self.assertIn("authenticatedAccount(request, db)", handler)
+        self.assertIn("authenticatedCompanyPortalAccount(request, db)", handler)
         self.assertIn('account.role !== "store_owner"', handler)
         self.assertIn('return json(env, { error: "authentication_required" }, 401)', handler)
         self.assertIn('return json(env, { error: "store_owner_required" }, 403)', handler)
