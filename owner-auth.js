@@ -109,6 +109,13 @@ async function ownerLogout(request, env) {
 }
 
 export async function authenticatedAccount(request, db) {
+  // Fail closed for companies removed from the app-owner list: revoke every
+  // outstanding owner session and suspend the owner account before serving
+  // any authenticated company API. Historical ledger and store data remain intact.
+  const accessSweepAt = new Date().toISOString();
+  await db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE revoked_at IS NULL AND account_id IN (SELECT a.id FROM daga_accounts a JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE a.role='store_owner' AND st.owner_list_removed_at IS NOT NULL)").bind(accessSweepAt).run();
+  await db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE role='store_owner' AND status='approved' AND id IN (SELECT a.id FROM daga_accounts a JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE st.owner_list_removed_at IS NOT NULL)").bind(accessSweepAt).run();
+
   // A program-owner preview is accepted only when the owner session is valid
   // and the requested company is approved. It resolves to that company's real
   // owner account so existing company APIs and accounting rules remain in use.
