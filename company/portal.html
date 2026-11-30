@@ -80,6 +80,23 @@
  .notice{font-size:12px;padding:9px;margin:8px 0}
 }
 
+
+/* DAGA unified exterior theme — visual-only */
+:root{--bg:#080705;--panel:#17140e;--line:#806536;--gold:#d6ad57;--gold2:#f1d58d;--text:#f7f1e4;--muted:#bdb29d}
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:13px!important;background:radial-gradient(ellipse at 50% 0,rgba(193,143,48,.28),transparent 48%),linear-gradient(145deg,#050505,#171108 55%,#050505)!important;color:var(--text)}
+main{width:min(92vw,600px)!important}
+.brand,header strong{font-size:19px!important;letter-spacing:2px!important;color:#f0cf82!important}
+.app-nav{gap:6px!important}
+.app-nav a{font-size:11px!important;padding:7px 9px!important;border-radius:11px!important;background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #765c2e!important;color:#f0dfb9!important}
+h1{font-size:clamp(22px,4.6vw,28px)!important;color:#e8c779!important}
+main>p{font-size:12px!important;line-height:1.8!important;color:#c8bda7!important}
+#login.card,main>section.card{background:radial-gradient(ellipse at 50% 0,rgba(196,147,54,.16),transparent 60%),linear-gradient(145deg,#1c180f,#0b0a08 75%)!important;border:1px solid #9d793a!important;border-radius:23px!important;box-shadow:0 0 0 1px rgba(245,207,118,.1),0 14px 38px #0009,inset 0 0 28px rgba(191,143,50,.05)!important}
+#login h2,form h2{font-size:18px!important;color:#f0cf82!important}
+#login label,form label{font-size:12px!important;color:#eee3cf!important}
+#login input,form input{font-family:inherit!important;font-size:13px!important;background:linear-gradient(110deg,#111,#191713)!important;border:1px solid #806536!important;border-radius:12px!important;color:#fff!important}
+#login button:not(.secondary),form button:not(.secondary){font-family:inherit!important;font-size:13px!important;background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important;border-radius:12px!important}
+#login button.secondary,form button.secondary{font-family:inherit!important;font-size:12px!important;background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
+
 </style></head><body><main><div class="brand">DAGA</div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/owner-console/">لوحة مالك التطبيق</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a></nav><h1>تسجيل ودخول الشركه</h1><p>سجّل الشركه بنفسك بالبريد الإلكتروني. طلبك هيظهر لمالك التطبيق للموافقة المبدئية، وبعدها تقدر تسجل الدفع. التفعيل النهائي بعد تأكيد المبلغ.</p><div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
 <section id="login" class="card"><h2>تسجيل الدخول</h2><label for="identifier">البريد الإلكتروني (اسم المستخدم)</label><input id="identifier" type="email" autocomplete="username" maxlength="254" placeholder="name@example.com" required><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required><button id="sendCode">تسجيل الدخول</button><div class="row"><button id="showSetup" class="secondary" type="button">إنشاء كلمة مرور لأول مرة</button><button id="showRecovery" class="secondary" type="button">استرداد الحساب</button></div><button id="showShopRegistration" class="secondary" type="button">تسجيل شركة جديدة</button></div><form id="setupForm" class="hidden"><h2>إعداد الحساب</h2><label for="setupEmailCode">كود البريد الإلكتروني</label><input id="setupEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="setupPassword">كلمة مرور جديدة (14 حرفًا على الأقل)</label><input id="setupPassword" type="password" autocomplete="new-password" minlength="14"><button id="verifySetup" type="button">تأكيد وإنشاء كلمة المرور</button></form><form id="recoveryForm" class="hidden"><h2>استرداد الحساب</h2><label for="recoveryEmailCode">كود البريد الإلكتروني</label><input id="recoveryEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="recoveryNewPassword">كلمة المرور الجديدة</label><input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="14"><button id="completeRecovery" type="button">تغيير كلمة المرور</button></form><form id="shopRegistrationForm" class="hidden">
 <h2>تسجيل شركة جديدة</h2>
