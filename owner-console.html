@@ -60,6 +60,76 @@ main,.card,.grid,.stats,.row{min-width:0;max-width:100%}
 
 .team-editor-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(7px)}.team-editor-overlay.hidden{display:none!important}.team-editor-dialog{width:min(620px,100%);max-height:min(88vh,780px);overflow:auto;background:#101010;color:#f5f0e5;border:1px solid #a98743;border-radius:22px;box-shadow:0 24px 80px #000b;padding:20px;direction:rtl}.team-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #4a3b20;padding-bottom:14px}.team-editor-kicker{font-size:11px;color:#c7a45b;letter-spacing:.08em}.team-editor-head h3{margin:5px 0 0;color:#e4c477;font-size:21px}.team-editor-x{border:1px solid #70592e;background:#1c1a15;color:#e8d5a4;border-radius:12px;width:40px;height:40px;font-size:25px}.team-editor-summary{color:#c6c0b3;line-height:1.7}.team-editor-permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.team-permission-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #4b402c;border-radius:13px;background:#171613;min-height:66px;cursor:pointer}.team-permission-option:has(input:checked){border-color:#c49c4d;background:#211c10}.team-permission-option input{width:20px;height:20px;accent-color:#c49c4d;flex:none}.team-permission-option span{display:flex;flex-direction:column;gap:4px}.team-permission-option b{font-size:14px;color:#f1dfb5}.team-permission-option small{font-size:11px;color:#aaa194;line-height:1.4}.team-editor-actions-inline,.team-editor-footer{display:flex;gap:10px;justify-content:flex-start;margin-top:16px}.team-editor-footer{border-top:1px solid #3c3425;padding-top:16px}.team-editor-footer button{min-width:115px}.modal-open{overflow:hidden}@media(max-width:520px){.team-editor-dialog{padding:16px;border-radius:18px}.team-editor-head h3{font-size:18px}.team-editor-permissions{grid-template-columns:1fr}.team-permission-option{min-height:58px}.team-editor-footer button{flex:1}}
 .staff-permissions-summary{border-color:#9a793e;background:linear-gradient(145deg,#15130f,#0d0d0d)}.staff-permission-chips{display:flex;flex-wrap:wrap;gap:8px}.staff-permission-chip{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #9b7a40;border-radius:999px;background:#211b10;color:#efd99f;font-size:13px;font-weight:700}
+
+/* Unified DAGA gold login identity — presentation only. */
+body{background:radial-gradient(ellipse at 50% 0,#38290f 0,transparent 48%),linear-gradient(145deg,#070707,#11100c 55%,#070707)}
+#login.card{max-width:520px!important;width:min(92vw,520px);margin:24px auto!important;padding:24px 22px;border:1.5px solid #b88a38;border-radius:25px;background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.2),transparent 55%),linear-gradient(145deg,#191711,#0c0c0b 70%);box-shadow:0 0 0 1px rgba(241,205,119,.12),0 12px 32px rgba(0,0,0,.5),inset 0 0 26px rgba(188,141,51,.055)}
+#login h1,#login h2{color:#e0bb65;text-align:center}
+#login label{color:#eee3cf}
+#login input{background:linear-gradient(110deg,#111,#191713);border:1px solid #7f683e;border-radius:12px;color:#fff}
+#login button:not(.secondary){background:linear-gradient(110deg,#f0d58e,#c99b43 55%,#e4bd68);color:#171006;border:1px solid #f2d88e}
+#login button.secondary,#login details{background:linear-gradient(145deg,#24221d,#111);border:1px solid #806536;color:#f4ead8;border-radius:12px}
+@media(max-width:700px){body{padding:10px 0 20px}header{padding:14px 5vw}main{padding:0 4vw}#login.card{padding:17px 14px;margin:12px auto!important;border-radius:21px}#login h1{font-size:23px}#login label{font-size:12px}#login input,#login button{font-size:13px;padding:10px 11px}}
+
+
+/* DAGA unified exterior theme — owner authentication presentation only */
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:13px!important;background:radial-gradient(ellipse at 50% 0,rgba(193,143,48,.22),transparent 48%),linear-gradient(145deg,#050505,#151108 55%,#050505)!important}
+header .app-nav a{font-size:11px!important;padding:7px 9px!important;border-radius:11px!important;background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #765c2e!important;color:#f0dfb9!important}
+header strong{font-size:19px!important;letter-spacing:2px!important;color:#f0cf82!important}
+#login.card{width:min(92vw,520px)!important;padding:20px 18px!important;border:1px solid #9d793a!important;border-radius:23px!important;background:radial-gradient(ellipse at 50% 0,rgba(196,147,54,.16),transparent 60%),linear-gradient(145deg,#1c180f,#0b0a08 75%)!important;box-shadow:0 0 0 1px rgba(245,207,118,.1),0 14px 38px #0009,inset 0 0 28px rgba(191,143,50,.05)!important}
+#login h1,#login h2{font-size:21px!important;color:#e8c779!important}
+#login p,#login small{font-size:12px!important;line-height:1.8!important;color:#c8bda7!important}
+#login label{font-size:12px!important;color:#eee3cf!important}
+#login input{font-family:inherit!important;font-size:13px!important;background:linear-gradient(110deg,#111,#191713)!important;border:1px solid #806536!important;border-radius:12px!important;color:#fff!important}
+#login button:not(.secondary){font-family:inherit!important;font-size:13px!important;background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important;border-radius:12px!important}
+#login button.secondary,#login details{background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
+
+
+/* DAGA exterior identity alignment — visual-only typography normalization */
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:13px!important;line-height:1.75!important}
+h1{font-size:22px!important;line-height:1.4!important;letter-spacing:0!important}
+h2{font-size:17px!important;line-height:1.45!important}
+h3{font-size:15px!important;line-height:1.5!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important}
+label{font-size:12px!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;min-height:44px;line-height:1.4!important}
+@media(max-width:600px){h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}body{font-size:12px!important}}
+
+/* MASTER DAGA EXTERIOR DESIGN SYSTEM — matched to company-login gold reference */
+:root{--daga-gold:#e0bb65;--daga-gold-light:#f1d58f;--daga-gold-deep:#9d793a;--daga-ink:#090908;--daga-panel:#17140e;--daga-muted:#c8bda7}
+html{background:#080807}
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:12px!important;line-height:1.75!important;color:#f4ead8!important;background:radial-gradient(ellipse at 50% 8%,#49340f 0,rgba(55,39,12,.74) 23%,transparent 53%),linear-gradient(145deg,#080807 0%,#171208 52%,#080807 100%)!important;min-height:100vh}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.58))}
+body:before{top:-112px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.25),transparent 65%)}
+body:after{bottom:-115px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.22),transparent 65%)}
+body>*{position:relative;z-index:1}
+main,.app,.wrap{width:min(92vw,760px)!important;max-width:760px!important;margin:18px auto!important;position:relative}
+h1{font-size:21px!important;line-height:1.4!important;color:#f1d58f!important;font-weight:800!important}
+h2{font-size:17px!important;line-height:1.45!important;color:#e0bb65!important;font-weight:750!important}
+h3{font-size:14px!important;line-height:1.5!important;color:#e0bb65!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important;color:#c8bda7}
+label{font-size:12px!important;line-height:1.6!important;color:#eee3cf!important}
+.card,#login,#activate,#memberLogin,#register,.section-card,.role,.panel,#dagaAuthPanel{background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),linear-gradient(145deg,#191711,#0c0c0b 75%)!important;border:1px solid #9d793a!important;border-radius:21px!important;box-shadow:0 0 0 1px rgba(241,205,119,.08),0 12px 32px rgba(0,0,0,.42),inset 0 0 24px rgba(188,141,51,.045)!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;color:#fff!important;background:linear-gradient(110deg,#111,#191713)!important;border:1px solid #806536!important;border-radius:12px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;line-height:1.4!important;min-height:44px;border-radius:12px!important}
+button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important}
+button.secondary,.button.secondary,.app-nav a,.topnav a{background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
+.app-nav a,.topnav a{font-size:11px!important;padding:8px 10px!important}
+.brand,.logoText{font-size:19px!important;letter-spacing:1.5px!important;color:#e0bb65!important}
+@media(max-width:700px){body{padding:12px 0 28px!important;font-size:12px!important}main,.app,.wrap{width:92vw!important;margin:14px auto!important}h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}.card,#login,#activate,#memberLogin,#register{padding:16px!important;border-radius:19px!important}input,select,textarea{font-size:13px!important;min-height:44px}button,.button{font-size:13px!important;min-height:44px}}
+
+/* GOLD SIGNATURE FINISH — match the entry screen's two luminous curves */
+html,body{background-color:#080807!important}
+body{isolation:isolate!important;background:radial-gradient(ellipse at 52% 5%,rgba(116,79,18,.78) 0,rgba(71,49,12,.62) 19%,rgba(25,19,8,.35) 39%,transparent 62%),linear-gradient(145deg,#080807 0%,#171207 52%,#080807 100%)!important}
+body:before,body:after{content:""!important;display:block!important;position:fixed!important;z-index:0!important;pointer-events:none!important;left:-26%!important;width:152%!important;height:205px!important;border:0!important;border-top:3px solid #d9ad43!important;border-bottom:2px solid rgba(143,101,29,.85)!important;border-radius:50%!important;transform:rotate(-17deg)!important;filter:drop-shadow(0 0 9px rgba(222,174,65,.78))!important;opacity:1!important}
+body:before{top:-116px!important;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.32),transparent 66%)!important}
+body:after{bottom:-118px!important;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.3),transparent 66%)!important}
+body>*{position:relative;z-index:1}
+main,.app,.wrap{background:transparent!important}
+.role b{font-size:14px!important;font-weight:750!important}
+.role small{font-size:11px!important;line-height:1.7!important}
+header .brand,.brand{font-size:19px!important}
 </style></head>
 <body>
 <header><div><strong>DAGA</strong><div class="muted">لوحة مالك التطبيق — V30</div></div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/shop-access/">تسجيل ودخول الشركه</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a><button id="logout" class="secondary hidden">تسجيل الخروج</button></nav></header>
