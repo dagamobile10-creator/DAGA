@@ -1,26 +1,16 @@
 import { authenticatedOwner } from "./owner-auth.js";
 import { sendCompanySetupCodeForStore } from "./company-invitations.js";
-import { authenticatedProgramStaff } from "./program-team.js";
 
 export async function handleOwnerAdmin(request, env, url) {
   if (!url.pathname.startsWith("/owner/admin/")) return null;
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env) });
   const db = env.DAGA_APP_DB;
   if (!db) return json(env, { error: "application_database_not_configured" }, 503);
-  let owner = await authenticatedOwner(request, db);
-  let programStaff = null;
-  if (!owner) {
-    programStaff = await authenticatedProgramStaff(request, db);
-    if (!programStaff) return json(env, { error: "owner_session_required" }, 401);
-    const permission = programStaffPermissionFor(url.pathname.replace(/\/+$/, ""), request.method);
-    if (!permission || !programStaff.permissions.includes(permission)) return json(env, { error: "program_staff_permission_denied", permission: permission || null }, 403);
-    owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true };
-  }
+  const owner = await authenticatedOwner(request, db);
   if (!owner) return json(env, { error: "owner_session_required" }, 401);
 
   try {
     const path = url.pathname.replace(/\/+$/, "");
-    if (programStaff && path.startsWith("/owner/admin/program-team")) return json(env, { error: "program_owner_only" }, 403);
     if (path === "/owner/admin/support-contact" && request.method === "GET") {
       const row = await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first();
       return json(env,{ok:true,whatsapp:row?.setting_value||""});
@@ -47,15 +37,16 @@ export async function handleOwnerAdmin(request, env, url) {
     }
 
     if (path === "/owner/admin/overview" && request.method === "GET") {
-      const [stores, pendingAccounts, plans, pendingPayments, activeEntitlements, wordBalance] = await Promise.all([
-        db.prepare("SELECT s.status,COUNT(*) AS count FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NULL AND ((s.status='pending' AND a.status='pending' AND s.onboarding_status='pending') OR (s.status='approved' AND a.status='approved' AND s.onboarding_status='approved' AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?)) OR (s.status='approved' AND a.status='approved' AND s.onboarding_status='preliminary_approved')) GROUP BY s.status").bind(new Date().toISOString(),new Date().toISOString()).all(),
+      const [stores, pendingAccounts, plans, pendingPayments, activeEntitlements, wordBalance, accessibleStores] = await Promise.all([
+        db.prepare("SELECT status,COUNT(*) AS count FROM daga_stores WHERE owner_list_removed_at IS NULL GROUP BY status").all(),
         db.prepare("SELECT role,status,COUNT(*) AS count FROM daga_accounts WHERE role!='program_owner' GROUP BY role,status").all(),
         db.prepare("SELECT service,COUNT(*) AS count FROM daga_plans WHERE is_active=1 GROUP BY service").all(),
         db.prepare("SELECT COUNT(*) AS count FROM daga_payment_submissions WHERE status='pending_review'").first(),
         db.prepare("SELECT service,COUNT(*) AS count FROM daga_entitlements WHERE status='active' AND expires_at>? GROUP BY service").bind(new Date().toISOString()).all(),
-        db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger").first()
+        db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger").first(),
+        db.prepare("SELECT COUNT(*) AS count FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NULL AND s.status='approved' AND a.role='store_owner' AND a.status='approved'").first()
       ]);
-      return json(env, { ok: true, stores: stores.results || [], accounts: pendingAccounts.results || [], activePlans: plans.results || [], pendingPaymentReviews: pendingPayments?.count || 0, activeEntitlements: activeEntitlements.results || [], liveWordsOutstanding: wordBalance?.remaining || 0 });
+      return json(env, { ok: true, stores: stores.results || [], accounts: pendingAccounts.results || [], activePlans: plans.results || [], pendingPaymentReviews: pendingPayments?.count || 0, activeEntitlements: activeEntitlements.results || [], liveWordsOutstanding: wordBalance?.remaining || 0, accessibleStores: accessibleStores?.count || 0 });
     }
 
     if (path === "/owner/admin/knowledge" && request.method === "GET") {
@@ -265,9 +256,13 @@ export async function handleOwnerAdmin(request, env, url) {
       return json(env,{ok:true,accounts:r.results||[]});
     }
 
+    if(path==="/owner/admin/stores/removed"&&request.method==="GET"){
+      const rows=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,s.onboarding_status,s.owner_list_removed_at,s.updated_at,a.id AS owner_account_id,a.email,a.display_name AS owner_name,a.status AS account_status,(SELECT COUNT(*) FROM daga_auth_sessions x WHERE x.account_id=a.id AND x.revoked_at IS NULL AND x.expires_at>?) AS live_sessions FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NOT NULL ORDER BY s.owner_list_removed_at DESC LIMIT 500").bind(new Date().toISOString()).all();
+      return json(env,{ok:true,stores:rows.results||[]});
+    }
     if(path==="/owner/admin/stores"&&request.method==="GET"){
       const now=new Date().toISOString();
-      const r=await db.prepare("SELECT s.id,s.public_id,s.owner_account_id,s.display_name,s.status,s.onboarding_status,s.contact_phone,s.created_at,a.email,a.display_name AS owner_name,(SELECT p.name FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_name,(SELECT json_extract(p.features_json,'$.tier') FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_tier,(SELECT e.expires_at FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_expires_at,EXISTS(SELECT 1 FROM daga_entitlements ea WHERE ea.store_id=s.id AND ea.service='store' AND ea.status='active' AND ea.starts_at<=? AND ea.expires_at>?) AS store_subscription_active,(SELECT COALESCE(SUM(CASE WHEN l.event_type IN ('credit','adjustment','refund') THEN l.words ELSE -l.words END),0) FROM daga_live_word_ledger l WHERE l.store_id=s.id) AS live_words_remaining FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NULL AND ((s.status='pending' AND a.status='pending' AND s.onboarding_status='pending') OR (s.status='approved' AND a.status='approved' AND s.onboarding_status='preliminary_approved') OR (s.status='approved' AND a.status='approved' AND s.onboarding_status='approved' AND EXISTS (SELECT 1 FROM daga_entitlements active_store_entitlement WHERE active_store_entitlement.store_id=s.id AND active_store_entitlement.service='store' AND active_store_entitlement.status='active' AND active_store_entitlement.starts_at<=? AND active_store_entitlement.expires_at>?))) ORDER BY s.created_at DESC LIMIT 500").bind(now,now,now,now,now,now,now,now,now,now).all();
+      const r=await db.prepare("SELECT s.id,s.public_id,s.owner_account_id,s.display_name,s.status,s.onboarding_status,s.contact_phone,s.created_at,a.email,a.display_name AS owner_name,(SELECT p.name FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_name,(SELECT json_extract(p.features_json,'$.tier') FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_tier,(SELECT e.expires_at FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.expires_at DESC LIMIT 1) AS store_plan_expires_at,EXISTS(SELECT 1 FROM daga_entitlements ea WHERE ea.store_id=s.id AND ea.service='store' AND ea.status='active' AND ea.starts_at<=? AND ea.expires_at>?) AS store_subscription_active,(SELECT COALESCE(SUM(CASE WHEN l.event_type IN ('credit','adjustment','refund') THEN l.words ELSE -l.words END),0) FROM daga_live_word_ledger l WHERE l.store_id=s.id) AS live_words_remaining FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NULL ORDER BY s.created_at DESC LIMIT 500").bind(now,now,now,now,now,now,now,now).all();
       return json(env, {ok:true,stores:r.results||[]});
     }
     const storeCancelMatch=path.match(/^\/owner\/admin\/stores\/([a-f0-9-]{36})\/cancel-subscription$/i);
@@ -279,16 +274,10 @@ export async function handleOwnerAdmin(request, env, url) {
       if(!active)return json(env,{error:"no_active_store_subscription"},409);
       await db.batch([
         db.prepare("UPDATE daga_entitlements SET status='revoked' WHERE store_id=? AND service='store' AND status='active'").bind(store.id),
-        db.prepare("UPDATE daga_plan_orders SET status='cancelled',updated_at=? WHERE store_id=? AND status='awaiting_payment'").bind(now,store.id),
-        db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND revoked_at IS NULL").bind(now,store.id,store.id),
-        db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND role IN ('store_owner','manager','employee')").bind(now,store.id,store.id),
-        db.prepare("UPDATE daga_store_memberships SET status='suspended',updated_at=? WHERE store_id=? AND status='active'").bind(now,store.id),
-        db.prepare("DELETE FROM daga_account_credentials WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)").bind(store.id),
-        db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=? WHERE email=(SELECT email FROM daga_accounts WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?)) AND consumed_at IS NULL AND (internal_identity LIKE 'setup:%' OR internal_identity LIKE 'recovery:%')").bind(now,store.id),
-        db.prepare("UPDATE daga_stores SET owner_list_removed_at=?,status='suspended',updated_at=? WHERE id=?").bind(now,now,store.id)
+        db.prepare("UPDATE daga_stores SET updated_at=? WHERE id=?").bind(now,store.id)
       ]);
-      await audit(db,owner.id,"store_subscription_cancelled_and_access_revoked","daga_stores",store.id,{cancelledByOwner:true,archived:true,ownerAccountDisabled:true,membersSuspended:true,sessionsRevoked:true,credentialsRemoved:true});
-      return json(env,{ok:true,status:"cancelled_and_archived",accessRevoked:true,reRegistrationRequired:true});
+      await audit(db,owner.id,"store_subscription_cancelled","daga_stores",store.id,{cancelledByOwner:true});
+      return json(env,{ok:true,status:"cancelled"});
     }
     const storeArchiveMatch=path.match(/^\/owner\/admin\/stores\/([a-f0-9-]{36})\/archive$/i);
     if(storeArchiveMatch&&request.method==="POST"){
@@ -304,9 +293,8 @@ export async function handleOwnerAdmin(request, env, url) {
       await db.batch([
         db.prepare("UPDATE daga_plan_orders SET status='cancelled',updated_at=? WHERE store_id=? AND status='awaiting_payment'").bind(now,store.id),
         db.prepare("UPDATE daga_entitlements SET status='revoked' WHERE store_id=? AND service='store' AND status='active'").bind(store.id),
-        db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND revoked_at IS NULL").bind(now,store.id,store.id),
-        db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id IN (SELECT owner_account_id FROM daga_stores WHERE id=? UNION SELECT account_id FROM daga_store_memberships WHERE store_id=?) AND role IN ('store_owner','manager','employee')").bind(now,store.id,store.id),
-        db.prepare("UPDATE daga_store_memberships SET status='suspended',updated_at=? WHERE store_id=? AND status='active'").bind(now,store.id),
+        db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?) AND revoked_at IS NULL").bind(now,store.id),
+        db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?) AND role='store_owner'").bind(now,store.id),
         db.prepare("DELETE FROM daga_account_credentials WHERE account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)").bind(store.id),
         db.prepare("UPDATE daga_shop_registration_challenges SET consumed_at=? WHERE email=(SELECT email FROM daga_accounts WHERE id=(SELECT owner_account_id FROM daga_stores WHERE id=?)) AND consumed_at IS NULL AND (internal_identity LIKE 'setup:%' OR internal_identity LIKE 'recovery:%')").bind(now,store.id),
         db.prepare("UPDATE daga_stores SET owner_list_removed_at=?,status='suspended',updated_at=? WHERE id=?").bind(now,now,store.id)
@@ -597,62 +585,6 @@ export async function handleOwnerAdmin(request, env, url) {
     }
 
 
-
-    if (path === "/owner/admin/program-team" && request.method === "GET") {
-      await ensureProgramStaffTable(db);
-      const rows=await db.prepare("SELECT id,display_name,email,program_role,status,permissions_json,created_at,updated_at FROM daga_program_staff ORDER BY created_at DESC").all();
-      return json(env,{ok:true,members:(rows.results||[]).map(x=>({...x,permissions:parseProgramPermissions(x.permissions_json)}))});
-    }
-    if (path === "/owner/admin/program-team" && request.method === "POST") {
-      await ensureProgramStaffTable(db);
-      const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
-      const name=String(b.name||"").trim().slice(0,100),email=String(b.email||"").trim().toLowerCase(),role=String(b.role||"");
-      if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!["manager","employee"].includes(role))return json(env,{error:"valid_name_email_and_program_role_required"},400);
-      const checked=validateProgramPermissions(b.permissions);if(!checked.ok)return json(env,{error:checked.error},400);
-      const existing=await db.prepare("SELECT id,status FROM daga_program_staff WHERE lower(email)=?").bind(email).first();
-      if(existing&&existing.status!=="deleted")return json(env,{error:"program_team_email_already_exists"},409);
-      const id=existing?.id||crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
-      const inviteUrl=url.origin+"/team/#activate?email="+encodeURIComponent(email)+"&code="+encodeURIComponent(token);
-      if(existing){
-        await db.prepare("UPDATE daga_program_staff SET display_name=?,email=?,program_role=?,status='invited',permissions_json=?,invite_token_hash=?,invite_expires_at=?,invited_at=?,activated_at=NULL,password_salt=NULL,password_hash=NULL,password_iterations=NULL,updated_at=?,created_by=?,updated_by=NULL WHERE id=?").bind(name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,owner.id,id).run();
-      }else{
-        await db.prepare("INSERT INTO daga_program_staff (id,display_name,email,program_role,status,permissions_json,invite_token_hash,invite_expires_at,invited_at,created_at,updated_at,created_by) VALUES (?,?,?,?,'invited',?,?,?,?,?,?,?)").bind(id,name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,now,owner.id).run();
-      }
-      try{
-        if(!env.RESEND_API_KEY||!env.DAGA_EMAIL_FROM)throw new Error("email_not_configured");
-        const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.DAGA_EMAIL_FROM,to:[email],subject:"دعوة للانضمام إلى فريق إدارة DAGA",html:"<div dir='rtl'><h2>مرحبًا "+escapeProgramEmail(name)+"</h2><p>تمت دعوتك للانضمام إلى فريق إدارة تطبيق DAGA بدور "+(role==="manager"?"مدير التطبيق":"موظف التطبيق")+".</p><p>رمز الدعوة (صالح 24 ساعة):</p><h1>"+token+"</h1><p>افتح بوابة فريق التطبيق لتفعيل الحساب:</p><p><a href=''+inviteUrl+''>تفعيل الحساب مباشرة</a></p><p>احتفظ بالرمز لاستخدامه في التفعيل.</p></div>"})});
-        if(!response.ok)throw new Error("email_delivery_failed");
-      }catch(_){await db.prepare("DELETE FROM daga_program_staff WHERE id=?").bind(id).run();return json(env,{error:"program_team_invitation_delivery_failed"},502);}
-      await audit(db,owner.id,"program_team_invited","daga_program_staff",id,{email,role,permissions:checked.value});
-      return json(env,{ok:true,id,status:"invited",inviteUrl},201);
-    }
-    const teamMatch=path.match(/^\/owner\/admin\/program-team\/([a-f0-9-]{36})$/i);
-    if(teamMatch&&request.method==="PATCH"){
-      await ensureProgramStaffTable(db);
-      const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
-      const old=await db.prepare("SELECT id,status,permissions_json FROM daga_program_staff WHERE id=?").bind(teamMatch[1]).first();
-      if(!old)return json(env,{error:"program_team_member_not_found"},404);
-      if(b.status!==undefined&&!["active","suspended"].includes(String(b.status)))return json(env,{error:"invalid_program_team_status"},400);
-      if(b.role!==undefined&&!["manager","employee"].includes(String(b.role)))return json(env,{error:"invalid_program_team_role"},400);
-      const checked=b.permissions===undefined?{ok:true,value:parseProgramPermissions(old.permissions_json)}:validateProgramPermissions(b.permissions);
-      if(!checked.ok)return json(env,{error:checked.error},400);
-      const status=b.status===undefined?old.status:String(b.status),role=b.role===undefined?null:String(b.role),now=new Date().toISOString();
-      await db.prepare("UPDATE daga_program_staff SET status=?,program_role=COALESCE(?,program_role),permissions_json=?,updated_at=?,updated_by=? WHERE id=?").bind(status,role,JSON.stringify(checked.value),now,owner.id,old.id).run();
-      if(status!=="active")await db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,old.id).run();
-      await audit(db,owner.id,"program_team_member_updated","daga_program_staff",old.id,{status,permissions:checked.value});
-      return json(env,{ok:true});
-    }
-    if(teamMatch&&request.method==="DELETE"){
-      await ensureProgramStaffTable(db);
-      const old=await db.prepare("SELECT id,email FROM daga_program_staff WHERE id=?").bind(teamMatch[1]).first();
-      if(!old)return json(env,{error:"program_team_member_not_found"},404);
-      const now=new Date().toISOString();
-      await db.prepare("UPDATE daga_program_staff SET status='deleted',updated_at=?,updated_by=? WHERE id=?").bind(now,owner.id,old.id).run();
-      await db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,old.id).run();
-      await audit(db,owner.id,"program_team_member_deleted","daga_program_staff",old.id,{email:old.email});
-      return json(env,{ok:true});
-    }
-
     return json(env, {error:"owner_admin_route_not_found"},404);
   } catch (error) {
     return json(env, {error:"owner_admin_operation_failed",detail:String(error?.message||error).slice(0,240)},500);
@@ -698,55 +630,7 @@ async function ensureKnowledgeTable(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_knowledge_active_updated ON daga_knowledge_entries (is_active, updated_at)").run();
 }
 async function audit(db,actor,action,targetType,targetId,details){
-  const payload=JSON.stringify(details||{}).slice(0,4000);
-  try{
-    const account=await db.prepare("SELECT id FROM daga_accounts WHERE id=?").bind(actor).first();
-    if(account){await db.prepare("INSERT INTO daga_audit_log (actor_account_id,action,target_type,target_id,details_json) VALUES (?,?,?,?,?)").bind(actor,action,targetType,targetId,payload).run();return;}
-    await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_audit_log (id TEXT PRIMARY KEY,actor_staff_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT,details_json TEXT NOT NULL,created_at TEXT NOT NULL)").run();
-    await db.prepare("INSERT INTO daga_program_staff_audit_log (id,actor_staff_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(),actor,action,targetType,targetId,payload,new Date().toISOString()).run();
-  }catch(_){}
+  try{await db.prepare("INSERT INTO daga_audit_log (actor_account_id,action,target_type,target_id,details_json) VALUES (?,?,?,?,?)").bind(actor,action,targetType,targetId,JSON.stringify(details||{}).slice(0,4000)).run()}catch(_){}
 }
 function json(env,data,status=200){return new Response(JSON.stringify(data),{status,headers:cors(env,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"})})}
 function cors(env,extra={}){const allowed=String(env.DAGA_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);const origin=allowed.includes("*")?"*":allowed.length===1?allowed[0]:"";return {...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Methods":"GET,POST,PUT,PATCH,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Access-Control-Max-Age":"600","Vary":"Origin",...extra}}
-
-function programStaffPermissionFor(path, method) {
-  const m = String(method || "GET").toUpperCase();
-  if (path === "/owner/admin/overview" && m === "GET") return "view_overview";
-  if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
-  if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
-  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
-  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}\/contact$/i.test(path) && m === "PATCH") return "manage_companies";
-  if (path === "/owner/admin/accounts" && m === "GET") return "manage_accounts";
-  if (path === "/owner/admin/plans" && ["GET","POST"].includes(m)) return "manage_plans";
-  if (/^\/owner\/admin\/plans\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_plans";
-  if (/^\/owner\/admin\/plans\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "manage_plans";
-  if (path === "/owner/admin/offers" && ["GET","POST"].includes(m)) return "manage_offers";
-  if (/^\/owner\/admin\/offers\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_offers";
-  if (path === "/owner/admin/payments" && m === "GET") return "manage_payments";
-  if (path === "/owner/admin/payment-methods" && ["GET","POST"].includes(m)) return "manage_payments";
-  if (/^\/owner\/admin\/payment-methods\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_payments";
-  if (path === "/owner/admin/live-daga-rate" && ["GET","PUT"].includes(m)) return "manage_plans";
-  if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/review$/i.test(path) && m === "POST") return "manage_payments";
-  if (/^\/owner\/admin\/payments\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "manage_payments";
-  if (path === "/owner/admin/support-contact" && ["GET","PUT"].includes(m)) return "manage_support";
-  if (path === "/owner/admin/knowledge" && ["GET","POST"].includes(m)) return "manage_knowledge";
-  if (/^\/owner\/admin\/knowledge\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_knowledge";
-  return null;
-}
-
-function validateProgramPermissions(value){
- const allowed=["view_overview","manage_companies","manage_accounts","manage_plans","manage_payments","manage_offers","manage_support","manage_knowledge","view_audit"];
- const values=Array.isArray(value)?value:[];
- if(values.length>allowed.length||values.some(x=>!allowed.includes(String(x))))return {ok:false,error:"invalid_program_permissions"};
- return {ok:true,value:[...new Set(values.map(String))]};
-}
-function parseProgramPermissions(value){try{const x=JSON.parse(value||"[]");return Array.isArray(x)?x:[]}catch(_){return []}}
-function randomProgramToken(){const value=new Uint32Array(1);crypto.getRandomValues(value);return String(value[0]%1000000).padStart(6,"0")}
-async function hashProgramToken(value){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(value)));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function escapeProgramEmail(value){return String(value).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-async function ensureProgramStaffTable(db){
- await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff (id TEXT PRIMARY KEY,display_name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,program_role TEXT NOT NULL CHECK(program_role IN ('manager','employee')),status TEXT NOT NULL DEFAULT 'invited' CHECK(status IN ('invited','active','suspended','deleted')),permissions_json TEXT NOT NULL DEFAULT '[]',invite_token_hash TEXT,invite_expires_at TEXT,invited_at TEXT,activated_at TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,created_by TEXT NOT NULL,updated_by TEXT)").run();
- for (const col of ["password_salt TEXT","password_hash TEXT","password_iterations INTEGER"]) { try { await db.prepare("ALTER TABLE daga_program_staff ADD COLUMN "+col).run(); } catch (_) {} }
- await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_sessions (id TEXT PRIMARY KEY,staff_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,last_seen_at TEXT,revoked_at TEXT,FOREIGN KEY(staff_id) REFERENCES daga_program_staff(id))").run();
- await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_program_staff_sessions_token ON daga_program_staff_sessions(token_hash,revoked_at,expires_at)").run();
-}
