@@ -1,0 +1,43 @@
+name: DAGA full source backup
+on:
+  push:
+    branches:
+      - fix/v30-company-login-staging
+    paths:
+      - ".github/workflows/daga-full-backup.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+actions: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact tested branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create source archive and manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git archive --format=zip --prefix=DAGA-V30/ HEAD -o backup/DAGA-V30-source.zip
+          {
+            echo "Repository: dagamobile10-creator/DAGA"
+            echo "Branch: fix/v30-company-login-staging"
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "This is a complete tracked-source snapshot at the exact commit."
+            echo "It does not contain Git history, Cloudflare secrets, environment secrets, or live D1 database contents."
+            echo "Git history remains available in the GitHub repository."
+          } > backup/README-BACKUP.txt
+          cp backup/README-BACKUP.txt backup/DAGA-V30-BACKUP-MANIFEST.txt
+      - name: Upload downloadable backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAGA-V30-FULL-SOURCE-BACKUP
+          path: backup/
+          if-no-files-found: error
+          retention-days: 90
