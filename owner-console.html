@@ -95,6 +95,29 @@ label{font-size:12px!important}
 input,select,textarea{font-family:inherit!important;font-size:13px!important;min-height:44px}
 button,.button{font-family:inherit!important;font-size:13px!important;min-height:44px;line-height:1.4!important}
 @media(max-width:600px){h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}body{font-size:12px!important}}
+
+/* MASTER DAGA EXTERIOR DESIGN SYSTEM — matched to company-login gold reference */
+:root{--daga-gold:#e0bb65;--daga-gold-light:#f1d58f;--daga-gold-deep:#9d793a;--daga-ink:#090908;--daga-panel:#17140e;--daga-muted:#c8bda7}
+html{background:#080807}
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:12px!important;line-height:1.75!important;color:#f4ead8!important;background:radial-gradient(ellipse at 50% 8%,#49340f 0,rgba(55,39,12,.74) 23%,transparent 53%),linear-gradient(145deg,#080807 0%,#171208 52%,#080807 100%)!important;min-height:100vh}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.58))}
+body:before{top:-112px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.25),transparent 65%)}
+body:after{bottom:-115px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.22),transparent 65%)}
+body>*{position:relative;z-index:1}
+main,.app,.wrap{width:min(92vw,760px)!important;max-width:760px!important;margin:18px auto!important;position:relative}
+h1{font-size:21px!important;line-height:1.4!important;color:#f1d58f!important;font-weight:800!important}
+h2{font-size:17px!important;line-height:1.45!important;color:#e0bb65!important;font-weight:750!important}
+h3{font-size:14px!important;line-height:1.5!important;color:#e0bb65!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important;color:#c8bda7}
+label{font-size:12px!important;line-height:1.6!important;color:#eee3cf!important}
+.card,#login,#activate,#memberLogin,#register,.section-card,.role,.panel,#dagaAuthPanel{background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),linear-gradient(145deg,#191711,#0c0c0b 75%)!important;border:1px solid #9d793a!important;border-radius:21px!important;box-shadow:0 0 0 1px rgba(241,205,119,.08),0 12px 32px rgba(0,0,0,.42),inset 0 0 24px rgba(188,141,51,.045)!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;color:#fff!important;background:linear-gradient(110deg,#111,#191713)!important;border:1px solid #806536!important;border-radius:12px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;line-height:1.4!important;min-height:44px;border-radius:12px!important}
+button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important}
+button.secondary,.button.secondary,.app-nav a,.topnav a{background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
+.app-nav a,.topnav a{font-size:11px!important;padding:8px 10px!important}
+.brand,.logoText{font-size:19px!important;letter-spacing:1.5px!important;color:#e0bb65!important}
+@media(max-width:700px){body{padding:12px 0 28px!important;font-size:12px!important}main,.app,.wrap{width:92vw!important;margin:14px auto!important}h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}.card,#login,#activate,#memberLogin,#register{padding:16px!important;border-radius:19px!important}input,select,textarea{font-size:13px!important;min-height:44px}button,.button{font-size:13px!important;min-height:44px}}
 </style></head>
 <body>
 <header><div><strong>DAGA</strong><div class="muted">لوحة مالك التطبيق — V30</div></div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/shop-access/">تسجيل ودخول الشركه</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a><button id="logout" class="secondary hidden">تسجيل الخروج</button></nav></header>
