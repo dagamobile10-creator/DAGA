@@ -208,7 +208,7 @@ const a=await db.prepare("SELECT a.id,a.public_id,a.email,a.display_name,a.role,
 if(!a)return json(env,{error:"invalid_credentials"},401);if(!a.password_hash)return json(env,{error:"company_account_password_setup_required"},409);
 if(!constantTimeEqualCompany(await companyDerivePassword(password,a.password_salt,a.password_iterations),a.password_hash))return json(env,{error:"invalid_credentials"},401);
 if(a.role==="manager"||a.role==="employee"){
-const member=await db.prepare("SELECT s.id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.archived_at IS NULL LIMIT 1").bind(a.id).first();
+const member=await db.prepare("SELECT s.id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL LIMIT 1").bind(a.id).first();
 if(!member)return json(env,{error:"active_company_membership_required"},403);
 const now=new Date().toISOString();
 const entitlement=await db.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id WHERE e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND o.status='paid_approved' LIMIT 1").bind(member.id,now,now).first();
