@@ -133,6 +133,9 @@ export async function authenticatedAccount(request, db) {
   }else if(row.role==="manager"||row.role==="employee"){
     const allowed=await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.id,now,now).first();
     if(!allowed)return null;
+    // Team accounts may not have accounts.store_id populated; resolve their
+    // active company from the membership and carry it into downstream APIs.
+    row.store_id=allowed.store_id;
   }else return null;
   await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(now, tokenHash).run();
   return row;
