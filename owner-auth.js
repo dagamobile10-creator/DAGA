@@ -109,6 +109,13 @@ async function ownerLogout(request, env) {
 }
 
 export async function authenticatedAccount(request, db) {
+  // Fail closed for companies removed from the app-owner list: revoke every
+  // outstanding owner session and suspend the owner account before serving
+  // any authenticated company API. Historical ledger and store data remain intact.
+  const accessSweepAt = new Date().toISOString();
+  await db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE revoked_at IS NULL AND account_id IN (SELECT a.id FROM daga_accounts a JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE a.role='store_owner' AND st.owner_list_removed_at IS NOT NULL)").bind(accessSweepAt).run();
+  await db.prepare("UPDATE daga_accounts SET status='suspended',updated_at=? WHERE role='store_owner' AND status='approved' AND id IN (SELECT a.id FROM daga_accounts a JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE st.owner_list_removed_at IS NOT NULL)").bind(accessSweepAt).run();
+
   // A program-owner preview is accepted only when the owner session is valid
   // and the requested company is approved. It resolves to that company's real
   // owner account so existing company APIs and accounting rules remain in use.
@@ -123,18 +130,10 @@ export async function authenticatedAccount(request, db) {
   const token = bearer(request);
   if (!token) return null;
   const tokenHash = await sha256(token);
-  const row = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' LIMIT 1")
+  const row = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id LEFT JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' AND (a.role!='store_owner' OR (st.id IS NOT NULL AND st.status='approved' AND st.owner_list_removed_at IS NULL)) LIMIT 1")
     .bind(tokenHash, new Date().toISOString()).first();
   if (!row) return null;
-  const now=new Date().toISOString();
-  if(row.role==="store_owner"){
-    const allowed=await db.prepare("SELECT s.id FROM daga_stores s WHERE s.id=? AND s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.store_id,row.id,now,now).first();
-    if(!allowed)return null;
-  }else if(row.role==="manager"||row.role==="employee"){
-    const allowed=await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.id,now,now).first();
-    if(!allowed)return null;
-  }else return null;
-  await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(now, tokenHash).run();
+  await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(new Date().toISOString(), tokenHash).run();
   return row;
 }
 
