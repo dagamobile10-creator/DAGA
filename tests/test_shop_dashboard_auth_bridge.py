@@ -36,6 +36,17 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("Authorization:'Bearer '+token", dashboard)
         self.assertIn("api/company/auth/logout", dashboard)
 
+    def test_manager_and_employee_inherit_company_subscription_and_store_context(self):
+        owner_auth = (ROOT / "owner-auth.js").read_text(encoding="utf-8")
+        company_auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
+        shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
+        self.assertIn("row.store_id=allowed.store_id;", owner_auth)
+        self.assertIn("if(row.role===\"manager\"||row.role===\"employee\")", owner_auth)
+        self.assertIn("WHERE e.store_id=? AND e.service='store'", shop_auth)
+        self.assertIn("bind(store.id,now,now)", shop_auth)
+        self.assertIn("company.role=account.role", shop_auth)
+        self.assertIn("m.account_id=? AND m.status='active'", shop_auth)
+
     def test_store_plan_is_single_tier_with_full_company_features(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
         console = (ROOT / "owner-console.html").read_text(encoding="utf-8")
