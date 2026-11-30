@@ -341,7 +341,7 @@ class InvitationSchemaTests(unittest.TestCase):
 
     def test_api_guards_role_escalation_and_authentication(self):
         src = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
-        self.assertIn("authenticatedAccount(request, db)", src)
+        self.assertIn("authenticatedCompanyPortalAccount(request, db)", src)
         self.assertIn('authority.role === "manager" && intendedRole !== "employee"', src)
         self.assertIn('intendedRole === "manager" && authority.role !== "store_owner"', src)
         self.assertIn('u.protocol !== "https:"', src)
