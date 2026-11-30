@@ -58,6 +58,28 @@
  #login .row>*{min-width:0}
  .notice{border-color:#987437;background:#15120d}
 }
+
+/* Compact company portal on phones: layout-only sizing, all existing controls and handlers unchanged. */
+@media (max-width:700px){
+ body{padding:10px 0 18px}
+ main{width:92vw;max-width:620px}
+ .brand{font-size:19px;margin:0 0 10px}
+ .app-nav{gap:6px;margin:8px 0 16px}
+ .app-nav a{padding:7px 9px;font-size:11px;border-radius:11px}
+ h1{font-size:clamp(22px,5vw,28px);line-height:1.28;margin:12px 0 6px}
+ h1:after{width:48%;margin:8px auto 12px}
+ main>p{font-size:12px;line-height:1.55;margin:0 auto 14px;max-width:100%}
+ #login.card{padding:16px 14px 18px;margin:0 auto 14px;border-radius:21px}
+ #login h2{font-size:18px;margin:2px 0 12px}
+ #login label{font-size:12px;margin:9px 0 5px}
+ #login input{font-size:13px;min-height:42px;padding:9px 11px;border-radius:11px}
+ #login button{font-size:13px;min-height:42px;padding:9px 11px;border-radius:11px;margin-top:9px}
+ #login #sendCode{margin:12px 0 8px}
+ #login .row{gap:8px}
+ #login #showShopRegistration{margin-top:9px}
+ .notice{font-size:12px;padding:9px;margin:8px 0}
+}
+
 </style></head><body><main><div class="brand">DAGA</div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/">الصفحة الرئيسية</a><a href="/owner-console/">لوحة مالك التطبيق</a><a href="/go/">صفحة ضجة العامة</a><a href="/live/?api=staging">LIVE DAGA</a></nav><h1>تسجيل ودخول الشركه</h1><p>سجّل الشركه بنفسك بالبريد الإلكتروني. طلبك هيظهر لمالك التطبيق للموافقة المبدئية، وبعدها تقدر تسجل الدفع. التفعيل النهائي بعد تأكيد المبلغ.</p><div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
 <section id="login" class="card"><h2>تسجيل الدخول</h2><label for="identifier">البريد الإلكتروني (اسم المستخدم)</label><input id="identifier" type="email" autocomplete="username" maxlength="254" placeholder="name@example.com" required><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required><button id="sendCode">تسجيل الدخول</button><div class="row"><button id="showSetup" class="secondary" type="button">إنشاء كلمة مرور لأول مرة</button><button id="showRecovery" class="secondary" type="button">استرداد الحساب</button></div><button id="showShopRegistration" class="secondary" type="button">تسجيل شركة جديدة</button></div><form id="setupForm" class="hidden"><h2>إعداد الحساب</h2><label for="setupEmailCode">كود البريد الإلكتروني</label><input id="setupEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="setupPassword">كلمة مرور جديدة (14 حرفًا على الأقل)</label><input id="setupPassword" type="password" autocomplete="new-password" minlength="14"><button id="verifySetup" type="button">تأكيد وإنشاء كلمة المرور</button></form><form id="recoveryForm" class="hidden"><h2>استرداد الحساب</h2><label for="recoveryEmailCode">كود البريد الإلكتروني</label><input id="recoveryEmailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><label for="recoveryNewPassword">كلمة المرور الجديدة</label><input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="14"><button id="completeRecovery" type="button">تغيير كلمة المرور</button></form><form id="shopRegistrationForm" class="hidden">
 <h2>تسجيل شركة جديدة</h2>
