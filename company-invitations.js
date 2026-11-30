@@ -90,7 +90,7 @@ const COMPANY_PERMISSION_KEYS = ["inviteEmployees","manageUsers","manageInventor
 
 async function authenticatedCompanyPortalAccount(request, db) {
   const header = String(request.headers.get("Authorization") || "");
-  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const match = header.match(/^Bearer\s+(.+)$/i);
   const token = match ? match[1].trim() : "";
   if (!token) return null;
   const tokenHash = await sha256(token);
