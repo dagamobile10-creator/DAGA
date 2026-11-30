@@ -2192,7 +2192,8 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   document.querySelectorAll('button.liveBtn').forEach(b=>{b.hidden=!liveAllowed;b.disabled=!liveAllowed;b.title='LIVE DAGA متاحة؛ يلزم وجود رصيد حروف للتحدث.';b.setAttribute('aria-disabled',String(!liveAllowed));});
   document.querySelectorAll('button[onclick="showReports()"]').forEach(b=>{b.hidden=false;b.disabled=false;b.title=window.DAGA_AUTH_USER.historyEnabled?'':'تفاصيل الأيام السابقة متاحة بعد تفعيل اشتراك DAGA للشركة.';});
   loadStoreData(company.id);migrateLegacyDailyAccounting();
-  await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);
+  try{await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);}
+  catch(dataError){serverDashboardReady=false;console.warn('DAGA company dashboard data is waiting for subscription activation; keeping the authenticated dashboard open.',String(dataError&&dataError.message||dataError));}
   await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN);
   await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
   const header=document.querySelector('header.top .row');
