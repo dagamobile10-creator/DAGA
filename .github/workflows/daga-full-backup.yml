@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-actions: read
+  actions: read
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -29,11 +29,9 @@ jobs:
             echo "Commit: $(git rev-parse HEAD)"
             echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo
-            echo "This is a complete tracked-source snapshot at the exact commit."
-            echo "It does not contain Git history, Cloudflare secrets, environment secrets, or live D1 database contents."
-            echo "Git history remains available in the GitHub repository."
+            echo "Complete tracked-source snapshot at this exact commit."
+            echo "Does not include Git history, Cloudflare secrets, environment secrets, or live D1 database contents."
           } > backup/README-BACKUP.txt
-          cp backup/README-BACKUP.txt backup/DAGA-V30-BACKUP-MANIFEST.txt
       - name: Upload downloadable backup
         uses: actions/upload-artifact@v4
         with:
