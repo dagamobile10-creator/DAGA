@@ -1,4 +1,5 @@
 name: DAGA isolated staging setup
+# Re-run isolated staging deployment from the approved release branch; production remains untouched.
 
 on:
   workflow_dispatch:
