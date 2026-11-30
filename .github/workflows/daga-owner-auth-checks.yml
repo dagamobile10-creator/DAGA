@@ -115,7 +115,7 @@ jobs:
               "owner can change staff role and permissions": "program_role=COALESCE(?,program_role)" in admin and "validateProgramPermissions(b.permissions)" in admin,
               "staff actions have a separate audit trail": "daga_program_staff_audit_log" in admin,
               "owner console exposes app-team management": "إدارة فريق التطبيق" in owner and "data-team-permissions" in owner and "data-team-role" in owner,
-              "team portal calls scoped owner-admin routes": "/owner/admin/plans" in worker and "/owner/admin/payments" in worker and "/owner/admin/knowledge" in worker,
+              "team portal exposes permission-scoped read APIs": 'p.startsWith("/team/api/")' in team and 'plans:"manage_plans"' in team and 'payments:"manage_payments"' in team and 'knowledge:"manage_knowledge"' in team,
               "staff portal supports independent sign-in and activation": "/team/auth/login" in team and "/team/auth/activate" in team,
           }
           for name, ok in checks.items():
