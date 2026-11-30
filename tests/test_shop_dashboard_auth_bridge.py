@@ -44,7 +44,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("if(row.role===\"manager\"||row.role===\"employee\")", owner_auth)
         self.assertIn("WHERE e.store_id=? AND e.service='store'", shop_auth)
         self.assertIn("bind(store.id,now,now)", shop_auth)
-        self.assertIn("company.role=account.role", shop_auth)
+        self.assertIn("role:account.role", shop_auth)
         self.assertIn("m.account_id=? AND m.status='active'", shop_auth)
 
     def test_store_plan_is_single_tier_with_full_company_features(self):
@@ -101,7 +101,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('return json(env, { ok: true, account:', auth)
         self.assertIn('ledgerEnabled: storeEnabled', auth)
         self.assertIn('activeCompany.ledgerEnabled===true', portal)
-        self.assertIn('لوحة الشركة هتفتح بعد ما مالك التطبيق يأكد الدفع.', portal)
+        self.assertIn("في انتظار تأكيد الدفع", portal)
         self.assertIn('company.ledgerEnabled!==true', dashboard)
 
     def test_live_daga_requires_smart_plan_and_positive_word_balance(self):
