@@ -123,7 +123,7 @@ export async function authenticatedAccount(request, db) {
   const token = bearer(request);
   if (!token) return null;
   const tokenHash = await sha256(token);
-  const row = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' LIMIT 1")
+  const row = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id LEFT JOIN daga_stores st ON st.id=a.store_id AND st.owner_account_id=a.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' AND (a.role!='store_owner' OR (st.id IS NOT NULL AND st.status='approved' AND st.owner_list_removed_at IS NULL)) LIMIT 1")
     .bind(tokenHash, new Date().toISOString()).first();
   if (!row) return null;
   await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(new Date().toISOString(), tokenHash).run();
