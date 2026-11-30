@@ -102,7 +102,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('ledgerEnabled: storeEnabled', auth)
         self.assertIn('activeCompany.ledgerEnabled===true', portal)
         self.assertIn("في انتظار تأكيد الدفع", portal)
-        self.assertIn('company.ledgerEnabled!==true', dashboard)
+        self.assertIn('window.DAGA_AUTH_USER.ledgerEnabled!==true', dashboard)
 
     def test_live_daga_requires_smart_plan_and_positive_word_balance(self):
         auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
