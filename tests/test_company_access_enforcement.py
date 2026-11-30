@@ -9,7 +9,7 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
         login = source[source.index("async function companyLoginStart"):source.index("export async function sendCompanySetupCodeForStore")]
         self.assertIn("s.owner_list_removed_at IS NULL", login)
-        self.assertIn("e.service='store' AND e.status='active'", login)
+        self.assertIn("m.account_id=? AND m.status='active'", login)
         self.assertIn("m.status='active'", login)
         self.assertIn("a.status='approved'", login)
 
