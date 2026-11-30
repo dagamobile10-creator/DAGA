@@ -360,7 +360,7 @@ jobs:
           auth = open("owner-auth.js", encoding="utf-8").read()
           worker = open("worker.js", encoding="utf-8").read()
           checks = {
-              "company API uses authenticated account sessions": "authenticatedAccount(request, db)" in src and "export async function authenticatedAccount" in auth,
+              "company API validates authenticated company sessions": "authenticatedCompanyPortalAccount(request, db)" in src and "async function authenticatedCompanyPortalAccount(request, db)" in src and "s.token_hash=? AND s.revoked_at IS NULL" in src,
               "invite token hash is stored, not token": "token_hash" in src and "await sha256(token)" in src,
               "manager cannot invite managers": 'authority.role === "manager" && intendedRole !== "employee"' in src,
               "invitation acceptance is conditional and single use": "status='pending' AND use_count=0 AND max_uses=1 AND expires_at>?" in src,
