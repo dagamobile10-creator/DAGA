@@ -304,6 +304,10 @@ if(isProgramStaffPortal){
  // The team-management section remains visible in the same position, but its
  // controls stay locked for staff because it is reserved for the application owner.
  document.querySelectorAll('#dashboard details.owner-collapsible').forEach(el=>{if(!el.classList.contains('hidden'))el.classList.remove('hidden');});
+ // Re-apply the exact compact owner-dashboard layout after each data refresh,
+ // including when sections are populated dynamically after authentication.
+ compactOwnerSections();
+ if(isProgramStaffPortal){document.querySelectorAll('#dashboard details.owner-collapsible').forEach(el=>{el.open=false;});}
 
 }
 
