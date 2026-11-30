@@ -179,22 +179,35 @@ async function recoveryComplete(request,env,db){
 }
 async function me(request,env,db){
   const account=await authenticatedAccount(request,db);
-  if(!account||account.role!=="store_owner"||account.status!=="approved")return json(env,{error:"authentication_required"},401);
+  if(!account||account.status!=="approved"||!["store_owner","manager","employee"].includes(account.role))return json(env,{error:"authentication_required"},401);
   const now=new Date().toISOString();
-  const store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
+  let store=null,permissions={};
+  if(account.role==="store_owner"){
+    store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
+  }else{
+    const membership=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL ORDER BY s.created_at DESC LIMIT 1").bind(account.id).first();
+    if(membership){
+      store=membership;
+      try{
+        const saved=JSON.parse(membership.permissions_json||"{}");
+        for(const key of ["inviteEmployees","manageUsers","manageInventory","viewReports","useSmartAssistant","useLiveDaga"])permissions[key]=saved[key]===true;
+      }catch(_){}
+    }
+  }
   if(!store)return json(env,{error:"shop_not_approved"},403);
-  const entitlement=await db.prepare("SELECT e.id,p.name,p.features_json FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.account_id=? AND e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
-  if(!entitlement)return json(env,{error:"company_subscription_inactive"},403);
+  // The store subscription belongs to the company, not to each individual
+  // manager/employee account. Team members inherit the company's active plan.
+  const entitlement=await db.prepare("SELECT e.id,p.name,p.features_json FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(store.id,now,now).first();
+  if(!entitlement&&!account.programOwnerPreview)return json(env,{error:"company_subscription_inactive"},403);
   const liveWordBalance=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(store.id).first();
-  const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE account_id=? AND store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? ORDER BY starts_at DESC,created_at DESC LIMIT 1").bind(account.id,store.id,now,now).first();
-  let features={};try{features=JSON.parse(entitlement?.features_json||"{}");if(!features||typeof features!=="object"||Array.isArray(features))features={};}catch(_){features={};}
+  const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? ORDER BY starts_at DESC,created_at DESC LIMIT 1").bind(store.id,now,now).first();
+  let features={};try{features=JSON.parse(entitlement?.features_json||"{}");if(!features||typeof features!=="object"||Array.isArray(features))features={};}catch(_){}
   const ownerPreview=account.programOwnerPreview===true;
   const storeEnabled=Boolean(entitlement)||ownerPreview;
-  const company={id:store.id,publicId:store.public_id,displayName:store.display_name,role:"store_owner",permissions:{},ledgerEnabled:storeEnabled,smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
+  const company={id:store.id,publicId:store.public_id,displayName:store.display_name,role:account.role,permissions,ledgerEnabled:storeEnabled,smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
   const publicAccount={id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email),publicId:store.public_id};
   return json(env,{ok:true,account:publicAccount,companies:[company],shops:[company]});
 }
-
 async function logout(request,env,db){
   const t=bearer(request);if(!t)return json(env,{error:"authentication_required"},401);
   await db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(new Date().toISOString(),await sha(t)).run();
