@@ -33,7 +33,9 @@ export async function handleCompanyInvitations(request, env, url) {
   }
   if (path === "/api/company/auth/recovery/start" && request.method === "POST") return companyRecoveryStart(request, env, db);
   if (path === "/api/company/auth/recovery/complete" && request.method === "POST") return companyRecoveryComplete(request, env, db);
-  const account = await authenticatedAccount(request, db);
+  const account = path === "/api/company/auth/me"
+    ? await authenticatedCompanyPortalAccount(request, db)
+    : await authenticatedAccount(request, db);
   if (!account) return json(env, { error: "authenticated_account_required" }, 401);
   if (account.status !== "approved" || account.role === "program_owner") return json(env, { error: "active_company_account_required" }, 403);
   if (path === "/api/company/auth/me" && request.method === "GET") return companyAccountMe(env, db, account);
@@ -86,10 +88,31 @@ export async function handleCompanyInvitations(request, env, url) {
 
 const COMPANY_PERMISSION_KEYS = ["inviteEmployees","manageUsers","manageInventory","viewReports","useSmartAssistant","useLiveDaga"];
 
+async function authenticatedCompanyPortalAccount(request, db) {
+  const header = String(request.headers.get("Authorization") || "");
+  const match = header.match(/^Bearer\\s+(.+)$/i);
+  const token = match ? match[1].trim() : "";
+  if (!token) return null;
+  const tokenHash = await sha256(token);
+  const now = new Date().toISOString();
+  const account = await db.prepare("SELECT a.id,a.public_id,a.display_name,a.role,a.status,a.email,a.store_id FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.status='approved' LIMIT 1").bind(tokenHash, now).first();
+  if (!account) return null;
+  if (account.role === "store_owner") {
+    const store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL LIMIT 1").bind(account.store_id, account.id).first();
+    if (!store) return null;
+  } else if (account.role === "manager" || account.role === "employee") {
+    const member = await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL LIMIT 1").bind(account.id).first();
+    if (!member) return null;
+    account.store_id = member.store_id;
+  } else return null;
+  await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=? AND revoked_at IS NULL").bind(now, tokenHash).run();
+  return account;
+}
+
 async function companyAccountMe(env, db, account) {
   const now = new Date().toISOString();
-  const owned = await db.prepare("SELECT s.id,s.public_id,s.display_name,s.contact_phone,s.status,'store_owner' AS role FROM daga_stores s WHERE s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) ORDER BY s.created_at DESC").bind(account.id,now,now).all();
-  const memberships = await db.prepare("SELECT s.id,s.public_id,s.display_name,s.contact_phone,s.status,m.role,m.permissions_json,m.status AS membership_status FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) ORDER BY s.display_name").bind(account.id,now,now).all();
+  const owned = await db.prepare("SELECT s.id,s.public_id,s.display_name,s.contact_phone,s.status,'store_owner' AS role FROM daga_stores s WHERE s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL ORDER BY s.created_at DESC").bind(account.id).all();
+  const memberships = await db.prepare("SELECT s.id,s.public_id,s.display_name,s.contact_phone,s.status,m.role,m.permissions_json,m.status AS membership_status FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL ORDER BY s.display_name").bind(account.id).all();
   const rawCompanies = [
     ...(owned.results || []).map(row => ({ id: row.id, publicId: row.public_id || null, displayName: row.display_name, status: row.status, role: row.role, contactPhone: row.contact_phone || "", permissions: {} })),
     ...(memberships.results || []).map(row => {
@@ -210,9 +233,6 @@ if(!constantTimeEqualCompany(await companyDerivePassword(password,a.password_sal
 if(a.role==="manager"||a.role==="employee"){
 const member=await db.prepare("SELECT s.id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL LIMIT 1").bind(a.id).first();
 if(!member)return json(env,{error:"active_company_membership_required"},403);
-const now=new Date().toISOString();
-const entitlement=await db.prepare("SELECT e.id FROM daga_entitlements e JOIN daga_plan_orders o ON o.id=e.order_id WHERE e.store_id=? AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? AND o.status='paid_approved' LIMIT 1").bind(member.id,now,now).first();
-if(!entitlement)return json(env,{error:"active_store_subscription_required"},403);
 }
 const token=companyRandomToken(32),now=new Date().toISOString(),expires=new Date(Date.now()+8*60*60*1000).toISOString();
 await db.prepare("INSERT INTO daga_auth_sessions (id,account_id,token_hash,created_at,expires_at,last_seen_at) VALUES (?,?,?,?,?,?)").bind(crypto.randomUUID(),a.id,await sha256(token),now,expires,now).run();
