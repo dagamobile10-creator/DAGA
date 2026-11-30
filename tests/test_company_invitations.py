@@ -232,7 +232,7 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("s.status='approved' AND s.onboarding_status='preliminary_approved'", admin)
         self.assertIn("WHERE id=? AND role='store_owner' AND status='approved'", admin)
         self.assertIn("WHERE s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL", auth)
-        self.assertIn("company.ledgerEnabled!==true", dashboard)
+        self.assertIn("window.DAGA_AUTH_USER.ledgerEnabled!==true", dashboard)
         self.assertIn("onboarding_order_id=CASE WHEN onboarding_status='preliminary_approved'", admin)
         self.assertIn("company_payment_submission_pending_review", admin)
         self.assertIn("ps.status='pending_review'", admin)
