@@ -960,3 +960,5 @@ async function enforceCompanyVoicePermission(env, account, permissionKey, select
 // Staging redeploy trigger: compact LIVE DAGA mobile layout 2026-12-01.
 
 // Staging redeploy trigger: uniform mobile screen scale across DAGA interfaces 2026-12-01.
+
+// Staging redeploy trigger: unified DAGA sign-in visual identity 2026-12-01.
