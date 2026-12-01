@@ -921,3 +921,5 @@ async function enforceCompanyVoicePermission(env, account, permissionKey, select
 // Staging redeploy trigger: draggable WhatsApp support shortcut 2026-12-01.
 
 // Staging redeploy trigger: free two-axis WhatsApp support dragging 2026-12-01.
+
+// Staging redeploy trigger: compact LIVE DAGA mobile layout 2026-12-01.
