@@ -182,7 +182,7 @@ body>*{position:relative;z-index:1}
 .daga-auth-brand small{font-size:15px;line-height:1.1;color:#f1d58d;letter-spacing:1px}
 .daga-auth-illustration{width:112px;height:92px;margin:0 auto 14px;display:grid;place-items:center;position:relative;color:#edc96e}
 .daga-auth-illustration:before{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:104px;height:19px;border:2px solid #dcb24f;border-radius:50%;box-shadow:0 0 13px #dcb24f88,0 0 28px #dcb24f44}
-.daga-auth-illustration:after{content:attr(data-glyph);font-size:62px;line-height:1;color:#edc96e;text-shadow:0 0 13px #d6a74788;filter:drop-shadow(0 0 5px #d6a74755)}
+.daga-auth-illustration svg{position:relative;width:82px;height:76px;fill:none;stroke:#edc96e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #d6a74799)}
 .daga-auth-screen main,.daga-auth-screen .wrap{width:min(calc(100% - 30px),440px)!important;max-width:440px!important;margin:20px auto!important;padding:0!important;position:relative}
 .daga-auth-screen .app-nav,.daga-auth-screen .topnav{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:6px!important;margin:0 auto 14px!important}
 .daga-auth-screen .app-nav a,.daga-auth-screen .topnav a{font-size:10px!important;min-height:32px!important;padding:6px 8px!important;border:1px solid #65512c!important;border-radius:10px!important;color:#d9c18d!important;background:#0b0a08!important}
@@ -277,7 +277,7 @@ button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;
 <main>
 <div id="notice" class="notice hidden" role="status"></div>
 <section id="login" class="card" style="max-width:520px;margin:35px auto">
-<div class="daga-auth-brand"><span class="daga-mark">D</span><b>ضجه</b><small>DAGA</small></div><div class="daga-auth-illustration daga-icon-owner"></div><h1>تسجيل دخول مالك التطبيق</h1><p>الدخول مخصص لحساب المالك الموثق فقط. لو دي أول مرة يتم فيها إنشاء حساب المالك، افتح قسم الإعداد الآمن أسفل نموذج الدخول.</p>
+<div class="daga-auth-brand"><span class="daga-mark">D</span><b>ضجه</b><small>DAGA</small></div><div class="daga-auth-illustration"><svg viewBox="0 0 100 90" aria-hidden="true"><rect x="35" y="8" width="30" height="48" rx="6"/><path d="M50 18v7m0 14v7m-14-14h-7m35 0h7M40 19l5 5m10 10 5 5m0-20-5 5m-10 10-5 5"/><circle cx="50" cy="32" r="10"/><path d="M18 78h64M28 78c2-12 10-18 22-18s20 6 22 18"/></svg></div><h1>تسجيل دخول مالك التطبيق</h1><p>الدخول مخصص لحساب المالك الموثق فقط. لو دي أول مرة يتم فيها إنشاء حساب المالك، افتح قسم الإعداد الآمن أسفل نموذج الدخول.</p>
 <form id="loginForm"><label for="identifier">البريد الإلكتروني (اسم المستخدم)</label><input id="identifier" type="email" autocomplete="username" required maxlength="254">
 <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required maxlength="128">
 <button id="loginButton" type="submit" style="width:100%">تسجيل الدخول</button></form>

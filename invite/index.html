@@ -140,7 +140,7 @@ body>*{position:relative;z-index:1}
 .daga-auth-brand small{font-size:15px;line-height:1.1;color:#f1d58d;letter-spacing:1px}
 .daga-auth-illustration{width:112px;height:92px;margin:0 auto 14px;display:grid;place-items:center;position:relative;color:#edc96e}
 .daga-auth-illustration:before{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:104px;height:19px;border:2px solid #dcb24f;border-radius:50%;box-shadow:0 0 13px #dcb24f88,0 0 28px #dcb24f44}
-.daga-auth-illustration:after{content:attr(data-glyph);font-size:62px;line-height:1;color:#edc96e;text-shadow:0 0 13px #d6a74788;filter:drop-shadow(0 0 5px #d6a74755)}
+.daga-auth-illustration svg{position:relative;width:82px;height:76px;fill:none;stroke:#edc96e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #d6a74799)}
 .daga-auth-screen main,.daga-auth-screen .wrap{width:min(calc(100% - 30px),440px)!important;max-width:440px!important;margin:20px auto!important;padding:0!important;position:relative}
 .daga-auth-screen .app-nav,.daga-auth-screen .topnav{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:6px!important;margin:0 auto 14px!important}
 .daga-auth-screen .app-nav a,.daga-auth-screen .topnav a{font-size:10px!important;min-height:32px!important;padding:6px 8px!important;border:1px solid #65512c!important;border-radius:10px!important;color:#d9c18d!important;background:#0b0a08!important}
@@ -244,7 +244,7 @@ button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;
   <div class="mark">ضجه</div>
   <p class="sub">أهلاً بيك. سجّل حسابك أو ادخل لحسابك الحالي علشان تقبل دعوة الانضمام للشركة.</p>
   <div id="invalid" class="notice error hidden">رابط الدعوة ناقص أو غير صالح. اطلب رابط جديد من مالك الشركة أو المدير.</div>
-  <section id="memberLogin" class="hidden"><div class="daga-auth-illustration daga-icon-member"></div><h2>تسجيل دخول مدير / موظف الشركة</h2>
+  <section id="memberLogin" class="hidden"><div class="daga-auth-illustration"><svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="20" r="10"/><path d="M38 35h24l7 35H31zM42 40l8 10 8-10M50 50v20M22 75h56"/></svg></div><h2>تسجيل دخول مدير / موظف الشركة</h2>
     <h2 style="color:var(--gold);margin:8px 0 12px">دخول المدير أو الموظف</h2>
     <p class="sub">اكتب نفس البريد الإلكتروني وكلمة المرور اللي أنشأت بيهم حسابك وقبلت بيهم دعوة الشركة.</p>
     <label for="memberEmail">البريد الإلكتروني</label><input id="memberEmail" type="email" autocomplete="username" maxlength="254" placeholder="name@example.com" required>
