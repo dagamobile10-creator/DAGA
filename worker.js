@@ -1,3 +1,4 @@
+// Staging redeploy trigger: company subscription entitlement lookup fix merged 2026-12-01.
 import { handleOwnerAuth } from "./owner-auth.js";
 import { handleOwnerAdmin } from "./owner-admin.js";
 import { handleProgramTeam } from "./program-team.js";
