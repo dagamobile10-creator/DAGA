@@ -108,7 +108,7 @@ async function ownerLogout(request, env) {
   return json(env, { ok: true });
 }
 
-export async function authenticatedAccount(request, db) {
+export async function authenticatedAccount(request, db, options = {}) {
   // A program-owner preview is accepted only when the owner session is valid
   // and the requested company is approved. It resolves to that company's real
   // owner account so existing company APIs and accounting rules remain in use.
@@ -127,7 +127,11 @@ export async function authenticatedAccount(request, db) {
     .bind(tokenHash, new Date().toISOString()).first();
   if (!row) return null;
   const now=new Date().toISOString();
-  if(row.role==="store_owner"){
+  if(options.allowInactiveStoreSubscription===true){
+    if(row.role!=="store_owner")return null;
+    const owned=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL LIMIT 1").bind(row.store_id,row.id).first();
+    if(!owned)return null;
+  }else if(row.role==="store_owner"){
     const allowed=await db.prepare("SELECT s.id FROM daga_stores s WHERE s.id=? AND s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE (e.store_id=s.id OR (e.store_id IS NULL AND e.account_id=s.owner_account_id)) AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.store_id,row.id,now,now).first();
     if(!allowed)return null;
   }else if(row.role==="manager"||row.role==="employee"){
