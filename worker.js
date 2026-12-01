@@ -36,9 +36,10 @@ label{color:#e9d9b7!important}.daga-wa-support{z-index:2147483000!important}
 </style><style>:root{color-scheme:dark;--auth-gold:#e7c36e;--auth-light:#f6dfa0;--auth-line:#8e713c;--auth-ink:#050505;--auth-muted:#c8bda7}
 html{min-height:100%;background:#050505!important}
 body{min-height:100vh!important;margin:0!important;padding:0 0 34px!important;color:#f6efdf!important;font-family:"Cairo",Tahoma,Arial,sans-serif!important;background:radial-gradient(ellipse at 50% 7%,rgba(148,102,27,.42),transparent 43%),linear-gradient(145deg,#050505 0%,#151006 54%,#050505 100%)!important;position:relative;isolation:isolate}
-body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-24%;width:148%;height:190px;border:0;border-top:2px solid #d6a946;border-bottom:1px solid rgba(150,104,31,.72);border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 9px rgba(231,181,65,.62))}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:148%;height:190px;border:0;border-top:2px solid #d6a946;border-bottom:1px solid rgba(150,104,31,.72);border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 9px rgba(231,181,65,.62))}
 body:before{top:-116px;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.25),transparent 65%)}
 body:after{bottom:-118px;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.23),transparent 65%)}
+body>*{position:relative;z-index:1}
 .daga-auth-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:8px auto 22px;text-align:center;color:var(--auth-light)}
 .daga-auth-brand .daga-mark{width:48px;height:48px;display:grid;place-items:center;border:2px solid #e3bc62;border-radius:13px 4px 13px 4px;font-family:Georgia,serif;font-size:33px;font-weight:900;line-height:1;color:#f4d78d;text-shadow:0 0 12px #dcae4c;box-shadow:0 0 18px #dcae4c44,inset 0 0 12px #dcae4c22;transform:skew(-5deg)}
 .daga-auth-brand b{font-size:24px;font-weight:900;line-height:1.2;letter-spacing:.5px}

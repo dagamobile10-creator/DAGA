@@ -36,7 +36,7 @@
 /* Reference-matched DAGA gold/black mobile skin. Presentation only; no form or auth changes. */
 @media (max-width:700px){
  body{zoom:1;padding:18px 0 30px;background:#070707;isolation:isolate;position:relative}
- body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.7))}
+ body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.7))}
  body:before{top:-112px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.28),transparent 65%)}
  body:after{bottom:-115px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.26),transparent 65%)}
  main{width:82vw;max-width:760px;margin:0 auto;position:relative}
@@ -170,6 +170,7 @@ body{min-height:100vh!important;margin:0!important;padding:0 0 34px!important;co
 body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-24%;width:148%;height:190px;border:0;border-top:2px solid #d6a946;border-bottom:1px solid rgba(150,104,31,.72);border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 9px rgba(231,181,65,.62))}
 body:before{top:-116px;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.25),transparent 65%)}
 body:after{bottom:-118px;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.23),transparent 65%)}
+body>*{position:relative;z-index:1}
 .daga-auth-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;margin:8px auto 22px;text-align:center;color:var(--auth-light)}
 .daga-auth-brand .daga-mark{width:48px;height:48px;display:grid;place-items:center;border:2px solid #e3bc62;border-radius:13px 4px 13px 4px;font-family:Georgia,serif;font-size:33px;font-weight:900;line-height:1;color:#f4d78d;text-shadow:0 0 12px #dcae4c;box-shadow:0 0 18px #dcae4c44,inset 0 0 12px #dcae4c22;transform:skew(-5deg)}
 .daga-auth-brand b{font-size:24px;font-weight:900;line-height:1.2;letter-spacing:.5px}
