@@ -192,6 +192,22 @@ button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;
 .card,main,section#login,section#memberLogin{box-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 0 22px rgba(193,145,48,.035)!important}
 .avatar{border-color:#d9b35f!important;box-shadow:0 0 0 1px rgba(241,205,119,.15),0 0 38px rgba(212,162,59,.2)!important}
 .daga-wa-support{z-index:2147483000!important}
+</style><style id="daga-premium-exterior">
+/* DAGA exterior premium identity — CSS-only presentation layer. */
+:root{--daga-brand-gold:#e4bf6b;--daga-brand-light:#f5dda0}
+html,body{background-color:#050505!important}
+body{background-image:radial-gradient(ellipse at 50% 4%,rgba(151,105,28,.34),transparent 49%),linear-gradient(155deg,#030303 0%,#151108 52%,#030303 100%)!important;color:#f5efe3!important}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-30%;width:160%;height:190px;border:0;border-top:2px solid rgba(232,190,91,.9);border-bottom:1px solid rgba(150,104,31,.68);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 0 9px rgba(231,181,65,.58))}
+body:before{top:-116px}body:after{bottom:-118px}body>*{position:relative;z-index:1}
+.brand{color:var(--daga-brand-light)!important;letter-spacing:1.5px!important}
+.brand:before,header>div:first-child:before{content:"";display:inline-block;width:38px;height:38px;vertical-align:middle;margin-inline-end:9px;background:url('/daga-icon.svg') center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(225,178,68,.28))}
+header>div:first-child:before{display:block;margin:0 0 5px;width:42px;height:42px}
+h1,h2,h3,.mark,.logoText{color:var(--daga-brand-light)!important}
+input,select,textarea{border-color:#70572f!important;background:linear-gradient(110deg,#0d0d0c,#17140e)!important}
+button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gradient(110deg,#f4dda0 0%,#d4a64c 52%,#f0d080 100%)!important;border-color:#f3d68d!important;color:#171006!important}
+button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;background:linear-gradient(145deg,#211b10,#0d0c09)!important;color:#f1dfb7!important}
+.avatar{border-color:#d9b35f!important;box-shadow:0 0 0 1px rgba(241,205,119,.15),0 0 38px rgba(212,162,59,.2)!important}
+.daga-wa-support{z-index:2147483000!important}
 </style></head>
 <body><a class="daga-wa-support" href="https://wa.me/201020124846" target="_blank" rel="noopener noreferrer" aria-label="واتساب دعم تطبيق ضجه" title="دعم ضجه عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z"/></svg></a>
 <header><div><strong>DAGA</strong><div class="muted">لوحة مالك التطبيق — V30</div></div><nav class="app-nav" aria-label="التنقل بين وجهات ضجه"><a href="/">الصفحة الرئيسية</a><a href="/shop-access/">تسجيل ودخول الشركه</a><a href="/go/">صفحة ضجه العامة</a><a href="/live/?api=staging">LIVE DAGA</a><button id="logout" class="secondary hidden">تسجيل الخروج</button></nav></header>
