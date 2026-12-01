@@ -89,6 +89,22 @@ button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gr
 button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;background:linear-gradient(145deg,#211b10,#0d0c09)!important;color:#f1dfb7!important}
 .avatar{border-color:#d9b35f!important;box-shadow:0 0 0 1px rgba(241,205,119,.15),0 0 38px rgba(212,162,59,.2)!important}
 .daga-wa-support{z-index:2147483000!important}
+
+/* DAGA exterior premium identity — styling only; preserve copy, controls and behavior. */
+:root{--daga-premium-gold:#e4bf6b;--daga-premium-light:#f5dda0}
+html,body{background-color:#050505!important}
+body{background-image:radial-gradient(ellipse at 50% 4%,rgba(151,105,28,.34),transparent 49%),linear-gradient(155deg,#030303 0%,#151108 52%,#030303 100%)!important;color:#f5efe3!important}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-30%;width:160%;height:190px;border-top:2px solid rgba(232,190,91,.9);border-bottom:1px solid rgba(150,104,31,.68);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 0 9px rgba(231,181,65,.58))}
+body:before{top:-116px}body:after{bottom:-118px}body>*{position:relative;z-index:1}
+.brand{color:var(--daga-premium-light)!important;letter-spacing:1.5px!important}
+.brand:before,header>div:first-child:before{content:"";display:inline-block;width:38px;height:38px;vertical-align:middle;margin-inline-end:9px;background:url('/daga-icon.svg') center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(225,178,68,.28))}
+header>div:first-child:before{display:block;margin:0 0 5px;width:42px;height:42px}
+h1,h2,h3,.mark,.logoText{color:var(--daga-premium-light)!important}
+input,select,textarea{border-color:#70572f!important;background:linear-gradient(110deg,#0d0d0c,#17140e)!important}
+button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gradient(110deg,#f4dda0 0%,#d4a64c 52%,#f0d080 100%)!important;border-color:#f3d68d!important;color:#171006!important}
+button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;background:linear-gradient(145deg,#211b10,#0d0c09)!important;color:#f1dfb7!important}
+.avatar{border-color:#d9b35f!important;box-shadow:0 0 0 1px rgba(241,205,119,.15),0 0 38px rgba(212,162,59,.2)!important}
+.daga-wa-support{z-index:2147483000!important}
 </style><div class="wrap"><nav class="topnav" aria-label="روابط التطبيق"><a href="/entry/">الصفحة الرئيسية</a><a href="/owner/">مالك التطبيق</a><a href="/company/">بوابة الشركة</a><a href="/">Live DAGA</a></nav><h1>فريق إدارة ضجه</h1><p class="muted">لوحة إدارة التطبيق — بنفس هوية لوحة مالك التطبيق، وتظهر الأقسام وفق الدور والصلاحيات الممنوحة.</p><section class="card" id="login"><h2>تسجيل الدخول</h2><form id="loginForm"><input id="email" type="email" placeholder="البريد الإلكتروني" required><input id="password" type="password" placeholder="كلمة المرور" required><button>دخول</button></form><p id="loginMsg"></p><p><a href="#activate" style="color:#d8b45c">عندك دعوة؟ فعّل حسابك من هنا</a></p></section><section class="card hidden" id="activate"><h2>تفعيل دعوة الفريق</h2><form id="activateForm"><input id="actEmail" type="email" placeholder="البريد الإلكتروني الذي استقبل الدعوة" required><input id="inviteCode" placeholder="رمز التفعيل المكوّن من 6 أرقام" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required><input id="newPassword" type="password" minlength="14" placeholder="كلمة مرور جديدة (14 حرفًا على الأقل)" required><button>تفعيل الحساب</button></form><p class="muted">استخدم الرمز المرسل بالبريد. الرمز صالح لمدة 24 ساعة ولمرة واحدة.</p><p id="activateMsg"></p></section><section class="card hidden" id="dashboard"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2 id="welcome">لوحة الفريق</h2><button id="logout" style="width:auto">خروج</button></div><p id="role"></p><div id="panels"></div></section></div><script>
 const $=id=>document.getElementById(id),API=location.origin;let token=sessionStorage.getItem('dagaProgramTeamToken')||'';
 async function call(path,method='GET',data){const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Error([d.error,d.detail].filter(Boolean).join(' — ')||'تعذر تنفيذ الطلب');return d}
