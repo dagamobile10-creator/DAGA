@@ -17,7 +17,7 @@ export async function handleCompanyOrders(request, env, url) {
 
   const db = env.DAGA_APP_DB;
   if (!db) return json(env, { error: "application_database_not_configured" }, 503);
-  const account = await authenticatedAccount(request, db);
+  const account = await authenticatedAccount(request, db, { allowInactiveStoreSubscription: true });
   if (!account) return json(env, { error: "authentication_required" }, 401);
   if (account.role !== "store_owner") return json(env, { error: "store_owner_required" }, 403);
 
