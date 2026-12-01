@@ -42,8 +42,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
         self.assertIn("row.store_id=allowed.store_id;", owner_auth)
         self.assertIn("if(row.role===\"manager\"||row.role===\"employee\")", owner_auth)
-        self.assertIn("WHERE e.store_id=? AND e.service='store'", shop_auth)
-        self.assertIn("bind(store.id,now,now)", shop_auth)
+        self.assertIn("WHERE (e.store_id=? OR (e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?))) AND e.service='store'", shop_auth)
+        self.assertIn("bind(store.id,store.id,now,now)", shop_auth)
         self.assertIn("role:account.role", shop_auth)
         self.assertIn("m.account_id=? AND m.status='active'", shop_auth)
 
