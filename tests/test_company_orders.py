@@ -160,7 +160,7 @@ class CompanyInvitationAuthorizationTests(unittest.TestCase):
         self.assertIn('import { handleCompanyInvitations } from "./company-invitations.js";', self.worker)
         self.assertIn("handleCompanyInvitations(request, env, url)", self.worker)
         handler = self.source[:self.source.index("async function companyAccountMe")]
-        self.assertIn("authenticatedAccount(request, db)", handler)
+        self.assertIn("authenticatedCompanyPortalAccount(request, db)", handler)
         self.assertIn('account.status !== "approved"', handler)
         self.assertIn('account.role === "program_owner"', handler)
 

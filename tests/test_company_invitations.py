@@ -232,7 +232,7 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("s.status='approved' AND s.onboarding_status='preliminary_approved'", admin)
         self.assertIn("WHERE id=? AND role='store_owner' AND status='approved'", admin)
         self.assertIn("WHERE s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL", auth)
-        self.assertIn("company.ledgerEnabled!==true", dashboard)
+        self.assertIn("window.DAGA_AUTH_USER.ledgerEnabled!==true", dashboard)
         self.assertIn("onboarding_order_id=CASE WHEN onboarding_status='preliminary_approved'", admin)
         self.assertIn("company_payment_submission_pending_review", admin)
         self.assertIn("ps.status='pending_review'", admin)
@@ -240,8 +240,8 @@ class InvitationSchemaTests(unittest.TestCase):
 
     def test_company_portal_supports_invite_creation_and_revocation(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("/api/shop/auth/login", portal)
-        self.assertIn("/api/shop/auth/me", portal)
+        self.assertIn("/api/company/auth/login", portal)
+        self.assertIn("/api/company/auth/me", portal)
         self.assertIn("/api/company/invitations", portal)
         self.assertIn("/revoke", portal)
         self.assertIn("navigator.share", portal)
@@ -341,7 +341,7 @@ class InvitationSchemaTests(unittest.TestCase):
 
     def test_api_guards_role_escalation_and_authentication(self):
         src = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
-        self.assertIn("authenticatedAccount(request, db)", src)
+        self.assertIn("authenticatedCompanyPortalAccount(request, db)", src)
         self.assertIn('authority.role === "manager" && intendedRole !== "employee"', src)
         self.assertIn('intendedRole === "manager" && authority.role !== "store_owner"', src)
         self.assertIn('u.protocol !== "https:"', src)

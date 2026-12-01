@@ -115,7 +115,7 @@ jobs:
               "owner can change staff role and permissions": "program_role=COALESCE(?,program_role)" in admin and "validateProgramPermissions(b.permissions)" in admin,
               "staff actions have a separate audit trail": "daga_program_staff_audit_log" in admin,
               "owner console exposes app-team management": "إدارة فريق التطبيق" in owner and "data-team-permissions" in owner and "data-team-role" in owner,
-              "team portal calls scoped owner-admin routes": "/owner/admin/plans" in worker and "/owner/admin/payments" in worker and "/owner/admin/knowledge" in worker,
+              "team portal exposes permission-scoped read APIs": 'p.startsWith("/team/api/")' in team and 'plans:"manage_plans"' in team and 'payments:"manage_payments"' in team and 'knowledge:"manage_knowledge"' in team,
               "staff portal supports independent sign-in and activation": "/team/auth/login" in team and "/team/auth/activate" in team,
           }
           for name, ok in checks.items():
@@ -132,8 +132,8 @@ jobs:
           import re
           html = open("owner-console.html", encoding="utf-8").read()
           scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
-          assert len(scripts) == 1, f"Expected one inline script, found {len(scripts)}"
-          open("/tmp/owner-console.js", "w", encoding="utf-8").write(scripts[0])
+          assert len(scripts) >= 1, f"Expected inline scripts, found {len(scripts)}"
+          open("/tmp/owner-console.js", "w", encoding="utf-8").write("\n;\n".join(scripts))
           PY
           node --check /tmp/owner-console.js
       - name: Guard email-only owner setup UI and secret handling
@@ -360,7 +360,7 @@ jobs:
           auth = open("owner-auth.js", encoding="utf-8").read()
           worker = open("worker.js", encoding="utf-8").read()
           checks = {
-              "company API uses authenticated account sessions": "authenticatedAccount(request, db)" in src and "export async function authenticatedAccount" in auth,
+              "company API validates authenticated company sessions": "authenticatedCompanyPortalAccount(request, db)" in src and "async function authenticatedCompanyPortalAccount(request, db)" in src and "s.token_hash=? AND s.revoked_at IS NULL" in src,
               "invite token hash is stored, not token": "token_hash" in src and "await sha256(token)" in src,
               "manager cannot invite managers": 'authority.role === "manager" && intendedRole !== "employee"' in src,
               "invitation acceptance is conditional and single use": "status='pending' AND use_count=0 AND max_uses=1 AND expires_at>?" in src,

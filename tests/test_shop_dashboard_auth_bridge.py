@@ -36,6 +36,17 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("Authorization:'Bearer '+token", dashboard)
         self.assertIn("api/company/auth/logout", dashboard)
 
+    def test_manager_and_employee_inherit_company_subscription_and_store_context(self):
+        owner_auth = (ROOT / "owner-auth.js").read_text(encoding="utf-8")
+        company_auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
+        shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
+        self.assertIn("row.store_id=allowed.store_id;", owner_auth)
+        self.assertIn("if(row.role===\"manager\"||row.role===\"employee\")", owner_auth)
+        self.assertIn("WHERE e.store_id=? AND e.service='store'", shop_auth)
+        self.assertIn("bind(store.id,now,now)", shop_auth)
+        self.assertIn("role:account.role", shop_auth)
+        self.assertIn("m.account_id=? AND m.status='active'", shop_auth)
+
     def test_store_plan_is_single_tier_with_full_company_features(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
         console = (ROOT / "owner-console.html").read_text(encoding="utf-8")
@@ -90,8 +101,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('return json(env, { ok: true, account:', auth)
         self.assertIn('ledgerEnabled: storeEnabled', auth)
         self.assertIn('activeCompany.ledgerEnabled===true', portal)
-        self.assertIn('لوحة الشركة هتفتح بعد ما مالك التطبيق يأكد الدفع.', portal)
-        self.assertIn('company.ledgerEnabled!==true', dashboard)
+        self.assertIn("في انتظار تأكيد الدفع", portal)
+        self.assertIn('window.DAGA_AUTH_USER.ledgerEnabled!==true', dashboard)
 
     def test_live_daga_requires_smart_plan_and_positive_word_balance(self):
         auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
