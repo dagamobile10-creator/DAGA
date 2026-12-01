@@ -913,3 +913,5 @@ async function enforceCompanyVoicePermission(env, account, permissionKey, select
 // Staging redeploy trigger: keep expired company renewal billing APIs accessible 2026-12-01.
 
 // Staging redeploy trigger: allow renewal payment request before transfer details 2026-12-01.
+
+// Staging redeploy trigger: open owner WhatsApp after company payment request 2026-12-01.
