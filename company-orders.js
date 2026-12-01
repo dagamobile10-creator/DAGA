@@ -124,7 +124,7 @@ export async function handleCompanyOrders(request, env, url) {
     const methodId = String(body.paymentMethodId || "").trim();
     const reference = String(body.transactionReference || "").trim().slice(0, 160);
     const receiptUrl = String(body.receiptUrl || "").trim();
-    if (!UUID.test(methodId) || (!reference && !receiptUrl) || (receiptUrl && !isHttpsUrl(receiptUrl))) return json(env, { error: "valid_payment_method_and_transaction_reference_or_https_receipt_required" }, 400);
+    if (!UUID.test(methodId) || (receiptUrl && !isHttpsUrl(receiptUrl))) return json(env, { error: "valid_payment_method_required_and_receipt_must_be_https" }, 400);
     const method = await db.prepare("SELECT id FROM daga_payment_methods WHERE id=? AND is_active=1").bind(methodId).first();
     if (!method) return json(env, { error: "active_payment_method_not_found" }, 404);
     const order = await db.prepare("SELECT id,store_id,agreed_price_minor,status FROM daga_plan_orders WHERE id=? AND account_id=?").bind(orderId, account.id).first();
