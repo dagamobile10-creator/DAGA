@@ -227,4 +227,133 @@ button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gr
 button.secondary,.secondary,.app-nav a,.topnav a{border-color:#72582e!important;background:linear-gradient(145deg,#211b10,#0d0c09)!important;color:#f1dfb7!important}
 .avatar{border-color:#d9b35f!important;box-shadow:0 0 0 1px rgba(241,205,119,.15),0 0 38px rgba(212,162,59,.2)!important}
 .daga-wa-support{z-index:2147483000!important}
+</style><style id="daga-reference-board-pass">
+/* DAGA reference-board layout pass — CSS only; preserve every existing control and handler. */
+body.daga-auth-screen{
+  background:
+    radial-gradient(ellipse at 78% 8%,rgba(133,91,22,.36),transparent 35%),
+    radial-gradient(ellipse at 22% 92%,rgba(133,91,22,.25),transparent 38%),
+    linear-gradient(145deg,#070706 0%,#100e09 48%,#030303 100%)!important;
+  color:#f7edcf!important;overflow-x:hidden;
+}
+body.daga-auth-screen:before,body.daga-auth-screen:after{
+  content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:150%;height:210px;
+  border-top:2px solid rgba(244,202,99,.94);border-bottom:1px solid rgba(167,119,38,.55);
+  border-radius:50%;transform:rotate(-17deg);
+  background:radial-gradient(ellipse at 55% 0,rgba(164,111,25,.24),transparent 68%);
+  filter:drop-shadow(0 0 9px rgba(238,190,77,.7));
+}
+body.daga-auth-screen:before{top:-118px}
+body.daga-auth-screen:after{bottom:-125px}
+body.daga-auth-screen>*{position:relative;z-index:1}
+.daga-auth-screen .daga-auth-brand{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:3px!important;margin:0 auto 18px!important;text-align:center!important;
+}
+.daga-auth-screen .daga-auth-brand .daga-mark{
+  width:58px!important;height:58px!important;border:2px solid #f1cd72!important;border-radius:12px 12px 20px 12px!important;
+  display:grid!important;place-items:center!important;font-family:Georgia,serif!important;font-size:43px!important;
+  font-weight:900!important;color:#f5d887!important;text-shadow:0 0 12px #d7a63c!important;
+  box-shadow:0 0 18px #d9ad4a66,inset 0 0 12px #d9ad4a22!important;
+}
+.daga-auth-screen .daga-auth-brand b{font-size:23px!important;line-height:1.2!important;color:#f6df9e!important}
+.daga-auth-screen .daga-auth-brand small{font-size:13px!important;letter-spacing:1.4px!important;color:#e8cf91!important}
+.daga-auth-screen .daga-auth-illustration{width:150px!important;height:112px!important;margin:0 auto 16px!important}
+.daga-auth-screen .daga-auth-illustration:before{
+  width:142px!important;height:26px!important;bottom:1px!important;border:2px solid #eac260!important;
+  box-shadow:0 0 12px #e4b84fbb,0 0 28px #d9a83f66!important;
+}
+.daga-auth-screen .daga-auth-illustration svg{
+  width:100px!important;height:92px!important;stroke:#f0cc70!important;stroke-width:2.2!important;
+  filter:drop-shadow(0 0 7px #dcae49)!important;
+}
+.daga-auth-screen #login,.daga-auth-screen #memberLogin,.daga-auth-screen #register{
+  box-sizing:border-box!important;width:calc(100% - 34px)!important;max-width:430px!important;
+  margin:18px auto 24px!important;padding:24px 20px!important;border:1px solid rgba(221,181,91,.78)!important;
+  border-radius:27px!important;
+  background:radial-gradient(ellipse at 50% 0,rgba(143,99,27,.23),transparent 52%),linear-gradient(145deg,rgba(25,21,13,.98),rgba(5,5,4,.99))!important;
+  box-shadow:0 0 0 1px #f0ce7a22,0 0 25px #b9852d20,0 18px 38px #000b,inset 0 0 30px #d9ad4a0c!important;
+}
+.daga-auth-screen #login h1,.daga-auth-screen #login h2,.daga-auth-screen #memberLogin h2,.daga-auth-screen #register h2{
+  color:#f5df9f!important;text-align:center!important;font-size:21px!important;font-weight:800!important;
+  line-height:1.55!important;margin:8px 0 15px!important;text-shadow:0 0 12px #c18d3433!important;
+}
+.daga-auth-screen #login p,.daga-auth-screen #memberLogin p,.daga-auth-screen #register p,.daga-auth-screen .sub{
+  color:#cfc5b1!important;font-size:12px!important;line-height:1.9!important;text-align:center!important;
+}
+.daga-auth-screen label{color:#f0e2c3!important;font-size:12px!important;font-weight:600!important;margin:13px 0 7px!important}
+.daga-auth-screen input,.daga-auth-screen select,.daga-auth-screen textarea{
+  min-height:52px!important;border:1px solid #645638!important;border-radius:14px!important;
+  background:linear-gradient(110deg,#0d0d0c,#171510)!important;color:#fff!important;
+  box-shadow:inset 0 2px 9px #000b,0 0 0 1px #e5c06a0a!important;
+}
+.daga-auth-screen #login button:not(.secondary),.daga-auth-screen #memberLogin button:not(.secondary),.daga-auth-screen #register button:not(.secondary){
+  min-height:54px!important;border:1px solid #ffe6a1!important;border-radius:15px!important;
+  background:linear-gradient(100deg,#f9e7ac 0%,#e7bd61 52%,#f5d98d 100%)!important;
+  color:#1c1407!important;font-size:15px!important;font-weight:800!important;
+  box-shadow:0 5px 18px #d5a44730,inset 0 1px 0 #fff5!important;
+}
+.daga-auth-screen #login button.secondary,.daga-auth-screen #memberLogin button.secondary,.daga-auth-screen #register button.secondary{
+  min-height:48px!important;border:1px solid #796239!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#211b10,#090806)!important;color:#ead7a8!important;
+}
+.daga-auth-screen .app-nav,.daga-auth-screen .topnav{
+  display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:7px!important;margin:10px auto 18px!important;
+}
+.daga-auth-screen .app-nav a,.daga-auth-screen .topnav a{
+  min-height:34px!important;padding:7px 11px!important;border:1px solid #70572e!important;border-radius:12px!important;
+  background:linear-gradient(145deg,#211b10,#080807)!important;color:#ead7ae!important;font-size:10px!important;
+}
+.daga-auth-screen .brand:before,.daga-auth-screen header>div:first-child:before{display:none!important;content:none!important}
+.daga-auth-company>.brand,.daga-auth-invite main>.brand,.daga-auth-invite main>.mark{display:none!important}
+.daga-auth-company main>h1{color:#f5df9f!important;text-align:center!important;font-size:22px!important}
+.daga-auth-company main>p{color:#d1c6b1!important;text-align:center!important;font-size:12px!important;line-height:1.9!important}
+.daga-auth-owner header{padding:8px 12px!important}
+.daga-auth-owner header>div{display:none!important}
+.daga-auth-owner main{max-width:470px!important}
+.daga-auth-owner #login{margin:18px auto 25px!important}
+.daga-auth-invite main{max-width:470px!important;margin:12px auto 28px!important}
+.daga-auth-invite #memberLogin{margin:20px auto!important}
+.daga-auth-invite #memberLogin h2+ h2{display:none!important}
+.daga-auth-entry .app{width:min(calc(100% - 28px),470px)!important;padding:12px 0 26px!important}
+.daga-auth-entry .top{display:none!important}
+.daga-auth-entry .hero{
+  display:grid!important;direction:ltr!important;grid-template-columns:1fr 1fr!important;
+  grid-template-areas:"avatar mark" "title title" "desc desc"!important;align-items:center!important;
+  gap:10px!important;padding:16px 8px 22px!important;text-align:center!important;
+}
+.daga-auth-entry .hero>*{direction:rtl!important}
+.daga-auth-entry .avatar{
+  grid-area:avatar!important;width:min(100%,170px)!important;height:210px!important;object-fit:cover!important;
+  object-position:center 18%!important;margin:0 auto!important;border:2px solid #dcb75f!important;
+  border-radius:80px 80px 30px 30px!important;background:#050505!important;
+  box-shadow:0 0 0 1px #f5d98d44,0 0 26px #d9a83f66!important;
+}
+.daga-auth-entry .daga-auth-brand{grid-area:mark!important;margin:0 auto!important}
+.daga-auth-entry .daga-auth-brand .daga-mark{width:78px!important;height:78px!important;font-size:56px!important}
+.daga-auth-entry .daga-auth-brand b{font-size:27px!important}
+.daga-auth-entry .daga-auth-brand small{font-size:16px!important}
+.daga-auth-entry .logoText{grid-area:title!important;color:#f6df9e!important;font-size:25px!important;font-weight:900!important}
+.daga-auth-entry .hero .muted{grid-area:desc!important;color:#d2c6ad!important;font-size:13px!important}
+.daga-auth-entry .card[aria-label="اختيار واجهة تسجيل الدخول"]{
+  width:calc(100% - 18px)!important;max-width:440px!important;margin:12px auto 20px!important;padding:12px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.daga-auth-entry .role{
+  min-height:68px!important;margin:9px 0!important;padding:10px 14px!important;border:1px solid #d0a650!important;
+  border-radius:17px!important;background:linear-gradient(110deg,rgba(31,24,12,.98),rgba(5,5,4,.98) 72%)!important;
+  box-shadow:inset 0 0 17px #e1b84a14,0 6px 18px #0009!important;
+}
+.daga-auth-entry .ico{
+  width:46px!important;height:46px!important;border-radius:13px!important;background:linear-gradient(145deg,#f8e4a1,#b9822b)!important;
+  color:#211707!important;font-size:25px!important;box-shadow:0 0 12px #d9aa4a66!important;
+}
+.daga-auth-entry .role b{font-size:15px!important;color:#f8edcf!important}
+.daga-auth-entry .role small{font-size:11px!important;color:#d2c5a6!important}
+.daga-auth-entry .foot{color:#d7c393!important}
+@media(max-width:390px){
+ .daga-auth-entry .avatar{height:185px!important}
+ .daga-auth-screen #login,.daga-auth-screen #memberLogin,.daga-auth-screen #register{padding:20px 15px!important}
+ .daga-auth-screen .daga-auth-illustration{height:100px!important}
+}
 </style></head><body class="daga-auth-screen daga-auth-entry"><a class="daga-wa-support" href="https://wa.me/201020124846" target="_blank" rel="noopener noreferrer" aria-label="واتساب دعم تطبيق ضجه" title="دعم ضجه عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z"/></svg></a><main class="app"><header class="top"><div class="brand">DAGA <span class="gold">| ضجه</span></div><span class="pill">بوابة الدخول</span></header><section class="hero"><img class="avatar" src="data:image/jpeg;base64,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" alt="صورة MH"><div class="daga-auth-brand"><span class="daga-mark">D</span><b>ضجه</b><small>DAGA</small></div><div class="logoText">أهلاً بيك في <span class="gold">ضجه</span></div><div class="muted">اختار نوع الحساب علشان تدخل على واجهتك</div></section><section class="card" aria-label="اختيار واجهة تسجيل الدخول"><a class="role" href="/owner/"><span class="ico">♛</span><span><b>مالك التطبيق</b><small>إدارة التطبيق والحسابات والاشتراكات</small></span></a><a class="role" href="/team/"><span class="ico">⚙</span><span><b>مدير أو موظف إدارة التطبيق</b><small>دخول فريق الإدارة العليا — بصلاحيات يحددها مالك التطبيق</small></span></a><a class="role" href="/company/"><span class="ico">▣</span><span><b>مالك الشركة</b><small>تسجيل الشركة والدخول وإدارة فريق العمل</small></span></a><a class="role" href="/invite/"><span class="ico">♙</span><span><b>مدير أو موظف</b><small>الدخول إلى الشركة من خلال دعوة المالك</small></span></a></section><div class="foot">DAGA V30 · بيئة الاختبار</div></main><script id="daga-whatsapp-drag">(()=>{const b=document.querySelector('.daga-wa-support');if(!b||b.dataset.dragReady)return;b.dataset.dragReady='1';b.style.touchAction='none';b.style.cursor='grab';const key='daga-wa-support-position-v1';let moved=false,drag=null;const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));function place(x,y){const r=b.getBoundingClientRect();b.style.setProperty('left',clamp(x,0,innerWidth-r.width)+'px','important');b.style.setProperty('top',clamp(y,0,innerHeight-r.height)+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important')}function restore(){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y)}catch(_){}}function save(){const r=b.getBoundingClientRect();try{localStorage.setItem(key,JSON.stringify({x:r.left,y:r.top}))}catch(_){}}b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=b.getBoundingClientRect();drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top};moved=false;b.style.cursor='grabbing';try{b.setPointerCapture(e.pointerId)}catch(_){}});b.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){place(drag.x+dx,drag.y+dy);e.preventDefault()}});function finish(e){if(!drag||e.pointerId!==drag.id)return;if(moved){save();b.dataset.dragged='1'}drag=null;b.style.cursor='grab'}b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);b.addEventListener('click',e=>{if(b.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();b.dataset.dragged='0'}},true);addEventListener('resize',()=>{const r=b.getBoundingClientRect();if(b.style.top){place(r.left,r.top);save()}});restore()})();</script></body></html>
