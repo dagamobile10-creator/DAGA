@@ -70,22 +70,9 @@ main,.app,.wrap{background:transparent!important}
 .role small{font-size:11px!important;line-height:1.7!important}
 header .brand,.brand{font-size:19px!important}
 
-/* LIVE DAGA — compact mobile layout; preserve desktop sizing and all behavior */
-@media(max-width:600px){
- .app{width:100%!important;max-width:100%!important;padding:10px 10px 18px!important;margin:0 auto!important;min-height:100vh}
- .brand{font-size:17px!important}.sub{font-size:11px!important;margin:1px 0 8px!important}
- .app-nav{gap:6px!important;margin:0 auto 9px!important}.app-nav a{font-size:10px!important;padding:6px 8px!important;min-height:34px!important}
- #dagaAuthPanel{padding:9px 11px!important;margin-bottom:9px!important;border-radius:14px!important}
- .shell{border-radius:19px!important}
- .header{height:50px!important;padding:0 13px!important}.header h1{font-size:16px!important}.status{font-size:11px!important;gap:5px!important}.dot{width:7px!important;height:7px!important}
- .stage{padding:13px 12px 9px!important}
- .avatar{width:min(58vw,290px)!important;height:min(58vw,290px)!important;box-shadow:0 0 34px rgba(205,157,59,.15),0 0 65px rgba(205,157,59,.06)!important}
- .avatar:after{inset:12px!important}.avatar img{width:93%!important;height:93%!important;filter:drop-shadow(0 10px 18px rgba(0,0,0,.48))!important}
- .name{font-size:15px!important;margin-top:7px!important}.state{font-size:11px!important;margin-top:2px!important}
- .chat{padding:0 12px 10px!important}.bubble{padding:10px 12px!important;line-height:1.65!important;margin-top:7px!important;border-radius:14px!important}.who{font-size:10px!important;margin-bottom:2px!important}
- .controls{padding:10px 12px 9px!important;gap:7px!important}.controls button{padding:9px 12px!important;min-height:38px!important;font-size:12px!important;border-radius:11px!important}.primary{min-width:150px!important}
- .help{padding:0 12px 12px!important;font-size:10px!important;line-height:1.55!important}
-}
+
+/* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
+@media(max-width:700px){html{zoom:.82}}
 </style></head>
 <body><div class="app">
 <div class="brand" aria-label="DAGA | ضجه" style="direction:rtl;justify-content:flex-start;gap:8px;letter-spacing:0;font-size:clamp(20px,4vw,25px);width:100%;padding:0 20px;box-sizing:border-box"><span style="color:var(--gold2);font-weight:900">ضجه</span><span style="color:#e9e5dc;font-weight:400">|</span><span style="color:#f4f1eb;font-weight:900;letter-spacing:1px">DAGA</span></div><div class="sub">LIVE DAGA</div><nav class="app-nav" aria-label="التنقل بين وجهات ضجة"><a href="/" target="_top" rel="noopener">الصفحة الرئيسية</a><a href="/go/" target="_top" rel="noopener">صفحة ضجة العامة</a><a href="/company/" target="_top" rel="noopener">بوابة الشركة</a><a href="/owner-console/" target="_top" rel="noopener">لوحة مالك التطبيق</a></nav>
