@@ -8,6 +8,13 @@ on:
     paths:
       - "worker.js"
       - "wrangler.toml"
+      - "entry/index.html"
+      - "go/index.html"
+      - "company/portal.html"
+      - "owner-console.html"
+      - "invite/index.html"
+      - "shop-dashboard-v30.html"
+      - "index.html"
       - ".github/workflows/deploy-worker.yml"
 
 jobs:
