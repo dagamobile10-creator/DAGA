@@ -907,3 +907,5 @@ async function enforceCompanyVoicePermission(env, account, permissionKey, select
 
 
 
+
+// Staging redeploy trigger: expired company dashboard access gate merged 2026-12-01.
