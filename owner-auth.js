@@ -128,10 +128,10 @@ export async function authenticatedAccount(request, db) {
   if (!row) return null;
   const now=new Date().toISOString();
   if(row.role==="store_owner"){
-    const allowed=await db.prepare("SELECT s.id FROM daga_stores s WHERE s.id=? AND s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.store_id,row.id,now,now).first();
+    const allowed=await db.prepare("SELECT s.id FROM daga_stores s WHERE s.id=? AND s.owner_account_id=? AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE (e.store_id=s.id OR (e.store_id IS NULL AND e.account_id=s.owner_account_id)) AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.store_id,row.id,now,now).first();
     if(!allowed)return null;
   }else if(row.role==="manager"||row.role==="employee"){
-    const allowed=await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE e.store_id=s.id AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.id,now,now).first();
+    const allowed=await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE (e.store_id=s.id OR (e.store_id IS NULL AND e.account_id=s.owner_account_id)) AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(row.id,now,now).first();
     if(!allowed)return null;
     // Team accounts may not have accounts.store_id populated; resolve their
     // active company from the membership and carry it into downstream APIs.
