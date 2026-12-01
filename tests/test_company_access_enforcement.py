@@ -41,6 +41,15 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         self.assertIn("e.service='store' AND e.status='active'", me)
         self.assertIn("owner_list_removed_at IS NULL", me)
 
+    def test_legacy_account_linked_entitlements_are_resolved_to_company(self):
+        owner_auth = (ROOT / "owner-auth.js").read_text(encoding="utf-8")
+        shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
+        company_portal = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
+        self.assertIn("e.store_id IS NULL AND e.account_id=s.owner_account_id", owner_auth)
+        self.assertIn("e.store_id IS NULL AND e.account_id=a.id", shop_auth)
+        self.assertIn("e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)", shop_auth)
+        self.assertIn("e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)", company_portal)
+
     def test_owner_company_list_and_count_exclude_inactive_stores(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
         listing = admin[admin.index('if(path==="/owner/admin/stores"'):admin.index("const storeCancelMatch=")]
