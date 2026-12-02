@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp -R index.html entry go invite company owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
+          cp -R index.html entry go invite company team owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
           touch _site/.nojekyll
           test -s _site/index.html
           test -s _site/entry/index.html
@@ -63,6 +63,42 @@ jobs:
           test -s _site/owner-console.html
           test -s _site/invite/index.html
           test -s _site/shop-dashboard-v30.html
+
+          # Mirror Cloudflare Worker routes under the GitHub Pages project prefix.
+          mkdir -p _site/owner _site/team _site/company _site/owner-console _site/shop _site/shop-access _site/live _site/portal
+          cp _site/owner-console.html _site/owner/index.html
+          cp _site/owner-console.html _site/owner-console/index.html
+          cp team/index.html _site/team/index.html
+          cp _site/company/portal.html _site/company/index.html
+          cp _site/company/portal.html _site/shop-access/index.html
+          cp _site/shop-dashboard-v30.html _site/shop/index.html
+          cp _site/index.html _site/live/index.html
+          cp _site/entry/index.html _site/portal/index.html
+
+          # Static Pages lives at /DAGA/, while APIs remain on the Worker.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("_site")
+          worker = "https://daga-voice.dagamobile10.workers.dev"
+          for page in root.rglob("*.html"):
+              data = page.read_text(encoding="utf-8")
+              data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
+              data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
+              data = data.replace("const API=location.origin", "const API='" + worker + "'")
+              data = data.replace("const API=window.location.origin", "const API='" + worker + "'")
+              data = data.replace("API=location.origin", "API='" + worker + "'")
+              data = data.replace("link.href=DAGA_API_BASE+destinations[index]", "link.href='/DAGA'+destinations[index]")
+              page.write_text(data, encoding="utf-8")
+          PY
+          test -s _site/owner/index.html
+          test -s _site/team/index.html
+          test -s _site/company/index.html
+          test -s _site/owner-console/index.html
+          test -s _site/shop/index.html
+          test -s _site/shop-access/index.html
+          test -s _site/live/index.html
+          test -s _site/portal/index.html
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
