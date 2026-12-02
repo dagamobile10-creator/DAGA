@@ -101,8 +101,11 @@ jobs:
           </script>"""
           for page in root.rglob("*.html"):
               data = page.read_text(encoding="utf-8")
-              if 'id="daga-pages-worker-bridge"' not in data and "</head>" in data:
-                  data = data.replace("</head>", api_bridge + "\\n</head>", 1)
+              if 'id="daga-pages-worker-bridge"' not in data:
+                  if "</head>" in data:
+                      data = data.replace("</head>", api_bridge + "\n</head>", 1)
+                  elif "</body>" in data:
+                      data = data.replace("</body>", api_bridge + "\n</body>", 1)
               data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
               data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
               # Repair links embedded in JavaScript as well as HTML attributes.
