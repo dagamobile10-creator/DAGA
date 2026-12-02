@@ -114,6 +114,18 @@ jobs:
               data = re.sub(r"const\s+API\s*=\s*(?:window\.)?location\.origin", "const API='" + worker + "'", data)
               data = re.sub(r"(?<![A-Za-z0-9_$])API\s*=\s*(?:window\.)?location\.origin", "API='" + worker + "'", data)
               data = data.replace("link.href=DAGA_API_BASE+destinations[index]", "link.href='/DAGA'+destinations[index]")
+              # Make the five shared navigation destinations explicit and independent
+              # of the current page path or GitHub Pages relative-URL resolution.
+              nav_routes = {
+                  "الصفحة الرئيسية": "https://dagamobile10-creator.github.io/DAGA/entry/",
+                  "مالك التطبيق": "https://dagamobile10-creator.github.io/DAGA/owner/",
+                  "مدير أو موظف التطبيق": "https://dagamobile10-creator.github.io/DAGA/team/",
+                  "مالك الشركه": "https://dagamobile10-creator.github.io/DAGA/company/",
+                  "مدير أو موظف الشركه": "https://dagamobile10-creator.github.io/DAGA/invite/",
+              }
+              for label, destination in nav_routes.items():
+                  anchor = r'(<a\\b[^>]*href=)["\\'][^"\\']*["\\']([^>]*>\\s*' + re.escape(label) + r'\\s*</a>)'
+                  data = re.sub(anchor, lambda m: m.group(1) + '"' + destination + '"' + m.group(2), data, flags=re.I)
               page.write_text(data, encoding="utf-8")
           PY
           test -s _site/owner/index.html
