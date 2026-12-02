@@ -18,7 +18,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("sessionStorage.getItem('DAGA_SHOP_AUTH_BRIDGE')", dashboard)
         self.assertIn("sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE')", dashboard)
         self.assertIn("fetch('/api/company/auth/me'", dashboard)
-        self.assertIn("window.location.replace('/shop-access/')", dashboard)
+        self.assertIn("https://dagamobile10-creator.github.io/DAGA/shop-access/", dashboard)
         self.assertIn("if(window.opener)", dashboard)
         self.assertIn("loadStoreData(company.id)", dashboard)
         self.assertIn("daga_dashboard_v30_store_", dashboard)
@@ -28,7 +28,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
         self.assertIn("sessionStorage.setItem", portal)
         self.assertIn("companyId:activeCompany.id", portal)
-        self.assertIn('window.location.assign("/shop/")', portal)
+        self.assertIn('window.location.assign("/DAGA/shop/")', portal)
 
     def test_role_is_normalized_and_not_used_as_security_boundary(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
@@ -227,7 +227,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn('option value="store">اشتراك الشركة — النظام الكامل', portal)
-        self.assertIn('option value="live_daga">إضافة LIVE ضجّة — رصيد حروف', portal)
+        self.assertIn('option value="live_daga">إضافة LIVE ضجه — رصيد حروف', portal)
         self.assertIn("features={tier:'single',smartAssistantEnabled:true,historyEnabled:true}", owner)
         self.assertNotIn("مستوى اشتراك الشركه:", owner)
 
