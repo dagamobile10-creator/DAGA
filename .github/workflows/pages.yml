@@ -1,4 +1,4 @@
-name: Deploy DAGA
+name: Deploy DAGA (GitHub Pages)
 
 on:
   push:
