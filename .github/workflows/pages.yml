@@ -196,6 +196,71 @@ jobs:
               if hrefs != canonical:
                   raise SystemExit(f"{name}: shared navigation differs: {hrefs}")
           print("All five published interfaces use the same canonical navigation source and destinations.")
+
+          # Audit every generated HTML page, not only the five main entry points.
+          from html.parser import HTMLParser
+          from urllib.parse import urlparse, unquote
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.nav_depth = 0
+                  self.nav_count = 0
+                  self.nav_links = []
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "nav" and a.get("id") == "daga-global-navigation":
+                      self.nav_count += 1
+                      self.nav_depth += 1
+                  if tag == "a" and a.get("href"):
+                      self.links.append(a["href"])
+                      if self.nav_depth:
+                          self.nav_links.append(a["href"])
+              def handle_endtag(self, tag):
+                  if tag == "nav" and self.nav_depth:
+                      self.nav_depth -= 1
+          expected_labels = [
+              "الصفحة الرئيسية",
+              "مالك التطبيق",
+              "مدير أو موظف التطبيق",
+              "مالك الشركه",
+              "مدير أو موظف الشركه",
+          ]
+          route_files = {
+              "/DAGA/entry/": "entry/index.html",
+              "/DAGA/owner/index.html": "owner/index.html",
+              "/DAGA/team/": "team/index.html",
+              "/DAGA/company/index.html": "company/index.html",
+              "/DAGA/invite/": "invite/index.html",
+          }
+          html_pages = sorted(root.rglob("*.html"))
+          if len(html_pages) < 10:
+              raise SystemExit(f"Expected all DAGA pages in _site; found only {len(html_pages)}")
+          for page in html_pages:
+              audit = Audit()
+              audit.feed(page.read_text(encoding="utf-8"))
+              if audit.nav_count != 1:
+                  raise SystemExit(f"{page.relative_to(root)}: expected exactly one global nav, got {audit.nav_count}")
+              if audit.nav_links != canonical:
+                  raise SystemExit(f"{page.relative_to(root)}: navigation links mismatch: {audit.nav_links}")
+              for route, target in route_files.items():
+                  if not (root / target).is_file():
+                      raise SystemExit(f"Navigation target missing: {target}")
+          # Check every local HTML anchor resolves to a file or directory index.
+          for page in html_pages:
+              audit = Audit()
+              audit.feed(page.read_text(encoding="utf-8"))
+              for href in audit.links:
+                  parsed = urlparse(href)
+                  if parsed.scheme or parsed.netloc or not parsed.path.startswith("/DAGA/"):
+                      continue
+                  target_path = unquote(parsed.path[len("/DAGA/"):])
+                  target = root / target_path
+                  if target.is_dir():
+                      target = target / "index.html"
+                  if not target.is_file() and not (root / target_path / "index.html").is_file():
+                      raise SystemExit(f"{page.relative_to(root)}: broken local link {href}")
+          print(f"Audited {len(html_pages)} generated HTML pages: one shared navigation, five working destinations, and all local HTML links resolve.")
           PY
 
       - name: Configure Pages
