@@ -136,6 +136,35 @@ jobs:
           test -s _site/shop-access/index.html
           test -s _site/live/index.html
           test -s _site/portal/index.html
+          # Fail the build if any of the five shared destinations is missing.
+          for page in entry/index.html owner/index.html team/index.html company/index.html invite/index.html; do
+            test -s "_site/$page"
+          done
+          # Validate all five shared routes on every primary interface.
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("_site")
+          required = [
+              "/DAGA/entry/",
+              "/DAGA/owner/",
+              "/DAGA/team/",
+              "/DAGA/company/",
+              "/DAGA/invite/",
+          ]
+          pages = [
+              "entry/index.html",
+              "owner/index.html",
+              "team/index.html",
+              "company/index.html",
+              "invite/index.html",
+          ]
+          for name in pages:
+              data = (root / name).read_text(encoding="utf-8")
+              missing = [route for route in required if route not in data]
+              if missing:
+                  raise SystemExit(f"{name}: missing shared routes {missing}")
+          print("All five shared navigation destinations are present on all five interfaces.")
+          PY
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
