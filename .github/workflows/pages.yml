@@ -106,8 +106,8 @@ jobs:
                       data = data.replace("</head>", api_bridge + "\n</head>", 1)
                   elif "</body>" in data:
                       data = data.replace("</body>", api_bridge + "\n</body>", 1)
-              data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
-              data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
+              data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/|DAGA/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
+              data = re.sub(r"""url\((['"]) /(?!DAGA/)""".replace(") /", ")/"), lambda m: "url(" + m.group(1) + "/DAGA/", data)
               # Repair links embedded in JavaScript as well as HTML attributes.
               route = r"""(["'])/(owner|team|company|invite|shop|shop-access|owner-console|go|live|entry|portal)(/[^"']*)?(["'])"""
               data = re.sub(route, lambda m: m.group(1) + "/DAGA/" + m.group(2) + (m.group(3) or "") + m.group(4), data)
