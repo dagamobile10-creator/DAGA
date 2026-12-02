@@ -613,3 +613,113 @@ body.daga-auth-screen>*{position:relative;z-index:1}
 </script>
 <script id="daga-whatsapp-drag">(()=>{const b=document.querySelector('.daga-wa-support');if(!b||b.dataset.dragReady)return;b.dataset.dragReady='1';b.style.touchAction='none';b.style.cursor='grab';const key='daga-wa-support-position-v1';let moved=false,drag=null;const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));function place(x,y){const r=b.getBoundingClientRect();b.style.setProperty('left',clamp(x,0,innerWidth-r.width)+'px','important');b.style.setProperty('top',clamp(y,0,innerHeight-r.height)+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important')}function restore(){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y)}catch(_){}}function save(){const r=b.getBoundingClientRect();try{localStorage.setItem(key,JSON.stringify({x:r.left,y:r.top}))}catch(_){}}b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=b.getBoundingClientRect();drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top};moved=false;b.style.cursor='grabbing';try{b.setPointerCapture(e.pointerId)}catch(_){}});b.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){place(drag.x+dx,drag.y+dy);e.preventDefault()}});function finish(e){if(!drag||e.pointerId!==drag.id)return;if(moved){save();b.dataset.dragged='1'}drag=null;b.style.cursor='grab'}b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);b.addEventListener('click',e=>{if(b.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();b.dataset.dragged='0'}},true);addEventListener('resize',()=>{const r=b.getBoundingClientRect();if(b.style.top){place(r.left,r.top);save()}});restore()})();</script></body>
 </html>
+
+<style id="daga-company-staff-login-final">
+/* Company manager/employee sign-in: match the approved DAGA gold authentication surfaces.
+   Presentation only — preserve invite validation, registration, login handlers and permissions. */
+body.daga-auth-invite #memberLogin:not(.hidden){
+  box-sizing:border-box!important;
+  display:block!important;
+  width:calc(100vw - 32px)!important;
+  max-width:520px!important;
+  margin:clamp(14px,3vh,28px) auto!important;
+  padding:clamp(18px,4vw,24px)!important;
+  direction:rtl!important;
+  text-align:right!important;
+  color:#f4ead8!important;
+  border:1px solid #b88a38!important;
+  border-radius:23px!important;
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(196,147,54,.18),transparent 58%),
+    linear-gradient(145deg,#1c180f,#0b0a08 75%)!important;
+  box-shadow:0 0 0 1px rgba(245,207,118,.10),0 14px 38px rgba(0,0,0,.55),inset 0 0 28px rgba(191,143,50,.05)!important;
+}
+body.daga-auth-invite #memberLogin .daga-auth-illustration{
+  display:block!important;
+  width:148px!important;
+  max-width:48vw!important;
+  height:138px!important;
+  margin:0 auto 12px!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-size:contain!important;
+  filter:drop-shadow(0 0 13px rgba(224,177,83,.32))!important;
+}
+body.daga-auth-invite #memberLogin .daga-auth-illustration svg{display:none!important}
+body.daga-auth-invite #memberLogin h2{
+  color:#f0d58f!important;
+  text-align:center!important;
+  font-size:clamp(18px,4.6vw,22px)!important;
+  line-height:1.45!important;
+  margin:0 0 12px!important;
+}
+body.daga-auth-invite #memberLogin h2+ h2{display:none!important}
+body.daga-auth-invite #memberLogin p{
+  color:#c8bda7!important;
+  font-size:clamp(11px,3vw,13px)!important;
+  line-height:1.75!important;
+  text-align:center!important;
+}
+body.daga-auth-invite #memberLogin label{
+  display:block!important;
+  color:#eee3cf!important;
+  font-size:12px!important;
+  line-height:1.6!important;
+  margin:11px 0 5px!important;
+}
+body.daga-auth-invite #memberLogin input,
+body.daga-auth-invite #memberLogin select{
+  box-sizing:border-box!important;
+  display:block!important;
+  width:100%!important;
+  min-height:45px!important;
+  padding:10px 12px!important;
+  color:#fff!important;
+  background:linear-gradient(110deg,#111,#191713)!important;
+  border:1px solid #806536!important;
+  border-radius:12px!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+}
+body.daga-auth-invite #memberLogin input:focus,
+body.daga-auth-invite #memberLogin select:focus{
+  outline:2px solid rgba(215,174,88,.32)!important;
+  border-color:#e0bb65!important;
+}
+body.daga-auth-invite #memberLogin button:not(.secondary){
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:44px!important;
+  margin-top:14px!important;
+  padding:10px 14px!important;
+  border:1px solid #f3d98f!important;
+  border-radius:12px!important;
+  color:#1a1205!important;
+  background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+body.daga-auth-invite #memberCompanies{
+  margin-top:14px!important;
+  padding-top:12px!important;
+  border-top:1px solid rgba(215,174,88,.28)!important;
+}
+body.daga-auth-invite #memberCompanies button{margin-top:10px!important}
+body.daga-auth-invite #memberMessage{
+  margin-top:12px!important;
+  border-radius:12px!important;
+}
+@media(max-width:600px){
+  body.daga-auth-invite #memberLogin:not(.hidden){
+    width:calc(100vw - 28px)!important;
+    margin:12px auto!important;
+    padding:18px 15px!important;
+    border-radius:20px!important;
+  }
+  body.daga-auth-invite #memberLogin .daga-auth-illustration{
+    height:120px!important;
+    margin-bottom:8px!important;
+  }
+}
+</style>
