@@ -205,7 +205,7 @@ const DAGA_API_BASE = location.hostname === 'daga-app-staging.dagamobile10.worke
   : 'https://daga-voice.dagamobile10.workers.dev';
 // Optional authenticated session bridge. Existing LIVE DAGA remains compatible when no session is present.
 const DAGA_SESSION_KEY='daga_account_session_v1';
-try{const links=document.querySelectorAll('.app-nav a');const destinations=['/','/go/','/company/','/owner-console/'];links.forEach((link,index)=>{if(destinations[index]){link.href=DAGA_API_BASE+destinations[index];link.target='_top';link.rel='noopener';}});}catch(_){}
+try{const links=document.querySelectorAll('.app-nav a');const destinations=['/','/go/','/company/','/owner-console/'];links.forEach((link,index)=>{if(destinations[index]){link.href='/DAGA'+destinations[index];link.target='_top';link.rel='noopener';}});}catch(_){}
 function dagaAuthHeaders(extra={}){const headers={...extra};try{let token=sessionStorage.getItem(DAGA_SESSION_KEY)||'';let companyId=sessionStorage.getItem('daga_company_id_v1')||'';if(!token&&window.parent&&window.parent!==window){token=String(window.parent.DAGA_SESSION_TOKEN||'');companyId=String(window.parent.DAGA_AUTH_USER?.storeId||'')}if(token&&token.length<=4096)headers.Authorization='Bearer '+token;if(companyId&&companyId.length<=64)headers['X-DAGA-Company-ID']=companyId}catch(e){}return headers}
 const DAGA_MEMORY_KEY='daga_mh_memory_v1';
 const DAGA_PROFILE_KEY='daga_mh_long_memory_v1';
