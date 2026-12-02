@@ -162,9 +162,9 @@ jobs:
           root = Path("_site")
           required = [
               "/DAGA/entry/",
-              "/DAGA/owner/",
+              "/DAGA/owner-console.html",
               "/DAGA/team/",
-              "/DAGA/company/",
+              "/DAGA/company/portal.html",
               "/DAGA/invite/",
           ]
           pages = [
