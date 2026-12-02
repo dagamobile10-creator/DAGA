@@ -64,7 +64,7 @@ jobs:
           test -s _site/invite/index.html
           test -s _site/shop-dashboard-v30.html
 
-          # Mirror Cloudflare Worker page routes on static GitHub Pages.
+          # Mirror Cloudflare Worker routes under the GitHub Pages project prefix.
           mkdir -p _site/owner _site/team _site/company _site/owner-console _site/shop _site/shop-access _site/live _site/portal
           cp _site/owner-console.html _site/owner/index.html
           cp _site/owner-console.html _site/owner-console/index.html
@@ -74,6 +74,23 @@ jobs:
           cp _site/shop-dashboard-v30.html _site/shop/index.html
           cp _site/index.html _site/live/index.html
           cp _site/entry/index.html _site/portal/index.html
+
+          # Static Pages lives at /DAGA/, while APIs remain on the Worker.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("_site")
+          worker = "https://daga-voice.dagamobile10.workers.dev"
+          for page in root.rglob("*.html"):
+              data = page.read_text(encoding="utf-8")
+              data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
+              data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
+              data = data.replace("const API=location.origin", "const API='" + worker + "'")
+              data = data.replace("const API=window.location.origin", "const API='" + worker + "'")
+              data = data.replace("API=location.origin", "API='" + worker + "'")
+              data = data.replace("link.href=DAGA_API_BASE+destinations[index]", "link.href='/DAGA'+destinations[index]")
+              page.write_text(data, encoding="utf-8")
+          PY
           test -s _site/owner/index.html
           test -s _site/team/index.html
           test -s _site/company/index.html
