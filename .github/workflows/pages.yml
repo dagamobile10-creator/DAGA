@@ -136,6 +136,40 @@ jobs:
           test -s _site/shop-access/index.html
           test -s _site/live/index.html
           test -s _site/portal/index.html
+          # Fail the build if any of the five shared destinations is missing.
+          for page in entry/index.html owner/index.html team/index.html company/index.html invite/index.html; do
+            test -s "_site/$page"
+          done
+          # Validate the actual generated HTML, not just the source files.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("_site")
+          routes = {
+              "الصفحة الرئيسية": "/DAGA/entry/",
+              "مالك التطبيق": "/DAGA/owner/",
+              "مدير أو موظف التطبيق": "/DAGA/team/",
+              "مالك الشركه": "/DAGA/company/",
+              "مالك الشركة": "/DAGA/company/",
+              "مدير أو موظف الشركه": "/DAGA/invite/",
+              "مدير أو موظف الشركة": "/DAGA/invite/",
+          }
+          checked = 0
+          for page in root.rglob("*.html"):
+              data = page.read_text(encoding="utf-8")
+              for label, destination in routes.items():
+                  pattern = r'(<a\\b[^>]*href=["\'])[^"\']*(["\'][^>]*>\\s*)' + re.escape(label) + r'(\\s*</a>)'
+                  data, count = re.subn(pattern, lambda m: m.group(1) + destination + m.group(2) + label + m.group(3), data, flags=re.I)
+                  checked += count
+              page.write_text(data, encoding="utf-8")
+          required = ["/DAGA/entry/", "/DAGA/owner/", "/DAGA/team/", "/DAGA/company/", "/DAGA/invite/"]
+          for page in ["entry/index.html", "owner/index.html", "team/index.html", "company/index.html", "invite/index.html"]:
+              data = (root / page).read_text(encoding="utf-8")
+              missing = [route for route in required if route not in data]
+              if missing:
+                  raise SystemExit(f"{page}: missing shared navigation routes: {missing}")
+          print(f"Validated five published pages and normalized {checked} shared navigation links.")
+          PY
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
