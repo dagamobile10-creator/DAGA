@@ -101,6 +101,18 @@ jobs:
           </script>"""
           for page in root.rglob("*.html"):
               data = page.read_text(encoding="utf-8")
+              # Inject one canonical shared navigation source into every page.
+              shared_nav = Path("shared/daga-global-navigation.html").read_text(encoding="utf-8").strip()
+              nav_pattern = re.compile(r'<nav id="daga-global-navigation"[^>]*>[\\s\\S]*?</nav>', re.I)
+              existing_nav = nav_pattern.search(data)
+              if existing_nav:
+                  old_nav = existing_nav.group(0)
+                  # Preserve page-specific controls (for example owner logout) without duplicating nav links.
+                  controls = "".join(re.findall(r'<button\\b[^>]*>.*?</button>', old_nav, re.I | re.S))
+                  replacement_nav = shared_nav.replace("</nav>", controls + "</nav>")
+                  data = nav_pattern.sub(lambda _: replacement_nav, data, count=1)
+              elif re.search(r'<body[^>]*>', data, re.I):
+                  data = re.sub(r'(<body[^>]*>)', r'\\1\\n' + shared_nav, data, count=1, flags=re.I)
               if 'id="daga-pages-worker-bridge"' not in data:
                   if "</head>" in data:
                       data = data.replace("</head>", api_bridge + "\n</head>", 1)
