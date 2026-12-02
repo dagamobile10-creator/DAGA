@@ -101,6 +101,18 @@ jobs:
           </script>"""
           for page in root.rglob("*.html"):
               data = page.read_text(encoding="utf-8")
+              # Inject one canonical shared navigation source into every page.
+              shared_nav = Path("shared/daga-global-navigation.html").read_text(encoding="utf-8").strip()
+              nav_pattern = re.compile(r'<nav id="daga-global-navigation"[^>]*>[\\s\\S]*?</nav>', re.I)
+              existing_nav = nav_pattern.search(data)
+              if existing_nav:
+                  old_nav = existing_nav.group(0)
+                  # Preserve page-specific controls (for example owner logout) without duplicating nav links.
+                  controls = "".join(re.findall(r'<button\\b[^>]*>.*?</button>', old_nav, re.I | re.S))
+                  replacement_nav = shared_nav.replace("</nav>", controls + "</nav>")
+                  data = nav_pattern.sub(lambda _: replacement_nav, data, count=1)
+              elif re.search(r'<body[^>]*>', data, re.I):
+                  data = re.sub(r'(<body[^>]*>)', r'\\1\\n' + shared_nav, data, count=1, flags=re.I)
               if 'id="daga-pages-worker-bridge"' not in data:
                   if "</head>" in data:
                       data = data.replace("</head>", api_bridge + "\n</head>", 1)
@@ -167,7 +179,23 @@ jobs:
               missing = [route for route in required if route not in data]
               if missing:
                   raise SystemExit(f"{name}: missing shared routes {missing}")
-          print("All five shared navigation destinations are present on all five interfaces.")
+          import re
+          canonical = [
+              "https://dagamobile10-creator.github.io/DAGA/entry/",
+              "https://dagamobile10-creator.github.io/DAGA/owner/",
+              "https://dagamobile10-creator.github.io/DAGA/team/",
+              "https://dagamobile10-creator.github.io/DAGA/company/",
+              "https://dagamobile10-creator.github.io/DAGA/invite/",
+          ]
+          for name in pages:
+              data = (root / name).read_text(encoding="utf-8")
+              nav = re.search(r'<nav id="daga-global-navigation"[^>]*>(.*?)</nav>', data, re.I | re.S)
+              if not nav:
+                  raise SystemExit(f"{name}: shared navigation missing")
+              hrefs = re.findall(r'<a\\b[^>]*href=["\']([^"\']+)["\']', nav.group(1), re.I)
+              if hrefs != canonical:
+                  raise SystemExit(f"{name}: shared navigation differs: {hrefs}")
+          print("All five published interfaces use the same canonical navigation source and destinations.")
           PY
 
       - name: Configure Pages
