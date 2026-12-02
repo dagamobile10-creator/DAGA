@@ -228,9 +228,9 @@ jobs:
           ]
           route_files = {
               "/DAGA/entry/": "entry/index.html",
-              "/DAGA/owner-console.html": "owner/index.html",
+              "/DAGA/owner-console.html": "owner-console.html",
               "/DAGA/team/": "team/index.html",
-              "/DAGA/company/portal.html": "company/index.html",
+              "/DAGA/company/portal.html": "company/portal.html",
               "/DAGA/invite/": "invite/index.html",
           }
           html_pages = sorted(root.rglob("*.html"))
