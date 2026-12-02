@@ -126,6 +126,10 @@ jobs:
               for label, destination in nav_routes.items():
                   anchor = r"""(<a\b[^>]*href=["'])[^"']*(["'][^>]*>\s*""" + re.escape(label) + r"""\s*</a>)"""
                   data = re.sub(anchor, lambda m: m.group(1) + destination + m.group(2), data, flags=re.I)
+              # Canonical aliases: both legacy file URLs and directory URLs
+              # resolve to the same generated owner/company entry pages.
+              data = data.replace("/DAGA/owner-console.html", "/DAGA/owner/")
+              data = data.replace("/DAGA/company/portal.html", "/DAGA/company/")
               page.write_text(data, encoding="utf-8")
           PY
           test -s _site/owner/index.html
