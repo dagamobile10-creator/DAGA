@@ -86,10 +86,10 @@ jobs:
               data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
               data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
               # Repair links embedded in JavaScript as well as HTML attributes.
-              route = r'(["\\'])/(owner|team|company|invite|shop|shop-access|owner-console|go|live|entry|portal)(/[^"\\']*)?(["\\'])'
+              route = r"""(["'])/(owner|team|company|invite|shop|shop-access|owner-console|go|live|entry|portal)(/[^"']*)?(["'])"""
               data = re.sub(route, lambda m: m.group(1) + "/DAGA/" + m.group(2) + (m.group(3) or "") + m.group(4), data)
-              data = re.sub(r'const\\s+API\\s*=\\s*(?:window\\.)?location\\.origin', "const API='" + worker + "'", data)
-              data = re.sub(r'(?<![A-Za-z0-9_$])API\\s*=\\s*(?:window\\.)?location\\.origin', "API='" + worker + "'", data)
+              data = re.sub(r"const\s+API\s*=\s*(?:window\.)?location\.origin", "const API='" + worker + "'", data)
+              data = re.sub(r"(?<![A-Za-z0-9_$])API\s*=\s*(?:window\.)?location\.origin", "API='" + worker + "'", data)
               data = data.replace("link.href=DAGA_API_BASE+destinations[index]", "link.href='/DAGA'+destinations[index]")
               page.write_text(data, encoding="utf-8")
           PY
