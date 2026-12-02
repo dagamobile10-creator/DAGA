@@ -81,8 +81,31 @@ jobs:
           import re
           root = Path("_site")
           worker = "https://daga-voice.dagamobile10.workers.dev"
+          api_bridge = """<script id="daga-pages-worker-bridge">
+          (() => {
+            const worker = "https://daga-voice.dagamobile10.workers.dev";
+            const nativeFetch = window.fetch.bind(window);
+            const isApi = path => path.startsWith("/api/") || ["/chat", "/tts", "/memory", "/health"].includes(path) || path.startsWith("/liveavatar/");
+            window.fetch = (input, init) => {
+              try {
+                const raw = input instanceof Request ? input.url : String(input);
+                const url = new URL(raw, window.location.href);
+                if (url.origin === window.location.origin && isApi(url.pathname)) {
+                  const target = worker + url.pathname + url.search;
+                  input = input instanceof Request ? new Request(target, input) : target;
+                }
+              } catch (_) {}
+              return nativeFetch(input, init);
+            };
+          })();
+          </script>"""
           for page in root.rglob("*.html"):
               data = page.read_text(encoding="utf-8")
+              if 'id="daga-pages-worker-bridge"' not in data:
+                  if "</head>" in data:
+                      data = data.replace("</head>", api_bridge + "\n</head>", 1)
+                  elif "</body>" in data:
+                      data = data.replace("</body>", api_bridge + "\n</body>", 1)
               data = re.sub(r'(?i)(href|src|action)=(["\'])/(?!/)', lambda m: m.group(1) + "=" + m.group(2) + "/DAGA/", data)
               data = data.replace("url('/", "url('/DAGA/").replace('url("/', 'url("/DAGA/')
               # Repair links embedded in JavaScript as well as HTML attributes.
