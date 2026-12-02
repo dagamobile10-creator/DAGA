@@ -130,9 +130,9 @@ jobs:
               # of the current page path or GitHub Pages relative-URL resolution.
               nav_routes = {
                   "الصفحة الرئيسية": "https://dagamobile10-creator.github.io/DAGA/entry/",
-                  "مالك التطبيق": "https://dagamobile10-creator.github.io/DAGA/owner/index.html",
+                  "مالك التطبيق": "https://dagamobile10-creator.github.io/DAGA/owner-console.html",
                   "مدير أو موظف التطبيق": "https://dagamobile10-creator.github.io/DAGA/team/",
-                  "مالك الشركه": "https://dagamobile10-creator.github.io/DAGA/company/index.html",
+                  "مالك الشركه": "https://dagamobile10-creator.github.io/DAGA/company/portal.html",
                   "مدير أو موظف الشركه": "https://dagamobile10-creator.github.io/DAGA/invite/",
               }
               for label, destination in nav_routes.items():
@@ -140,8 +140,8 @@ jobs:
                   data = re.sub(anchor, lambda m: m.group(1) + destination + m.group(2), data, flags=re.I)
               # Canonical aliases: both legacy file URLs and directory URLs
               # resolve to the same generated owner/company entry pages.
-              data = data.replace("/DAGA/owner/index.html", "/DAGA/owner/index.html")
-              data = data.replace("/DAGA/company/index.html", "/DAGA/company/index.html")
+              data = data.replace("/DAGA/owner-console.html", "/DAGA/owner-console.html")
+              data = data.replace("/DAGA/company/portal.html", "/DAGA/company/portal.html")
               page.write_text(data, encoding="utf-8")
           PY
           test -s _site/owner/index.html
@@ -162,9 +162,9 @@ jobs:
           root = Path("_site")
           required = [
               "/DAGA/entry/",
-              "/DAGA/owner/index.html",
+              "/DAGA/owner-console.html",
               "/DAGA/team/",
-              "/DAGA/company/index.html",
+              "/DAGA/company/portal.html",
               "/DAGA/invite/",
           ]
           pages = [
@@ -182,9 +182,9 @@ jobs:
           import re
           canonical = [
               "https://dagamobile10-creator.github.io/DAGA/entry/",
-              "https://dagamobile10-creator.github.io/DAGA/owner/index.html",
+              "https://dagamobile10-creator.github.io/DAGA/owner-console.html",
               "https://dagamobile10-creator.github.io/DAGA/team/",
-              "https://dagamobile10-creator.github.io/DAGA/company/index.html",
+              "https://dagamobile10-creator.github.io/DAGA/company/portal.html",
               "https://dagamobile10-creator.github.io/DAGA/invite/",
           ]
           for name in pages:
@@ -228,9 +228,9 @@ jobs:
           ]
           route_files = {
               "/DAGA/entry/": "entry/index.html",
-              "/DAGA/owner/index.html": "owner/index.html",
+              "/DAGA/owner-console.html": "owner-console.html",
               "/DAGA/team/": "team/index.html",
-              "/DAGA/company/index.html": "company/index.html",
+              "/DAGA/company/portal.html": "company/portal.html",
               "/DAGA/invite/": "invite/index.html",
           }
           html_pages = sorted(root.rglob("*.html"))
