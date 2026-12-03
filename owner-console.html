@@ -1174,5 +1174,38 @@ body.daga-auth-owner #login #staffActivation{display:none!important}
 body.daga-auth-owner .daga-wa-support{display:flex!important;position:fixed!important;z-index:20!important;left:max(16px,calc((100vw - 560px)/2 + 28px))!important;bottom:18px!important;align-items:center!important;justify-content:center!important;min-width:48px!important;min-height:48px!important;border:2px solid #ffe08a!important;border-radius:50px!important;background:#06c768!important;box-shadow:0 0 18px #0bce6a77!important}
 @media(max-width:420px){body.daga-auth-owner>main{width:100vw!important}body.daga-auth-owner #login #loginForm input{font-size:13px!important;padding-inline:8px!important}}
 </style>
+
+<style id="daga-owner-reference-interactions-v7">
+/* Keep the two secondary flows usable without disturbing the reference artwork. */
+body.daga-auth-owner{position:relative!important}
+body.daga-auth-owner #login #ownerBootstrap[open],
+body.daga-auth-owner #login>details:not(#ownerBootstrap):not(#staffActivation)[open]{
+  position:fixed!important;top:50%!important;left:50%!important;right:auto!important;
+  transform:translate(-50%,-50%)!important;width:min(88vw,460px)!important;
+  max-width:460px!important;max-height:78vh!important;overflow:auto!important;
+  box-sizing:border-box!important;margin:0!important;padding:16px!important;
+  z-index:90!important;border:1px solid #f1cb72!important;border-radius:20px!important;
+  background:linear-gradient(155deg,rgba(24,18,8,.99),rgba(3,3,3,.99))!important;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.76),0 0 28px rgba(242,188,73,.45)!important;
+}
+body.daga-auth-owner #login #ownerBootstrap[open]>summary,
+body.daga-auth-owner #login>details:not(#ownerBootstrap):not(#staffActivation)[open]>summary{
+  position:sticky!important;top:0!important;z-index:2!important;
+  background:#100d07!important;color:#ffe6a1!important;
+}
+body.daga-auth-owner #login details[open] form{display:block!important;position:static!important;width:100%!important;height:auto!important;margin:8px 0!important;padding:0!important}
+body.daga-auth-owner #login details[open] form.hidden{display:none!important}
+body.daga-auth-owner #login details[open] input{position:static!important;display:block!important;width:100%!important;height:48px!important;min-height:48px!important;margin:5px 0 10px!important;padding:9px 12px!important;border:1px solid #c89b45!important;border-radius:12px!important;background:#0b0906!important;color:#fff!important;font-size:16px!important}
+body.daga-auth-owner #login details[open] button{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:46px!important;margin:8px 0!important;padding:10px!important;border:1px solid #ffe49a!important;border-radius:13px!important;background:linear-gradient(110deg,#fff0b1,#e6b943)!important;color:#171006!important;font-size:14px!important;font-weight:900!important}
+body.daga-auth-owner .daga-wa-support{
+  position:absolute!important;left:7.5%!important;top:87.2%!important;bottom:auto!important;
+  width:43%!important;height:5.2%!important;min-width:0!important;min-height:0!important;
+  padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:transparent!important;font-size:0!important;
+  opacity:1!important;z-index:12!important;
+}
+body.daga-auth-owner .daga-wa-support svg{width:100%!important;height:100%!important;opacity:0!important}
+</style>
+
 </body>
 </html>
