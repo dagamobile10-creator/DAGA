@@ -710,7 +710,25 @@ body.daga-auth-entry .hero .logoText{font-size:21px!important;line-height:1.5!im
 body.daga-auth-screen #login h1,body.daga-auth-screen #login h2,body.daga-auth-screen #memberLogin h1,body.daga-auth-screen #memberLogin h2{color:#e8c779!important;text-align:center!important}
 body.daga-auth-screen input,body.daga-auth-screen select,body.daga-auth-screen textarea,body.daga-auth-screen button,body.daga-auth-screen .button,body.daga-auth-screen .tabs button{border-radius:12px!important}
 @media(max-width:700px){body.daga-auth-screen .daga-auth-brand{gap:5px!important;margin:9px auto 13px!important}body.daga-auth-screen .daga-avatar,body.daga-auth-entry .hero .avatar{width:156px!important;height:156px!important;min-width:156px!important;min-height:156px!important}body.daga-auth-screen .daga-auth-brand .daga-mark{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}body.daga-auth-screen #login:not(.hidden),body.daga-auth-screen #memberLogin:not(.hidden),body.daga-auth-screen #register:not(.hidden),body.daga-auth-entry .card{width:92vw!important;padding:15px!important;border-radius:18px!important}}
-</style></body>
+</style><style id="daga-home-identity-unified-v1">
+/* Shared DAGA home-screen identity. Visual-only; no auth or business logic changes. */
+:root{--daga-home-gold:#e5bd63;--daga-home-light:#f7dfa0}
+html,body{min-height:100%;background:#030303!important}
+body{color:#f8f2e5!important;font-family:Cairo,system-ui,Tahoma,sans-serif!important;background:radial-gradient(ellipse at 50% 5%,rgba(151,105,28,.34),transparent 48%),linear-gradient(155deg,#030303 0%,#151108 52%,#030303 100%)!important;position:relative;isolation:isolate}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-28%;width:156%;height:190px;border-top:2px solid rgba(235,190,91,.88);border-bottom:1px solid rgba(150,104,31,.68);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 0 10px rgba(231,181,65,.62))}
+body:before{top:-118px}body:after{bottom:-120px}
+.daga-auth-screen main,.daga-auth-screen .wrap,body>main{border:1px solid rgba(226,184,91,.68)!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),linear-gradient(145deg,rgba(25,23,17,.97),rgba(7,7,6,.98) 75%)!important;box-shadow:0 0 0 1px rgba(241,205,119,.10),0 0 24px rgba(211,163,55,.13),0 12px 36px #000b,inset 0 0 26px rgba(188,141,51,.05)!important}
+.daga-auth-screen .daga-auth-brand,.daga-auth-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:8px auto 18px!important;text-align:center!important}
+.daga-auth-screen .daga-auth-brand .daga-avatar,.daga-auth-brand .daga-avatar{display:block!important;width:clamp(142px,42vw,176px)!important;height:clamp(176px,52vw,220px)!important;max-width:72vw!important;object-fit:cover!important;object-position:center 24%!important;border:3px solid #f0c45e!important;border-radius:24px!important;background:#030303!important;box-shadow:0 0 0 4px rgba(232,185,79,.13),0 0 30px rgba(255,188,56,.42)!important}
+.daga-auth-screen .daga-auth-brand .daga-mark,.daga-auth-brand .daga-mark{display:block!important;width:76px!important;height:76px!important;object-fit:contain!important;margin:2px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:0 0 18px rgba(255,187,52,.2)!important;transform:none!important}
+.daga-auth-screen .daga-auth-brand b,.daga-auth-brand b{display:block!important;margin:0!important;color:#ffe7a0!important;font-size:25px!important;font-weight:900!important;line-height:1.25!important;text-shadow:0 0 12px rgba(255,190,60,.35)!important}
+.daga-auth-screen .daga-auth-brand small,.daga-auth-brand small{display:block!important;color:#f1d58d!important;font-size:14px!important;letter-spacing:2px!important}
+.daga-auth-screen h1,.daga-auth-screen h2,body h1,body h2{color:#f1d58f!important}
+.daga-auth-screen input,body input{border-color:#806536!important;background:linear-gradient(110deg,#111,#191713)!important}
+.daga-auth-screen button:not(.secondary),body button:not(.secondary){background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important}
+@media(max-width:600px){body{padding:10px 0 22px!important}.daga-auth-screen main,.daga-auth-screen .wrap,body>main{width:min(calc(100% - 20px),500px)!important;margin:10px auto!important;padding:16px 13px 20px!important;border-radius:23px!important}.daga-auth-screen .daga-auth-brand .daga-avatar,.daga-auth-brand .daga-avatar{width:clamp(130px,41vw,158px)!important;height:clamp(160px,50vw,198px)!important}.daga-auth-screen .daga-auth-brand .daga-mark,.daga-auth-brand .daga-mark{width:68px!important;height:68px!important}.daga-auth-screen .daga-auth-brand b,.daga-auth-brand b{font-size:23px!important}}
+</style>
+</body>
 </html>
 
 <style id="daga-company-staff-login-final">
@@ -832,21 +850,4 @@ body.daga-auth-screen .daga-auth-brand small{margin:0!important;font-size:13px!i
 @media(max-width:700px){body.daga-auth-screen .daga-auth-brand{gap:7px!important;margin:8px auto 14px!important}body.daga-auth-screen .daga-avatar{width:176px!important;height:220px!important;min-width:176px!important;min-height:220px!important;max-width:min(176px,70vw)!important;max-height:220px!important;padding:9px!important}body.daga-auth-screen .daga-auth-brand .daga-mark{width:88px!important;height:88px!important;min-width:88px!important;min-height:88px!important;max-width:88px!important;max-height:88px!important}}
 </style>
 
-<style id="daga-home-identity-unified-v1">
-/* Shared DAGA home-screen identity. Visual-only; no auth or business logic changes. */
-:root{--daga-home-gold:#e5bd63;--daga-home-light:#f7dfa0}
-html,body{min-height:100%;background:#030303!important}
-body{color:#f8f2e5!important;font-family:Cairo,system-ui,Tahoma,sans-serif!important;background:radial-gradient(ellipse at 50% 5%,rgba(151,105,28,.34),transparent 48%),linear-gradient(155deg,#030303 0%,#151108 52%,#030303 100%)!important;position:relative;isolation:isolate}
-body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;left:-28%;width:156%;height:190px;border-top:2px solid rgba(235,190,91,.88);border-bottom:1px solid rgba(150,104,31,.68);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 0 10px rgba(231,181,65,.62))}
-body:before{top:-118px}body:after{bottom:-120px}
-.daga-auth-screen main,.daga-auth-screen .wrap,body>main{border:1px solid rgba(226,184,91,.68)!important;border-radius:26px!important;background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),linear-gradient(145deg,rgba(25,23,17,.97),rgba(7,7,6,.98) 75%)!important;box-shadow:0 0 0 1px rgba(241,205,119,.10),0 0 24px rgba(211,163,55,.13),0 12px 36px #000b,inset 0 0 26px rgba(188,141,51,.05)!important}
-.daga-auth-screen .daga-auth-brand,.daga-auth-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:8px auto 18px!important;text-align:center!important}
-.daga-auth-screen .daga-auth-brand .daga-avatar,.daga-auth-brand .daga-avatar{display:block!important;width:clamp(142px,42vw,176px)!important;height:clamp(176px,52vw,220px)!important;max-width:72vw!important;object-fit:cover!important;object-position:center 24%!important;border:3px solid #f0c45e!important;border-radius:24px!important;background:#030303!important;box-shadow:0 0 0 4px rgba(232,185,79,.13),0 0 30px rgba(255,188,56,.42)!important}
-.daga-auth-screen .daga-auth-brand .daga-mark,.daga-auth-brand .daga-mark{display:block!important;width:76px!important;height:76px!important;object-fit:contain!important;margin:2px auto 0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:0 0 18px rgba(255,187,52,.2)!important;transform:none!important}
-.daga-auth-screen .daga-auth-brand b,.daga-auth-brand b{display:block!important;margin:0!important;color:#ffe7a0!important;font-size:25px!important;font-weight:900!important;line-height:1.25!important;text-shadow:0 0 12px rgba(255,190,60,.35)!important}
-.daga-auth-screen .daga-auth-brand small,.daga-auth-brand small{display:block!important;color:#f1d58d!important;font-size:14px!important;letter-spacing:2px!important}
-.daga-auth-screen h1,.daga-auth-screen h2,body h1,body h2{color:#f1d58f!important}
-.daga-auth-screen input,body input{border-color:#806536!important;background:linear-gradient(110deg,#111,#191713)!important}
-.daga-auth-screen button:not(.secondary),body button:not(.secondary){background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important}
-@media(max-width:600px){body{padding:10px 0 22px!important}.daga-auth-screen main,.daga-auth-screen .wrap,body>main{width:min(calc(100% - 20px),500px)!important;margin:10px auto!important;padding:16px 13px 20px!important;border-radius:23px!important}.daga-auth-screen .daga-auth-brand .daga-avatar,.daga-auth-brand .daga-avatar{width:clamp(130px,41vw,158px)!important;height:clamp(160px,50vw,198px)!important}.daga-auth-screen .daga-auth-brand .daga-mark,.daga-auth-brand .daga-mark{width:68px!important;height:68px!important}.daga-auth-screen .daga-auth-brand b,.daga-auth-brand b{font-size:23px!important}}
-</style>
+
