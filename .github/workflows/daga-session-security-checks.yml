@@ -51,28 +51,7 @@ jobs:
               "invalid owner recovery code does not consume the email OTP":
                   section(auth, "async function recoveryComplete", "async function ownerLogin").index("if(!owner.recovery_code_hash||!constantTimeEqual(oldHash,owner.recovery_code_hash))") < section(auth, "async function recoveryComplete", "async function ownerLogin").index('consumeChallenge(db,env,"password_reset"'),
               "company recovery verifies email OTP before atomic challenge claim, password update, and session revocation":
-                  (lambda src: all(src.find(marker)>=0 for marker in [
-                      'const attempt=await db.prepare("UPDATE daga_company_login_challenges SET attempts=attempts+1',
-                      "if(!attempt||!constantTimeEqualCompany(",
-                      "const results=await db.batch([",
-                      "UPDATE daga_company_login_challenges SET consumed_at=?,claim_id=?",
-                      "UPDATE daga_account_credentials SET password_hash=",
-                      "UPDATE daga_auth_sessions SET revoked_at=?",
-                  ]) and [src.find(marker) for marker in [
-                      'const attempt=await db.prepare("UPDATE daga_company_login_challenges SET attempts=attempts+1',
-                      "if(!attempt||!constantTimeEqualCompany(",
-                      "const results=await db.batch([",
-                      "UPDATE daga_company_login_challenges SET consumed_at=?,claim_id=?",
-                      "UPDATE daga_account_credentials SET password_hash=",
-                      "UPDATE daga_auth_sessions SET revoked_at=?",
-                  ]] == sorted(src.find(marker) for marker in [
-                      'const attempt=await db.prepare("UPDATE daga_company_login_challenges SET attempts=attempts+1',
-                      "if(!attempt||!constantTimeEqualCompany(",
-                      "const results=await db.batch([",
-                      "UPDATE daga_company_login_challenges SET consumed_at=?,claim_id=?",
-                      "UPDATE daga_account_credentials SET password_hash=",
-                      "UPDATE daga_auth_sessions SET revoked_at=?",
-                  ]))(open("company-invitations.js", encoding="utf-8").read()[open("company-invitations.js", encoding="utf-8").read().find("async function companyRecoveryComplete"):open("company-invitations.js", encoding="utf-8").read().find("async function registerStart")]),
+                  (lambda src: src.index('const attempt=await db.prepare("UPDATE daga_company_login_challenges SET attempts=attempts+1') < src.index("if(!attempt||!constantTimeEqualCompany(") < src.index("results=await db.batch([") < src.index("UPDATE daga_company_login_challenges SET consumed_at=?,claim_id=?") < src.index("UPDATE daga_account_credentials SET password_hash=") < src.index("UPDATE daga_auth_sessions SET revoked_at=?"))(open("company-invitations.js", encoding="utf-8").read()[open("company-invitations.js", encoding="utf-8").read().index("async function companyRecoveryComplete"):open("company-invitations.js", encoding="utf-8").read().index("async function registerStart")]),
               "owner admin routes require an authenticated owner":
                   "authenticatedOwner(request, db)" in admin,
               "legacy memory endpoint remains identified as a separate authorization gate":
