@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp -R index.html entry go invite company team owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
+          cp -R index.html entry go invite company team assets owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
           touch _site/.nojekyll
           test -s _site/index.html
           test -s _site/entry/index.html
@@ -63,6 +63,7 @@ jobs:
           test -s _site/owner-console.html
           test -s _site/invite/index.html
           test -s _site/shop-dashboard-v30.html
+          test -s _site/assets/owner-login-poster.webp
 
           # Mirror Cloudflare Worker routes under the GitHub Pages project prefix.
           mkdir -p _site/owner _site/team _site/company _site/owner-console _site/shop _site/shop-access _site/live _site/portal
