@@ -143,7 +143,7 @@ jobs:
           auth = open("owner-auth.js", encoding="utf-8").read()
           checks = {
               "first-time setup form exists": 'id="bootstrapStartForm"' in html and 'id="bootstrapVerifyForm"' in html,
-              "first-time setup is visible without opening details": '<details id="ownerBootstrap" open' in html,
+              "first-time setup action is visible on the login screen": '<details id="ownerBootstrap"' in html and '>إعداد حساب المالك لأول مرة</span>' in html,
               "bootstrap is protected by a server-side setup token": "DAGA_OWNER_BOOTSTRAP_TOKEN" in auth and "constantTimeEqual(auth,\"Bearer \"+env.DAGA_OWNER_BOOTSTRAP_TOKEN)" in auth,
               "bootstrap verification has a separate handler": "async function bootstrapVerify" in auth and "owner_bootstrap_email" in auth,
               "setup token is sent only in Authorization header": "'Authorization':'Bearer '+bootstrapTokenInMemory" in html,
