@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root{color-scheme:dark;--gold:#f6c85c;--gold2:#ffe7a0;--gold3:#a8751d;--ink:#030303;--cream:#fff8e8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#030303;color:var(--cream);font-family:Cairo,Tahoma,Arial,sans-serif}
+body{padding:18px 12px 28px;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(ellipse at 50% 8%,rgba(174,112,18,.22),transparent 45%),#030303}
+.auth-shell{width:min(100%,680px);min-height:calc(100vh - 46px);position:relative;overflow:hidden;border:3px solid #f6c85c;border-radius:38px;background:radial-gradient(ellipse at 16% 34%,rgba(124,78,13,.22),transparent 42%),radial-gradient(ellipse at 90% 84%,rgba(124,78,13,.12),transparent 38%),#030303;box-shadow:0 0 0 2px rgba(255,218,119,.2),0 0 18px #f0b83b,0 0 42px rgba(240,184,59,.48),inset 0 0 30px rgba(212,154,37,.08);isolation:isolate}
+.auth-shell:before,.auth-shell:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:2px solid rgba(255,203,82,.9);border-radius:50%;filter:drop-shadow(0 0 8px rgba(255,185,42,.9));}
+.auth-shell:before{width:88%;height:360px;top:80px;left:-38%;transform:rotate(-25deg);border-right-color:transparent;border-bottom-color:transparent}
+.auth-shell:after{width:115%;height:260px;bottom:-145px;right:-38%;transform:rotate(-28deg);border-left-color:transparent;border-top-color:transparent}
+.auth-hero{height:clamp(310px,76vw,510px);max-height:510px;position:relative;display:flex;align-items:flex-end;justify-content:flex-start;padding:0 2% 0 0;background:radial-gradient(ellipse at 30% 70%,rgba(216,150,27,.24),transparent 48%),radial-gradient(ellipse at 78% 24%,rgba(192,129,22,.14),transparent 32%)}
+.auth-hero:before{content:"";position:absolute;inset:5% 4% 4%;border:2px solid rgba(255,205,91,.88);border-radius:34px;box-shadow:0 0 12px rgba(255,194,57,.65),inset 0 0 22px rgba(255,189,47,.12);pointer-events:none}
+.auth-portrait{position:relative;z-index:1;display:block;width:66%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 12px rgba(239,177,52,.16))}
+.auth-logo{position:absolute;z-index:2;top:7%;right:5%;width:30%;max-width:190px;height:auto;object-fit:contain;filter:drop-shadow(0 0 12px rgba(244,190,63,.4))}
+.auth-content{position:relative;z-index:2;padding:0 clamp(18px,5vw,42px) 34px}
+.role-heading{display:flex;justify-content:center;align-items:center;gap:18px;margin:0 auto 4px;color:var(--gold2);text-align:center}
+.role-heading h1{font-size:clamp(27px,6vw,46px);line-height:1.35;font-weight:900;margin:0;text-shadow:0 0 14px rgba(255,191,54,.52)}
+.role-icon{width:62px;height:68px;flex:0 0 auto;color:var(--gold);filter:drop-shadow(0 0 8px rgba(255,190,55,.55))}
+.role-subtitle{text-align:center;margin:0 0 22px;color:#fff;font-size:clamp(15px,3.5vw,21px);font-weight:700}
+.auth-form{display:grid;gap:15px;margin:0}
+.field{position:relative;display:block}
+.field input{width:100%;height:74px;padding:12px 72px 12px 20px;border:2px solid #e9b944;border-radius:25px;background:linear-gradient(105deg,rgba(25,20,10,.97),rgba(4,4,4,.98));color:#fff;font:700 clamp(16px,3.5vw,21px) Cairo,Tahoma,sans-serif;outline:none;box-shadow:0 0 9px rgba(246,190,61,.25),inset 0 0 16px rgba(179,119,22,.08)}
+.field input::placeholder{color:#f3e8cf;opacity:.95}
+.field input:focus{border-color:#fff0b4;box-shadow:0 0 0 2px rgba(255,228,156,.18),0 0 17px rgba(255,191,54,.52)}
+.field-icon{position:absolute;right:19px;top:50%;transform:translateY(-50%);width:36px;height:36px;color:#ffdc77;pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,196,60,.38))}
+.btn{width:100%;min-height:76px;border:2px solid #ffe7a0;border-radius:25px;padding:12px 18px;display:flex;align-items:center;justify-content:center;gap:16px;font:900 clamp(20px,4.5vw,29px) Cairo,Tahoma,sans-serif;cursor:pointer;text-decoration:none;transition:filter .15s,transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(105deg,#fff0a9 0%,#f5c64c 52%,#edae14 100%);color:#090704;box-shadow:0 0 15px rgba(255,194,51,.52),inset 0 1px 0 #fff6d5}
+.btn-secondary{min-height:66px;background:linear-gradient(105deg,rgba(31,23,8,.98),rgba(4,4,4,.98));border-color:#dcae43;color:#fff1c5;font-size:clamp(15px,3.4vw,21px);box-shadow:0 0 12px rgba(237,181,54,.28),inset 0 0 12px rgba(180,120,22,.08)}
+.btn-icon{width:38px;height:38px;flex:0 0 auto;color:#ffdc77}
+.action-list{display:grid;gap:14px;margin-top:15px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.action-row .btn{min-height:62px;font-size:clamp(14px,3vw,18px);padding:10px}
+.support-row{display:flex;align-items:center;gap:12px;justify-content:flex-start;margin-top:38px}
+.whatsapp{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#09c968;border:3px solid #a4ffd0;color:#fff;box-shadow:0 0 15px rgba(0,220,111,.4)}
+.whatsapp svg{width:40px;height:40px}
+.support-label{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:5px 20px;border:2px solid #cfa448;border-radius:30px;color:#fff1c5;font-size:17px;font-weight:700;box-shadow:0 0 10px rgba(234,183,60,.2)}
+.helper{margin:12px 4px 0;color:#d9c9a4;text-align:center;font-size:12px;line-height:1.8}
+@media(max-width:480px){body{padding:8px 7px 18px}.auth-shell{min-height:calc(100vh - 26px);border-radius:29px;border-width:2px}.auth-hero{height:clamp(285px,78vw,370px)}.auth-hero:before{border-radius:25px;inset:4% 4% 3%}.auth-portrait{width:68%}.auth-logo{width:31%;top:7%;right:4%}.auth-content{padding:0 17px 25px}.role-heading{gap:12px}.role-icon{width:48px;height:54px}.role-heading h1{font-size:clamp(24px,6.2vw,32px)}.role-subtitle{margin-bottom:17px;font-size:15px}.auth-form{gap:12px}.field input{height:60px;border-radius:19px;padding-right:62px;font-size:16px}.field-icon{right:16px;width:30px;height:30px}.btn{min-height:64px;border-radius:20px;font-size:21px}.btn-secondary{min-height:58px;font-size:15px}.action-list{gap:11px}.action-row{gap:9px}.action-row .btn{min-height:58px;font-size:13px;padding:8px}.support-row{margin-top:27px}.whatsapp{width:54px;height:54px}.whatsapp svg{width:34px;height:34px}.support-label{font-size:14px;min-height:42px;padding:4px 15px}}
