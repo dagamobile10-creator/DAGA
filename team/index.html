@@ -346,4 +346,12 @@ body.daga-auth-owner #login.owner-login-live .owner-action>summary{border-color:
  body.daga-auth-screen main,body.daga-auth-screen .wrap,body.daga-auth-owner #login.owner-login-live{padding:15px!important;margin:10px auto!important}
  body.daga-auth-screen .daga-auth-brand{padding:10px 4px!important;margin-bottom:10px!important}
 }
+
+/* v6: visible approved DAGA logo on every login screen; no character portrait */
+body.daga-auth-owner #login.owner-login-live>.owner-live-hero{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto 12px!important;padding:8px 0 12px!important;overflow:visible!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-portrait{display:none!important;width:0!important;height:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand{display:flex!important;visibility:visible!important;opacity:1!important;position:static!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand img{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:clamp(108px,27vw,158px)!important;height:auto!important;aspect-ratio:1!important;max-width:158px!important;max-height:none!important;object-fit:contain!important;margin:0 auto 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;filter:drop-shadow(0 0 13px rgba(255,190,49,.9)) drop-shadow(0 0 25px rgba(255,165,20,.5))!important}
+body.daga-auth-screen .daga-auth-brand .daga-mark{display:block!important;width:clamp(105px,25vw,150px)!important;height:clamp(105px,25vw,150px)!important;margin:0 auto 8px!important;padding:0!important;border:0!important;border-radius:0!important;background:url('/DAGA/assets/daga-gold-logo.webp') center/contain no-repeat!important;color:transparent!important;font-size:0!important;box-shadow:none!important;filter:drop-shadow(0 0 13px rgba(255,190,49,.9)) drop-shadow(0 0 25px rgba(255,165,20,.5))!important}
+body.daga-auth-screen .daga-auth-brand:before{display:none!important;content:none!important}
 </style>
