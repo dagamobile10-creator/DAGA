@@ -3,14 +3,14 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;min-height:100%;background:#030303;color:var(--cream);font-family:Cairo,Tahoma,Arial,sans-serif}
 body{min-height:100svh;padding:0;display:block;background:#030303}
-.auth-shell{width:100%;max-width:none;min-height:100svh;margin:0;position:relative;overflow:hidden;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 20%,rgba(142,91,16,.22),transparent 48%),linear-gradient(155deg,#0b0905 0%,#030303 58%,#090704 100%);box-shadow:none;isolation:isolate}
+.auth-shell{width:100%;max-width:540px;min-height:100svh;margin:0 auto;position:relative;overflow:hidden;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 20%,rgba(142,91,16,.22),transparent 48%),linear-gradient(155deg,#0b0905 0%,#030303 58%,#090704 100%);box-shadow:none;isolation:isolate}
 .auth-shell:before{content:"";position:absolute;z-index:0;pointer-events:none;inset:12px;border:1.5px solid rgba(255,210,103,.8);border-radius:25px;box-shadow:0 0 12px rgba(255,194,57,.32),inset 0 0 20px rgba(255,189,47,.07)}
-.auth-hero{width:100%;height:clamp(280px,62svh,510px);position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 65%,rgba(222,156,31,.24),transparent 52%),linear-gradient(135deg,#0c0904,#030303 70%)}
+.auth-hero{width:100%;height:clamp(340px,62svh,520px);position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 65%,rgba(222,156,31,.24),transparent 52%),linear-gradient(135deg,#0c0904,#030303 70%)}
 .auth-hero:before,.auth-hero:after{content:"";position:absolute;z-index:0;pointer-events:none;border:2px solid rgba(255,195,59,.84);border-radius:50%;filter:drop-shadow(0 0 8px rgba(255,185,42,.72))}
 .auth-hero:before{width:82%;height:88%;left:-28%;top:14%;transform:rotate(-22deg);border-right-color:transparent;border-bottom-color:transparent}
 .auth-hero:after{width:72%;height:82%;right:-27%;top:8%;transform:rotate(18deg);border-left-color:transparent;border-bottom-color:transparent}
-.auth-hero-art{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center bottom;pointer-events:none}
-.auth-content{position:relative;z-index:2;width:100%;max-width:620px;margin:0 auto;padding:4px clamp(18px,5vw,34px) max(28px,env(safe-area-inset-bottom))}
+.auth-hero-art{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center 16%;pointer-events:none}
+.auth-content{position:relative;z-index:2;width:100%;max-width:540px;margin:0 auto;padding:4px clamp(18px,5vw,34px) max(28px,env(safe-area-inset-bottom))}
 .role-heading{display:flex;justify-content:center;align-items:center;gap:14px;margin:0 auto 4px;color:var(--gold-light);text-align:center;min-height:54px}
 .role-heading h1{font-size:clamp(23px,5.5vw,36px);line-height:1.35;font-weight:900;margin:0;text-shadow:0 0 14px rgba(255,191,54,.48)}
 .role-icon{width:48px;height:52px;flex:0 0 auto;color:var(--gold);filter:drop-shadow(0 0 8px rgba(255,190,55,.5))}
