@@ -55,7 +55,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp -R index.html live-voice.html entry go invite company team assets owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
+          cp -R index.html live-voice.html entry go invite company team assets auth owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
           touch _site/.nojekyll
           test -s _site/index.html
           test -s _site/live-voice.html
@@ -66,6 +66,11 @@ jobs:
           test -s _site/invite/index.html
           test -s _site/shop-dashboard-v30.html
           test -s _site/assets/owner-login-poster.webp
+          test -s _site/auth/auth.css
+          test -s _site/auth/owner.html
+          test -s _site/auth/app-team.html
+          test -s _site/auth/company-owner.html
+          test -s _site/auth/company-team.html
 
           # Mirror Cloudflare Worker routes under the GitHub Pages project prefix.
           mkdir -p _site/owner _site/team _site/company _site/owner-console _site/shop _site/shop-access _site/live _site/portal
@@ -108,7 +113,9 @@ jobs:
               shared_nav = Path("shared/daga-global-navigation.html").read_text(encoding="utf-8").strip()
               nav_pattern = re.compile(r'<nav id="daga-global-navigation"[^>]*>[\s\S]*?</nav>', re.I)
               existing_nav = nav_pattern.search(data)
-              if existing_nav:
+              if 'data-daga-no-global-nav="true"' in data:
+                  pass
+              elif existing_nav:
                   old_nav = existing_nav.group(0)
                   # Preserve page-specific controls (for example owner logout) without duplicating nav links.
                   controls = "".join(re.findall(r'<button\b[^>]*>.*?</button>', old_nav, re.I | re.S))
