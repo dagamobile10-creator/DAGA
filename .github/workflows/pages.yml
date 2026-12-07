@@ -26,8 +26,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s index.html
-          grep -q 'daga-app-staging.dagamobile10.workers.dev' index.html
-          grep -q 'daga_mh_memory_v1' index.html
+          grep -q 'daga-app-staging.dagamobile10.workers.dev' live-voice.html
+          grep -q 'daga_mh_memory_v1' live-voice.html
+          test -s live-voice.html
           test -s daga_user_voice_reference.m4a
           for page in entry/index.html company/portal.html owner-console.html invite/index.html shop-dashboard-v30.html; do
             test -s "$page"
@@ -54,9 +55,10 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          cp -R index.html entry go invite company team assets owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
+          cp -R index.html live-voice.html entry go invite company team assets owner-console.html shop-dashboard-v30.html admin-first-setup.html review daga-icon.svg daga.webmanifest www daga_user_voice_reference.m4a _site/
           touch _site/.nojekyll
           test -s _site/index.html
+          test -s _site/live-voice.html
           test -s _site/entry/index.html
           test -s _site/go/index.html
           test -s _site/company/portal.html
