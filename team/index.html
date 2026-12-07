@@ -286,3 +286,64 @@ body.daga-auth-owner #login.owner-login-live .owner-live-heading h1{color:#ffdb7
 body.daga-auth-owner #login.owner-login-live #loginForm .owner-field{border-color:#e9bd59!important;background:linear-gradient(105deg,#181107,#030303 72%)!important;box-shadow:0 0 8px #ffc24680,0 0 18px #ffad2633!important}
 @media(max-width:520px){body.daga-auth-screen,body.daga-auth-owner{padding:12px!important}body.daga-auth-screen:after,body.daga-auth-owner:after{inset:7px;border-radius:22px}body.daga-auth-screen .daga-auth-brand{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important;margin-bottom:12px!important}body.daga-auth-screen .daga-auth-brand .daga-avatar,body.daga-auth-owner #login.owner-login-live .owner-live-portrait{height:clamp(125px,39vw,175px)!important}body.daga-auth-owner #login.owner-login-live>.owner-live-hero{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important}}
 </style>
+<style id="daga-login-logo-only-correction-v4">
+/* All login screens: one shared black-and-gold shell, DAGA logo only, no character/portrait images. */
+body.daga-auth-screen,body.daga-auth-owner{
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,177,35,.15),transparent 34%),radial-gradient(ellipse at 0% 100%,rgba(255,177,35,.10),transparent 34%),#030303!important;
+ color:#fff4d6!important;
+}
+body.daga-auth-screen:after,body.daga-auth-owner:after{
+ content:"";position:fixed;z-index:0;pointer-events:none;inset:9px;border:2px solid #ffc64b;border-radius:30px;
+ box-shadow:0 0 8px #ffc64b,0 0 22px rgba(255,178,39,.45),inset 0 0 28px rgba(255,188,48,.12)
+}
+body.daga-auth-screen .daga-auth-brand{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;max-width:100%!important;min-height:0!important;margin:0 auto 18px!important;padding:18px 8px!important;
+ gap:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:center!important
+}
+body.daga-auth-screen .daga-auth-brand .daga-avatar,
+body.daga-auth-screen .daga-avatar,
+body.daga-auth-screen .daga-auth-illustration,
+body.daga-auth-screen .hero-image,
+body.daga-auth-screen .character-image{display:none!important;visibility:hidden!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
+body.daga-auth-screen .daga-auth-brand .daga-mark{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:clamp(105px,25vw,155px)!important;height:clamp(105px,25vw,155px)!important;
+ min-width:0!important;min-height:0!important;max-width:155px!important;max-height:155px!important;
+ margin:0 auto 8px!important;padding:0!important;object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ filter:drop-shadow(0 0 12px rgba(255,188,49,.85)) drop-shadow(0 0 26px rgba(255,164,25,.4))!important;transform:none!important
+}
+body.daga-auth-screen .daga-auth-brand b{display:block!important;margin:0!important;color:#ffe39a!important;font-size:clamp(23px,5vw,31px)!important;font-weight:950!important;line-height:1.2!important;text-shadow:0 0 10px rgba(255,185,46,.65)!important}
+body.daga-auth-screen .daga-auth-brand small{display:block!important;margin:4px 0 0!important;color:#f2d58c!important;font-size:clamp(13px,3vw,17px)!important;letter-spacing:3px!important}
+body.daga-auth-screen main,body.daga-auth-screen .wrap{position:relative!important;z-index:1!important;width:min(100%,560px)!important;max-width:560px!important;margin:12px auto!important;padding:clamp(17px,4vw,26px)!important;border:2px solid #e9b943!important;border-radius:26px!important;background:linear-gradient(145deg,rgba(21,15,5,.98),rgba(2,2,2,.99))!important;box-shadow:0 0 9px rgba(255,190,48,.65),0 0 24px rgba(255,170,30,.28),inset 0 0 20px rgba(255,190,48,.07)!important}
+body.daga-auth-screen main>section,body.daga-auth-screen .wrap>section,body.daga-auth-screen .card{
+ background:transparent!important;border-color:rgba(225,177,65,.65)!important;box-shadow:none!important;color:#fff4d6!important
+}
+body.daga-auth-screen h1,body.daga-auth-screen h2,body.daga-auth-screen h3{color:#ffdc79!important;text-shadow:0 0 9px rgba(255,187,47,.42)!important}
+body.daga-auth-screen label{color:#f4d990!important}
+body.daga-auth-screen input,body.daga-auth-screen select,body.daga-auth-screen textarea{
+ color:#fff!important;background:#080705!important;border:1.5px solid #d9ad4c!important;border-radius:13px!important;box-shadow:0 0 8px rgba(255,186,45,.15)!important
+}
+body.daga-auth-screen button,body.daga-auth-screen .button{
+ color:#130d03!important;background:linear-gradient(100deg,#fff0ac,#ffd34f 55%,#eca80b)!important;
+ border:1px solid #ffe59a!important;border-radius:16px!important;box-shadow:0 0 10px rgba(255,190,45,.5)!important;font-weight:900!important
+}
+body.daga-auth-screen button.secondary{color:#ffe6a5!important;background:#090806!important;border-color:#b78d3c!important}
+body.daga-auth-screen .app-nav a,body.daga-auth-screen .topnav a{color:#ffe6a5!important;background:#080705!important;border:1px solid #b78d3c!important}
+body.daga-auth-owner #login.owner-login-live{position:relative!important;z-index:1!important;width:min(100%,560px)!important;max-width:560px!important;min-height:0!important;margin:12px auto!important;padding:clamp(17px,4vw,26px)!important;border:2px solid #e9b943!important;border-radius:26px!important;background:linear-gradient(145deg,rgba(21,15,5,.98),rgba(2,2,2,.99))!important;box-shadow:0 0 9px rgba(255,190,48,.65),0 0 24px rgba(255,170,30,.28),inset 0 0 20px rgba(255,190,48,.07)!important}
+body.daga-auth-owner #login.owner-login-live>.owner-live-hero{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0 auto 12px!important;padding:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-portrait{display:none!important;visibility:hidden!important;width:0!important;height:0!important;margin:0!important;padding:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;margin:0 auto!important;padding:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand img{display:block!important;width:clamp(105px,25vw,155px)!important;height:auto!important;max-width:155px!important;aspect-ratio:1!important;object-fit:contain!important;margin:0 auto 8px!important;filter:drop-shadow(0 0 12px rgba(255,188,49,.85)) drop-shadow(0 0 26px rgba(255,164,25,.4))!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand strong{color:#ffe39a!important;font-size:clamp(23px,5vw,31px)!important;text-shadow:0 0 10px rgba(255,185,46,.65)!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand span{color:#f2d58c!important;font-size:clamp(13px,3vw,17px)!important}
+body.daga-auth-owner #login.owner-login-live .owner-live-heading h1{color:#ffdc79!important;text-shadow:0 0 9px rgba(255,187,47,.42)!important}
+body.daga-auth-owner #login.owner-login-live #loginForm .owner-field{border-color:#d9ad4c!important;background:#080705!important;box-shadow:0 0 8px rgba(255,186,45,.18)!important}
+body.daga-auth-owner #login.owner-login-live .owner-action>summary{border-color:#d9ad4c!important;background:linear-gradient(105deg,#171006,#050403)!important;box-shadow:0 0 8px rgba(255,186,45,.2)!important}
+@media(max-width:520px){
+ body.daga-auth-screen:after,body.daga-auth-owner:after{inset:7px;border-radius:22px}
+ body.daga-auth-screen main,body.daga-auth-screen .wrap,body.daga-auth-owner #login.owner-login-live{padding:15px!important;margin:10px auto!important}
+ body.daga-auth-screen .daga-auth-brand{padding:10px 4px!important;margin-bottom:10px!important}
+}
+</style>
