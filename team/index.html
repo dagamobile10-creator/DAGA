@@ -204,14 +204,14 @@ const $=id=>document.getElementById(id),API='https://daga-voice.dagamobile10.wor
 async function call(path,method='GET',data){const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Error([d.error,d.detail].filter(Boolean).join(' — ')||'تعذر تنفيذ الطلب');return d}
 function msg(id,t,ok=false){$(id).textContent=t;$(id).className=ok?'ok':'error'}
 function show(id){['login','activate','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-$('loginForm').onsubmit=async e=>{e.preventDefault();try{const d=await call("https://dagamobile10-creator.github.io/DAGA/team/auth/login",'POST',{email:$('email').value,password:$('password').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);await dashboard()}catch(x){msg('loginMsg',x.message)}};
-$('activateForm').onsubmit=async e=>{e.preventDefault();try{const d=await call("https://dagamobile10-creator.github.io/DAGA/team/auth/activate",'POST',{email:$('actEmail').value,code:$('inviteCode').value.trim().toUpperCase(),password:$('newPassword').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);msg('activateMsg','تم تفعيل الحساب بنجاح',true);await dashboard()}catch(x){msg('activateMsg',x.message)}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{const d=await call("/team/auth/login",'POST',{email:$('email').value,password:$('password').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);await dashboard()}catch(x){msg('loginMsg',x.message)}};
+$('activateForm').onsubmit=async e=>{e.preventDefault();try{const d=await call("/team/auth/activate",'POST',{email:$('actEmail').value,code:$('inviteCode').value.trim().toUpperCase(),password:$('newPassword').value});token=d.sessionToken;sessionStorage.setItem('dagaProgramTeamToken',token);msg('activateMsg','تم تفعيل الحساب بنجاح',true);await dashboard()}catch(x){msg('activateMsg',x.message)}};
 async function dashboard(){
- const d=await call("https://dagamobile10-creator.github.io/DAGA/team/auth/me");show('dashboard');
+ const d=await call("/team/auth/me");show('dashboard');
  $('welcome').textContent='DAGA — '+d.member.name;
  $('role').innerHTML='<span class="role-pill">'+(d.member.role==='manager'?'مدير إدارة التطبيق':'موظف إدارة التطبيق')+'</span><span class="muted">الصلاحيات الممنوحة من مالك التطبيق فقط</span>';
  const keys={overview:['الملخص','view_overview'],companies:['الشركات','manage_companies'],accounts:['الحسابات','manage_accounts'],plans:['الخطط','manage_plans'],payments:['المدفوعات','manage_payments'],offers:['العروض','manage_offers'],knowledge:['معرفة ضجّة','manage_knowledge'],audit:['سجل العمليات','view_audit']};
- const endpoints={overview:"https://dagamobile10-creator.github.io/DAGA/team/api/overview",companies:"https://dagamobile10-creator.github.io/DAGA/team/api/companies",accounts:"https://dagamobile10-creator.github.io/DAGA/team/api/accounts",plans:"https://dagamobile10-creator.github.io/DAGA/team/api/plans",payments:"https://dagamobile10-creator.github.io/DAGA/team/api/payments",offers:"https://dagamobile10-creator.github.io/DAGA/team/api/offers",knowledge:"https://dagamobile10-creator.github.io/DAGA/team/api/knowledge",audit:"https://dagamobile10-creator.github.io/DAGA/team/api/audit"};
+ const endpoints={overview:"/team/api/overview",companies:"/team/api/companies",accounts:"/team/api/accounts",plans:"/team/api/plans",payments:"/team/api/payments",offers:"/team/api/offers",knowledge:"/team/api/knowledge",audit:"/team/api/audit"};
  const labels={overview:['الشركات المسجلة','stores'],companies:['قائمة الشركات','items'],accounts:['حسابات التطبيق','items'],plans:['الخطط','items'],payments:['طلبات الدفع','items'],offers:['العروض','items'],knowledge:['قاعدة معرفة ضجّة','items'],audit:['آخر العمليات','items']};
  const host=$('panels');host.innerHTML='';
  const allowed=Object.entries(keys).filter(([key,pair])=>d.member.permissions.includes(pair[1]));
@@ -230,7 +230,7 @@ async function dashboard(){
  host.append(grid);
 }
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('logout').onclick=async()=>{try{await call("https://dagamobile10-creator.github.io/DAGA/team/auth/logout",'POST',{})}catch(_){}token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')};
+$('logout').onclick=async()=>{try{await call("/team/auth/logout",'POST',{})}catch(_){}token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')};
 if(location.hash.startsWith('#activate')){show('activate');const q=new URLSearchParams(location.hash.split('?')[1]||'');if(q.get('email'))$('actEmail').value=q.get('email');if(q.get('code'))$('inviteCode').value=q.get('code');history.replaceState(null,'',location.pathname+'#activate');}else if(token)dashboard().catch(()=>{token='';sessionStorage.removeItem('dagaProgramTeamToken');show('login')});
 </script><style></style></html>
 <style id="daga-unified-auth-identity-final">
