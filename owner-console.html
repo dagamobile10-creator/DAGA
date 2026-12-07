@@ -688,7 +688,7 @@ body.daga-auth-owner #login.owner-login-live #loginForm .owner-field input{
 <main>
 <div id="notice" class="notice hidden" role="status"></div>
 <section id="login" class="owner-login-live">
-  <div class="owner-live-hero" aria-label="هوية ضجّة"><div class="owner-live-portrait"><img src="assets/mh-owner-portrait.webp" alt="شخصية ضجّة"></div><div class="owner-live-brand"><img src="assets/daga-mark.webp" alt="شعار ضجّة"><strong>ضجّة</strong><span>DAGA</span></div></div><div class="owner-live-heading"><svg class="owner-live-shield" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 58 13v19c0 17-11 29-26 37C17 61 6 49 6 32V13L32 3Z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 13 49 20v12c0 11-7 20-17 26V13Z" fill="currentColor" opacity=".28"/></svg><h1>مالك التطبيق</h1></div><p class="owner-live-subtitle">تسجيل دخول مالك التطبيق</p>
+  <div class="owner-live-hero" aria-label="هوية ضجّة"><div class="owner-live-portrait"><img src="assets/mh-owner-portrait.webp" alt="شخصية ضجّة"></div><div class="owner-live-brand"><img src="assets/daga-mark-reference.webp" alt="شعار ضجّة DAGA المعتمد"><strong>ضجّة</strong><span>DAGA</span></div></div><div class="owner-live-heading"><svg class="owner-live-shield" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3 58 13v19c0 17-11 29-26 37C17 61 6 49 6 32V13L32 3Z" fill="none" stroke="currentColor" stroke-width="4"/><path d="M32 13 49 20v12c0 11-7 20-17 26V13Z" fill="currentColor" opacity=".28"/></svg><h1>مالك التطبيق</h1></div><p class="owner-live-subtitle">تسجيل دخول مالك التطبيق</p>
   <form id="loginForm" class="owner-login-form">
     <label class="owner-field"><span>البريد الإلكتروني</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7h26v18H3zM4 8l12 10L28 8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/></svg><input id="identifier" type="email" autocomplete="username" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" required maxlength="254"></label>
     <label class="owner-field"><span>كلمة المرور</span><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="16" rx="3" fill="currentColor"/><path d="M10 13V9a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="20" r="2" fill="#171006"/></svg><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور" required maxlength="128"></label>
@@ -1287,3 +1287,60 @@ body.daga-auth-owner #login.owner-login-live:not(.hidden){background-image:radia
  body.daga-auth-owner #login.owner-login-live .owner-support{padding-top:15px!important}
 }
 </style>
+
+
+
+<style id="daga-owner-login-integrated-brand-v2">
+/* Match the approved reference: portrait and brand are atmospheric layers, not boxed tiles. */
+body.daga-auth-owner #login.owner-login-live>.owner-live-hero{
+ display:block!important;position:relative!important;isolation:isolate!important;direction:ltr!important;
+ width:100%!important;height:clamp(245px,38svh,390px)!important;min-height:245px!important;max-height:390px!important;
+ margin:0 auto 5px!important;padding:0!important;overflow:hidden!important;gap:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:
+ radial-gradient(ellipse at 34% 56%,transparent 0 31%,rgba(255,181,38,.8) 32%,rgba(255,181,38,.1) 33%,transparent 35%),
+ radial-gradient(ellipse at 34% 56%,transparent 0 43%,rgba(255,177,35,.62) 44%,rgba(255,177,35,.08) 45%,transparent 47%),
+ radial-gradient(ellipse at 34% 56%,transparent 0 56%,rgba(255,177,35,.35) 57%,transparent 59%),
+ radial-gradient(ellipse at 40% 52%,rgba(166,93,9,.18),transparent 58%)!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-live-portrait{
+ position:absolute!important;z-index:1!important;left:-5%!important;bottom:-2%!important;top:0!important;
+ display:block!important;width:76%!important;height:104%!important;margin:0!important;padding:0!important;
+ overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-live-portrait img{
+ position:absolute!important;left:0!important;bottom:0!important;display:block!important;
+ width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ object-fit:contain!important;object-position:center bottom!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ mix-blend-mode:lighten!important;
+ -webkit-mask-image:radial-gradient(ellipse 74% 76% at 48% 48%,#000 54%,rgba(0,0,0,.94) 66%,transparent 100%)!important;
+ mask-image:radial-gradient(ellipse 74% 76% at 48% 48%,#000 54%,rgba(0,0,0,.94) 66%,transparent 100%)!important;
+ filter:drop-shadow(0 0 13px rgba(255,177,34,.28))!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand{
+ position:absolute!important;z-index:2!important;right:1%!important;top:12%!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:34%!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand img{
+ display:block!important;position:static!important;width:100%!important;height:auto!important;max-width:100%!important;
+ aspect-ratio:auto!important;object-fit:contain!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ filter:drop-shadow(0 0 9px rgba(255,185,48,.28))!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-live-brand strong,
+body.daga-auth-owner #login.owner-login-live .owner-live-brand span{display:none!important}
+body.daga-auth-owner #login.owner-login-live>.owner-live-heading{margin-top:0!important}
+body.daga-auth-owner #login.owner-login-live .owner-support{
+ direction:ltr!important;align-self:flex-start!important;justify-content:flex-start!important
+}
+body.daga-auth-owner #login.owner-login-live .owner-support>span:last-child{direction:rtl!important}
+@media(max-width:420px){
+ body.daga-auth-owner #login.owner-login-live>.owner-live-hero{height:clamp(245px,37svh,310px)!important;min-height:245px!important}
+ body.daga-auth-owner #login.owner-login-live .owner-live-portrait{left:-7%!important;width:79%!important}
+ body.daga-auth-owner #login.owner-login-live .owner-live-brand{right:0!important;top:15%!important;width:33%!important}
+}
+</style>
+
