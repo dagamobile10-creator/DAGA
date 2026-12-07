@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ضجه — Live Voice</title>
+<style>
+:root{--bg:#070706;--line:#282723;--gold:#d2a653;--gold2:#f0c96e;--text:#f7f3e9;--muted:#a6a198;--green:#5fd38b;--red:#e56e6e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 18%,rgba(183,137,44,.16),transparent 30%),radial-gradient(circle at 50% 70%,rgba(183,137,44,.07),transparent 38%),#070706;color:var(--text);font-family:Arial,"Noto Sans Arabic",sans-serif}
+.app{max-width:820px;margin:auto;padding:20px 14px 28px;min-height:100vh}.brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:25px;font-weight:900;letter-spacing:2.5px;color:var(--gold2);direction:ltr}.brand-mark{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--gold2);border-radius:6px;font-size:15px;line-height:1;letter-spacing:-2px;transform:rotate(45deg);box-shadow:0 0 12px rgba(240,201,110,.16)}.brand-mark span{transform:rotate(-45deg)}.brand-ar{font-size:20px;font-weight:900;color:var(--gold2);text-align:center;margin-top:5px}.sub{font-size:13px;color:var(--muted);margin:3px 0 12px;text-align:center}.app-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px;max-width:820px}.app-nav a{display:inline-block;color:var(--text);text-decoration:none;border:1px solid #3a3529;border-radius:10px;padding:8px 11px;font-size:12px;background:#11100d}.app-nav a:hover{border-color:var(--gold2);color:var(--gold2)}
+.shell{border:1px solid #302e29;border-radius:25px;background:linear-gradient(180deg,#141413,#0c0c0b);box-shadow:0 25px 80px #000b;overflow:hidden}
+.header{height:68px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.header h1{margin:0;font-size:20px}.status{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#777}.live .dot{background:var(--green);box-shadow:0 0 15px #5fd38b}
+.stage{padding:32px 20px 18px;display:flex;flex-direction:column;align-items:center}.avatar{width:min(78vw,500px);height:min(78vw,500px);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(212,166,83,.17),rgba(212,166,83,.06) 37%,rgba(0,0,0,.05) 62%,transparent 70%);box-shadow:0 0 70px rgba(205,157,59,.18),0 0 130px rgba(205,157,59,.08)}.avatar:before{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--gold2);box-shadow:0 0 18px rgba(240,201,110,.85),0 0 45px rgba(210,166,83,.35);z-index:2}.avatar:after{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(240,201,110,.24);z-index:2}.avatar img{width:94%;height:94%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 20px 35px rgba(0,0,0,.55))}.live .avatar:before{animation:glow 1.8s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 25px rgba(240,201,110,1),0 0 70px rgba(210,166,83,.55)}}
+
+.name{font-size:18px;font-weight:800;margin-top:12px}.state{font-size:13px;color:var(--muted);margin-top:4px}.chat{padding:0 18px 15px}.bubble{border:1px solid #2a2925;background:#151514;border-radius:17px;padding:14px 16px;line-height:1.85;margin-top:9px}.me{background:#20190e;border-color:#4c3b1d}.who{font-size:11px;color:var(--muted);margin-bottom:4px}
+.controls{padding:16px 18px 14px;border-top:1px solid var(--line);display:flex;justify-content:center;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:800;border:1px solid #3a3935;background:#191918;color:#eee;border-radius:14px;padding:12px 16px;cursor:pointer}.primary{min-width:210px;background:linear-gradient(180deg,#e0b55c,#c99a3f);color:#080706;border-color:#f0c96e;box-shadow:0 8px 28px rgba(205,157,59,.22)}.primary.stop{background:#191918;color:#e56e6e;border-color:#5c3333}button:disabled{opacity:.45}
+.help{padding:0 20px 18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}
+
+
+/* DAGA unified exterior theme — LIVE DAGA landing/auth chrome only */
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;background:radial-gradient(ellipse at 50% 0,rgba(193,143,48,.2),transparent 48%),linear-gradient(145deg,#050505,#151108 55%,#050505)!important}
+.app{font-size:13px!important}
+.brand{font-size:19px!important}
+.app-nav a{font-size:11px!important;border-radius:11px!important;border-color:#806536!important;background:linear-gradient(145deg,#282114,#11100b)!important;color:#f0dfb9!important}
+#dagaAuthPanel{border-color:#806536!important;background:linear-gradient(145deg,#1c180f,#0b0a08)!important;border-radius:16px!important;font-size:12px!important}
+
+
+/* DAGA exterior identity alignment — visual-only typography normalization */
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:13px!important;line-height:1.75!important}
+h1{font-size:22px!important;line-height:1.4!important;letter-spacing:0!important}
+h2{font-size:17px!important;line-height:1.45!important}
+h3{font-size:15px!important;line-height:1.5!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important}
+label{font-size:12px!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;min-height:44px;line-height:1.4!important}
+@media(max-width:600px){h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}body{font-size:12px!important}}
+
+/* MASTER DAGA EXTERIOR DESIGN SYSTEM — matched to company-login gold reference */
+:root{--daga-gold:#e0bb65;--daga-gold-light:#f1d58f;--daga-gold-deep:#9d793a;--daga-ink:#090908;--daga-panel:#17140e;--daga-muted:#c8bda7}
+html{background:#080807}
+body{font-family:"Cairo",Tahoma,Arial,sans-serif!important;font-size:12px!important;line-height:1.75!important;color:#f4ead8!important;background:radial-gradient(ellipse at 50% 8%,#49340f 0,rgba(55,39,12,.74) 23%,transparent 53%),linear-gradient(145deg,#080807 0%,#171208 52%,#080807 100%)!important;min-height:100vh}
+body:before,body:after{content:"";position:fixed;z-index:0;pointer-events:none;left:-24%;width:148%;height:190px;border:3px solid transparent;border-radius:50%;transform:rotate(-17deg);filter:drop-shadow(0 0 8px rgba(222,174,65,.58))}
+body:before{top:-112px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.25),transparent 65%)}
+body:after{bottom:-115px;border-top-color:#d9ad43;border-bottom-color:#8f651d;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.22),transparent 65%)}
+body>*{position:relative;z-index:1}
+main,.app,.wrap{width:min(92vw,760px)!important;max-width:760px!important;margin:18px auto!important;position:relative}
+h1{font-size:21px!important;line-height:1.4!important;color:#f1d58f!important;font-weight:800!important}
+h2{font-size:17px!important;line-height:1.45!important;color:#e0bb65!important;font-weight:750!important}
+h3{font-size:14px!important;line-height:1.5!important;color:#e0bb65!important}
+p,.muted,.sub,.small,.tiny,.foot,small{font-size:12px!important;line-height:1.8!important;color:#c8bda7}
+label{font-size:12px!important;line-height:1.6!important;color:#eee3cf!important}
+.card,#login,#activate,#memberLogin,#register,.section-card,.role,.panel,#dagaAuthPanel{background:radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),linear-gradient(145deg,#191711,#0c0c0b 75%)!important;border:1px solid #9d793a!important;border-radius:21px!important;box-shadow:0 0 0 1px rgba(241,205,119,.08),0 12px 32px rgba(0,0,0,.42),inset 0 0 24px rgba(188,141,51,.045)!important}
+input,select,textarea{font-family:inherit!important;font-size:13px!important;color:#fff!important;background:linear-gradient(110deg,#111,#191713)!important;border:1px solid #806536!important;border-radius:12px!important;min-height:44px}
+button,.button{font-family:inherit!important;font-size:13px!important;line-height:1.4!important;min-height:44px;border-radius:12px!important}
+button:not(.secondary):not(.danger),.button:not(.secondary){background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;border:1px solid #f3d98f!important;color:#1a1205!important}
+button.secondary,.button.secondary,.app-nav a,.topnav a{background:linear-gradient(145deg,#282114,#11100b)!important;border:1px solid #806536!important;color:#f4e4bf!important;border-radius:12px!important}
+.app-nav a,.topnav a{font-size:11px!important;padding:8px 10px!important}
+.brand,.logoText{font-size:19px!important;letter-spacing:1.5px!important;color:#e0bb65!important}
+@media(max-width:700px){body{padding:12px 0 28px!important;font-size:12px!important}main,.app,.wrap{width:92vw!important;margin:14px auto!important}h1{font-size:20px!important}h2{font-size:16px!important}h3{font-size:14px!important}.card,#login,#activate,#memberLogin,#register{padding:16px!important;border-radius:19px!important}input,select,textarea{font-size:13px!important;min-height:44px}button,.button{font-size:13px!important;min-height:44px}}
+
+/* GOLD SIGNATURE FINISH — match the entry screen's two luminous curves */
+html,body{background-color:#080807!important}
+body{isolation:isolate!important;background:radial-gradient(ellipse at 52% 5%,rgba(116,79,18,.78) 0,rgba(71,49,12,.62) 19%,rgba(25,19,8,.35) 39%,transparent 62%),linear-gradient(145deg,#080807 0%,#171207 52%,#080807 100%)!important}
+body:before,body:after{content:""!important;display:block!important;position:fixed!important;z-index:0!important;pointer-events:none!important;left:-26%!important;width:152%!important;height:205px!important;border:0!important;border-top:3px solid #d9ad43!important;border-bottom:2px solid rgba(143,101,29,.85)!important;border-radius:50%!important;transform:rotate(-17deg)!important;filter:drop-shadow(0 0 9px rgba(222,174,65,.78))!important;opacity:1!important}
+body:before{top:-116px!important;background:radial-gradient(ellipse at 55% 100%,rgba(153,105,24,.32),transparent 66%)!important}
+body:after{bottom:-118px!important;background:radial-gradient(ellipse at 45% 0%,rgba(153,105,24,.3),transparent 66%)!important}
+body>*{position:relative;z-index:1}
+main,.app,.wrap{background:transparent!important}
+.role b{font-size:14px!important;font-weight:750!important}
+.role small{font-size:11px!important;line-height:1.7!important}
+header .brand,.brand{font-size:19px!important}
+
+
+/* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
+@media(max-width:700px){html{zoom:.82}}
+</style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:"";display:block;width:86px;height:86px;margin:0 auto 14px;background:url("data:image/webp;base64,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") center/contain no-repeat;filter:drop-shadow(0 0 14px #e5bd63)}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><style id="daga-live-brand-hero-style">.daga-live-brand-hero{display:flex;flex-direction:column;align-items:center;gap:7px;margin:12px auto 15px;text-align:center;position:relative;z-index:2}.daga-live-brand-hero .portrait{display:block;width:clamp(118px,30vw,166px);height:clamp(118px,30vw,166px);object-fit:contain;object-position:center;background:#050505;border:1px solid #d9ad62;border-radius:22px;box-shadow:0 0 0 1px rgba(245,207,118,.14),0 0 28px rgba(212,162,59,.23)}.daga-live-brand-hero .logo{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 0 12px rgba(229,189,99,.65))}.daga-live-brand-hero .arabic{font-size:18px;line-height:1.3;font-weight:800;color:#f1d58f}.daga-live-brand-hero .english{font-size:14px;letter-spacing:2px;color:#f1d58f}@media(max-width:640px){.daga-live-brand-hero{margin:9px auto 12px;gap:5px}.daga-live-brand-hero .portrait{border-radius:19px}}</style></head>
+<body><style id="daga-global-navigation-style">
+#daga-global-navigation{position:sticky;top:0;z-index:99999;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;width:100%;box-sizing:border-box;padding:10px 12px;background:linear-gradient(180deg,rgba(9,9,8,.98),rgba(18,15,10,.97));border-bottom:1px solid rgba(211,170,82,.62);box-shadow:0 5px 20px rgba(0,0,0,.35);direction:rtl}
+#daga-global-navigation a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;box-sizing:border-box;border:1px solid rgba(196,155,71,.55);border-radius:11px;background:linear-gradient(145deg,#19160f,#0d0c0a);color:#f0dfb5;text-decoration:none;font-family:inherit;font-size:clamp(11px,2.5vw,13px);font-weight:700;white-space:nowrap}
+#daga-global-navigation a:active,#daga-global-navigation a:focus-visible{outline:2px solid #e6c36e;outline-offset:2px;background:#302515}
+#daga-global-navigation #logout{min-height:36px;margin:0 4px}
+@media(max-width:640px){#daga-global-navigation{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 10px;scrollbar-width:thin}#daga-global-navigation a{flex:0 0 auto;padding:8px 11px;font-size:11px}}
+</style><nav id="daga-global-navigation" aria-label="التنقل الرئيسي في ضجه"><a href="https://dagamobile10-creator.github.io/DAGA/entry/" target="_top">الصفحة الرئيسية</a><a href="https://dagamobile10-creator.github.io/DAGA/owner/" target="_top">مالك التطبيق</a><a href="https://dagamobile10-creator.github.io/DAGA/team/" target="_top">مدير أو موظف التطبيق</a><a href="https://dagamobile10-creator.github.io/DAGA/company/" target="_top">مالك الشركه</a><a href="https://dagamobile10-creator.github.io/DAGA/invite/" target="_top">مدير أو موظف الشركه</a></nav><div class="daga-live-brand-hero" aria-label="شخصية MH وشعار DAGA"><img class="portrait" src="data:image/webp;base64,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" alt="شخصية MH"><img class="logo" src="data:image/webp;base64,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" alt="شعار DAGA"><div class="arabic">ضجّة</div><div class="english">DAGA</div></div><div class="app">
+<div class="brand" aria-label="DAGA | ضجه" style="direction:rtl;justify-content:flex-start;gap:8px;letter-spacing:0;font-size:clamp(20px,4vw,25px);width:100%;padding:0 20px;box-sizing:border-box"><span style="color:var(--gold2);font-weight:900">ضجه</span><span style="color:#e9e5dc;font-weight:400">|</span><span style="color:#f4f1eb;font-weight:900;letter-spacing:1px">DAGA</span></div><div class="sub">LIVE DAGA</div>
+<div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong style="color:var(--gold2)">تسجيل دخول الشركة</strong><span id="dagaAuthState" style="color:var(--muted)">سجّل دخول بحساب الشركة لتفعيل خدمات الاشتراك</span></div>
+<div id="dagaAuthFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px">
+<input id="dagaAuthIdentifier" type="email" autocomplete="username" placeholder="البريد الإلكتروني" maxlength="254" style="min-width:0;padding:10px;border-radius:9px;border:1px solid #484848;background:#080808;color:#fff">
+<input id="dagaAuthPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور" maxlength="128" style="min-width:0;padding:10px;border-radius:9px;border:1px solid #484848;background:#080808;color:#fff">
+</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px"><button id="dagaAuthSend" type="button">تسجيل الدخول</button><button id="dagaAuthLogout" type="button" style="display:none">فصل الحساب</button></div>
+<div style="color:var(--muted);font-size:11px;line-height:1.6;margin-top:6px">استخدم البريد الإلكتروني وكلمة المرور المسجلين لحساب مالك الشركة. هيتم تحميل اشتراك الشركة ورصيد LIVE تلقائيًا.</div></div><div style="display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr;font-size:clamp(24px,5vw,30px);font-weight:900;letter-spacing:1.5px;margin:2px 0 12px" aria-label="LIVE DAGA"><span style="color:#f4f1eb">LIVE</span><span aria-hidden="true" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 12px #e5484d;flex-shrink:0"></span><span style="color:var(--gold2)">DAGA</span></div>
+<div class="shell" id="shell">
+<div class="header"><h1>المساعد الشخصي</h1><div class="status"><span class="dot"></span><span id="status">جاهز</span></div></div>
+<div class="stage"><div class="avatar"><img src="data:image/webp;base64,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" alt="ضجه"></div><div class="name">ضجه</div><div class="state" id="state">اضغط «ابدأ Live» للتحدث</div></div>
+<div class="chat"><div class="bubble"><div class="who">ضجه</div><div id="daga">أنا ضجه، سامعك. لما تبدأ اللايف هسمعك وأرد عليك.</div></div><div class="bubble me"><div class="who">أنت</div><div id="you">—</div></div></div>
+
+<div class="controls"><button id="mic" onclick="toggleMicControl()" aria-label="تشغيل أو كتم الميكروفون">🎙️</button><button id="start" class="primary" onclick="toggleLive()">ابدأ Live</button><button onclick="stopVoice()">إيقاف صوت ضجه</button></div>
+<div class="help">دورة المحادثة: استماع → رد → رجوع تلقائي للاستماع. العينة الصوتية المرفوعة محفوظة كمرجع فقط. تحويل النص إلى صوتك يحتاج محرك استنساخ صوت متصل بالخادم.</div>
+
+</div></div>
+<script>
+let live=false,muted=false,rec=null,replying=false,singleMode=false,speechToken=0,liveDagaEligible=false;
+const shell=document.getElementById('shell'),start=document.getElementById('start'),mic=document.getElementById('mic'),status=document.getElementById('status'),state=document.getElementById('state'),you=document.getElementById('you'),daga=document.getElementById('daga'),audio=null;
+shell.style.display='none';
+function requireLiveDaga(){if(liveDagaEligible)return true;status.textContent='LIVE DAGA غير متاح';state.textContent='لازم تسجّل دخول بحساب الشركة ويكون عندك رصيد حروف أكبر من صفر.';return false;}
+
+function toggleLive(){if(!live&&!requireLiveDaga())return;live=!live;shell.classList.toggle('live',live);start.classList.toggle('stop',live);start.textContent=live?'إنهاء Live':'ابدأ Live';
+if(live){muted=false;mic.textContent='🎙️';status.textContent='Live شغال';startListening()}else{stopListening();stopVoice();status.textContent='جاهز';state.textContent='اضغط «ابدأ Live» للتحدث'}}
+function toggleMicControl(){if(!requireLiveDaga())return;if(live){toggleMute();return}if(singleMode){singleMode=false;stopListening();status.textContent='جاهز';state.textContent='اتلغى تسجيل الأمر';mic.textContent='🎙️';return}singleMode=true;muted=false;mic.textContent='🎙️';status.textContent='تسجيل أمر واحد';state.textContent='اتكلم دلوقتي، والمايك هيقف بعد ما تخلص';startListening()}
+function toggleMute(){muted=!muted;mic.textContent=muted?'🔇':'🎙️';if(muted){stopListening();state.textContent='الميكروفون مكتوم'}else if(live)startListening()}
+let micPermissionGranted=false,micPermissionPending=false;
+async function requestMicPermission(){
+if(micPermissionGranted)return true;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+status.textContent='الميكروفون غير متاح';
+state.textContent='افتح ضجه من متصفح Chrome أو اسمح بالميكروفون للموقع.';
+return false;
+}
+micPermissionPending=true;
+try{
+const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+stream.getTracks().forEach(track=>track.stop());
+micPermissionGranted=true;
+return true;
+}catch(error){
+const denied=error&&['NotAllowedError','PermissionDeniedError','SecurityError'].includes(error.name);
+status.textContent='إذن الميكروفون مطلوب';
+state.textContent=denied?'اسمح لـ Chrome باستخدام الميكروفون من إعدادات الموقع، ثم ارجع واضغط المايك مرة تانية.':'تعذر فتح الميكروفون: '+(error&&error.message||'خطأ غير معروف');
+if(singleMode){singleMode=false;mic.textContent='🎙️'}
+return false;
+}finally{micPermissionPending=false}
+}
+async function startListening(){
+if(!requireLiveDaga())return;
+if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){status.textContent='التعرف الصوتي غير متاح';state.textContent='المتصفح لا يدعم الاستماع الصوتي';return}
+if(!await requestMicPermission())return;
+if((!live&&!singleMode)||muted||rec||replying)return;
+rec=new SR();rec.lang='ar-EG';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
+let finalGot=false;
+rec.onstart=()=>state.textContent='أنا ضجه، سامعك دلوقتي…';
+rec.onresult=e=>{let finalText='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t;else interim+=t}you.textContent=finalText||interim||'—';if(finalText.trim()&&!finalGot){finalGot=true;handleUser(finalText.trim())}};
+rec.onerror=e=>{rec=null;const errors={'not-allowed':'اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.','service-not-allowed':'التعرف الصوتي غير متاح من المتصفح الحالي.','audio-capture':'مش قادر أوصل للميكروفون.','network':'في مشكلة اتصال أثناء التعرف على الكلام.'};state.textContent=errors[e.error]||('تعذّر تشغيل الميكروفون: '+(e.error||'خطأ غير معروف'));if(singleMode){singleMode=false;status.textContent='جاهز'}if(live&&!muted&&!replying&&e.error!=='not-allowed'&&e.error!=='service-not-allowed')setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},900)}
+rec.onend=()=>{rec=null;if(live&&!muted&&!replying&&!finalGot)setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},350);else if(singleMode&&!replying&&!finalGot){singleMode=false;status.textContent='جاهز';state.textContent='ملحقتش أسمع الأمر. اضغط المايك وجرب تاني'}};
+try{rec.start()}catch(e){rec=null;setTimeout(startListening,250)}
+}
+function stopListening(){if(rec){let r=rec;rec=null;try{r.onend=null;r.stop()}catch(e){}}}
+let liveOrderRequestSeq=0;
+const liveOrderWaiters=new Map();
+function requestDashboardOrder(text){
+ const dashboardWindow=window.parent&&window.parent!==window?window.parent:window.opener;
+ if(!dashboardWindow)return Promise.resolve({handled:false});
+ const id='live-order-'+(++liveOrderRequestSeq)+'-'+Date.now();
+ return new Promise(resolve=>{
+  const timer=setTimeout(()=>{liveOrderWaiters.delete(id);resolve({handled:false})},2500);
+  liveOrderWaiters.set(id,result=>{clearTimeout(timer);liveOrderWaiters.delete(id);resolve(result)});
+  try{dashboardWindow.postMessage({type:'DAGA_LIVE_ORDER_REQUEST',id,text:String(text||'')},new URL(DAGA_API_BASE).origin);}
+  catch(_){clearTimeout(timer);liveOrderWaiters.delete(id);resolve({handled:false});}
+ });
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==new URL(DAGA_API_BASE).origin||event.source!==(window.parent&&window.parent!==window?window.parent:window.opener)||!event.data)return;
+ if(event.data.type==='DAGA_LIVE_ORDER_REPLY'&&typeof event.data.id==='string'){
+  const resolve=liveOrderWaiters.get(event.data.id);
+  if(resolve)resolve({handled:event.data.handled===true,reply:String(event.data.reply||'')});
+ }
+ if(event.data.type==='DAGA_DASHBOARD_SNAPSHOT'&&event.data.snapshot){
+  dashboardSnapshot=event.data.snapshot;
+  const stamp=dashboardSnapshot.updatedAt?new Date(dashboardSnapshot.updatedAt).toLocaleTimeString('ar-EG'):'';
+  state.textContent='اتربطت بيانات الداشبورد'+(stamp?' — '+stamp:'')+'.';
+ }
+});
+function handleUser(text){
+ stopListening();
+ const navText=String(text||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ const prayerIntent=/(?:صلي|صل|الصلاه|الصلاة).*(?:النبي|محمد)|(?:النبي|محمد).*(?:صلي|صل)/u.test(navText);
+ const insultIntent=/(?:يا غبي|يا حمار|يا اهبل|يا فاشل|يا ابن الكلب|يا ابن الجزمه|يلعن|خرا|زباله|غبي|حمار)/u.test(navText);
+ if(prayerIntent){
+  replying=true;state.textContent='ضجه بيرد عليك يا صاحبي…';
+  const reply='عليه أفضل الصلاة والسلام.';
+  const history=[...loadDagaMemory(),{role:'user',content:String(text||'')},{role:'assistant',content:reply}].slice(-100);
+  saveDagaMemory(history.slice(-16));saveServerMemory(loadDagaProfile(),history).catch(()=>{});
+  daga.textContent=reply;speak(reply);return;
+ }
+ if(insultIntent){respond(text);return;}
+ if(/(?:رجعني|ارجعني|وديني|افتحلي|عايز اشوف) .*(?:الداشبورد|الدashboard|الشاشه الرئيسيه)|(?:رجعني|ارجعني) للداشبورد|رجعني.*(?:تاني|للداشبورد)|للداشبورد تاني/.test(navText)){
+  replying=false;try{window.parent.postMessage({type:'DAGA_LIVE_DOCK'},new URL(DAGA_API_BASE).origin)}catch(_){}
+  state.textContent='Live شغال والداشبورد قدامك';daga.textContent='حاضر، رجعتك للداشبورد. هفضل معاك شغال في النافذة الصغيرة.';speak('حاضر، رجعتك للداشبورد. أنا لسه شغال معاك.');return;
+ }
+ if(/(?:اقفل نفسك|اقفل اللايف|انهي اللايف|انهى اللايف|وقف اللايف|خلاص اقفل)/.test(navText)){
+  live=false;singleMode=false;muted=true;stopListening();stopVoice();shell.classList.remove('live');start.classList.remove('stop');start.textContent='ابدأ Live';
+  try{window.parent.postMessage({type:'DAGA_LIVE_DISMISS'},new URL(DAGA_API_BASE).origin)}catch(_){}
+  status.textContent='تم إنهاء Live بطلبك';state.textContent='ضجه قفل نفسه';return;
+ }
+ replying=true;state.textContent='ضجه بيراجع الأمر…';daga.textContent='سمعتك: «'+text+'»';
+ requestDashboardOrder(text).then(result=>{
+  if(!result.handled){respond(text);return;}
+  if(!live&&!singleMode){replying=false;return;}
+  const reply=result.reply||'راجعت الأمر.';
+  daga.textContent=reply;speak(reply);
+ }).catch(()=>respond(text));
+}
+function normalizeArabicInput(value){ return String(value||'').replace(/\bplus\b/gi,' زائد ').replace(/\bminus\b/gi,' ناقص ').replace(/\bequals?\b/gi,' يساوي ').replace(/\bmultipl(?:y|ied|ication)\b/gi,' ضرب ').replace(/\bdivid(?:e|ed|ing)\b/gi,' قسمة ').replace(/\bDAGA\b/gi,'ضجه').replace(/\bMH\b/gi,'المساعد').replace(/\s{2,}/g,' ').trim(); }
+// Select the isolated staging Worker only when explicitly launched from the V30 staging dashboard.
+// Use the Worker that actually served this LIVE page. This keeps every in-app destination
+// on the isolated staging Worker when LIVE is opened from staging, without relying on
+// a query parameter that can be dropped by an iframe, share link, or internal navigation.
+const DAGA_API_BASE = 'https://daga-app-staging.dagamobile10.workers.dev';
+// Optional authenticated session bridge. Existing LIVE DAGA remains compatible when no session is present.
+const DAGA_SESSION_KEY='daga_account_session_v1';
+try{const links=document.querySelectorAll('.app-nav a');const destinations=["https://dagamobile10-creator.github.io/DAGA/entry/","https://dagamobile10-creator.github.io/DAGA/go/","https://dagamobile10-creator.github.io/DAGA/company/","https://dagamobile10-creator.github.io/DAGA/owner-console/"];links.forEach((link,index)=>{if(destinations[index]){link.href='/DAGA'+destinations[index];link.target='_top';link.rel='noopener';}});}catch(_){}
+function dagaAuthHeaders(extra={}){const headers={...extra};try{let token=sessionStorage.getItem(DAGA_SESSION_KEY)||'';let companyId=sessionStorage.getItem('daga_company_id_v1')||'';if(!token&&window.parent&&window.parent!==window){token=String(window.parent.DAGA_SESSION_TOKEN||'');companyId=String(window.parent.DAGA_AUTH_USER?.storeId||'')}if(token&&token.length<=4096)headers.Authorization='Bearer '+token;if(companyId&&companyId.length<=64)headers['X-DAGA-Company-ID']=companyId}catch(e){}return headers}
+const DAGA_MEMORY_KEY='daga_mh_memory_v1';
+const DAGA_PROFILE_KEY='daga_mh_long_memory_v1';
+const DAGA_SERVER_USER_KEY='daga_mh_server_user_v1';
+function dagaServerUserId(){try{let id=localStorage.getItem(DAGA_SERVER_USER_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(DAGA_SERVER_USER_KEY,id)}return id}catch(e){return ''}}
+async function loadServerMemory(){const userId=dagaServerUserId();if(!userId)return null;try{const r=await fetch(DAGA_API_BASE+'/memory?userId='+encodeURIComponent(userId),{signal:AbortSignal.timeout(2500),headers:dagaAuthHeaders()});if(!r.ok)return null;const d=await r.json();return d&&d.ok&&d.persistent?d.memory:null}catch(e){return null}}
+async function saveServerMemory(profile,history){const userId=dagaServerUserId();if(!userId)return false;try{const r=await fetch(DAGA_API_BASE+'/memory',{method:'POST',signal:AbortSignal.timeout(2500),headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({userId,profile,history})});return r.ok}catch(e){return false}}
+function loadDagaMemory(){
+try{
+const value=JSON.parse(localStorage.getItem(DAGA_MEMORY_KEY)||'[]');
+return Array.isArray(value)?value.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-16):[];
+}catch(e){return[]}
+}
+function loadDagaProfile(){
+try{const value=JSON.parse(localStorage.getItem(DAGA_PROFILE_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch(e){return{}}
+}
+function updateDagaProfile(userText){
+const text=String(userText||'').trim();if(!text)return;
+const profile=loadDagaProfile();
+// Save identity only when the user explicitly introduces themselves.
+const intro=text.match(/(?:^|[،.!؟\s])(?:أنا اسمي|انا اسمي|اسمي)\s+([\p{L}][\p{L}\s'-]{1,35}?)(?=\s*(?:[،.!؟]|$))/u);
+if(intro){profile.userName=intro[1].trim().replace(/\s+/g,' ');profile.nameExplicit=true;profile.updatedAt=new Date().toISOString();}
+if(/(?:أنا بنت|انا بنت|أنا ست|انا ست|أنا امرأة|انا امرأة)/u.test(text)){profile.addressForm='feminine';profile.genderExplicit=true;}
+else if(/(?:أنا ولد|انا ولد|أنا راجل|انا راجل|أنا رجل|انا رجل)/u.test(text)){profile.addressForm='masculine';profile.genderExplicit=true;}
+const rules=[
+[/(?:أنا بحب|انا بحب|بحب دايمًا|بحب دايما)\s+(.{3,180})/u,'likes'],
+[/(?:أنا بفضّل|انا بفضل|أنا أفضل|انا افضل|أفضل إن|افضل ان)\s+(.{3,180})/u,'preferences'],
+[/(?:افتكر|افتكر دايمًا|خليك فاكر|احفظ عندك|سجّل عندك|سجل عندك)\s+(.{3,220})/u,'remember'],
+[/(?:شغلي هو|أنا شغال في|انا شغال في|عندي شركة)\s+(.{3,180})/u,'work']
+];
+for(const [re,key] of rules){const m=text.match(re);if(m){profile[key]=String(m[1]).trim().slice(0,220);profile.updatedAt=new Date().toISOString();}}
+if(/ضجه|DAGA|المحل|الداشبورد|لايف|LIVE/i.test(text)){profile.project='مشروع ضجه: مساعد ذكاء اصطناعي مصري يفهم السياق، يفتكر تصحيحات المستخدم وطريقته، ويساعد في إدارة شركة إكسسوارات موبايل. الاسم يُكتب ضجه بالهاء، والواجهة Premium لا تتغير.';}
+try{localStorage.setItem(DAGA_PROFILE_KEY,JSON.stringify(profile))}catch(e){console.warn('DAGA long memory unavailable',e)}
+}
+function saveDagaMemory(items){
+try{localStorage.setItem(DAGA_MEMORY_KEY,JSON.stringify(items.slice(-16)))}catch(e){console.warn('DAGA memory unavailable',e)}
+}
+// Receives a read-only snapshot from the DAGA dashboard when its LIVE DAGA panel is open.
+let dashboardSnapshot = null;
+window.addEventListener('message', (event) => {
+  const data = event && event.data;
+  if (!data || data.type !== 'DAGA_DASHBOARD_SNAPSHOT' || !data.snapshot || typeof data.snapshot !== 'object') return;
+  dashboardSnapshot = data.snapshot;
+  const stamp = dashboardSnapshot.updatedAt ? new Date(dashboardSnapshot.updatedAt).toLocaleTimeString('ar-EG') : '';
+  state.textContent = 'اتربطت بيانات الداشبورد' + (stamp ? ' — ' + stamp : '') + '.';
+});
+window.addEventListener('load', () => {
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({type:'DAGA_LIVE_REQUEST_SNAPSHOT'}, '*'); } catch (_) {}
+});
+function compactLiveDashboardSnapshot(userText){
+ const source=dashboardSnapshot;
+ if(!source||!Array.isArray(source.columns))return {connected:false};
+ const norm=v=>String(v||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/gu,' ').replace(/\s+/g,' ').trim();
+ const q=norm(userText),words=q.split(' ').filter(v=>v.length>1);
+ const aliases={
+  'فوري':['فوري','فورى','مندوب فوري','رصيد اساسي','الرصيد الاساسي','كارت وهوا','كارت هوا','كاش اوت'],
+  'ممكن':['ممكن','مندوب ممكن','ماكينة ممكن'],
+  'سوبر بي':['سوبر بي','سوبر باي','super pay','سوبر باى']
+ };
+ const isMoney=e=>e.role==='money'||/^(الفلوس|فلوس|الفلوس الاساسيه|فلوس المحل|النقديه)$/.test(norm(e.name));
+ const columns=source.columns.map(col=>{
+  const entries=Array.isArray(col.entries)?col.entries:[];
+  const ranked=entries.map((e,index)=>{
+   const label=norm([e.name,e.key,e.serviceAgent,e.role].filter(Boolean).join(' '));
+   let score=words.reduce((n,w)=>n+(label.includes(w)?2:0),0);
+   if(isMoney(e)&&/(فلوس|اساسي|نقد|كروت)/.test(q))score+=12;
+   for(const [agent,terms] of Object.entries(aliases)){
+    if(terms.some(term=>q.includes(norm(term)))&&norm(e.serviceAgent)===norm(agent))score+=15;
+    if(terms.some(term=>label.includes(norm(term))&&q.includes(norm(term))))score+=10;
+   }
+   if(e.role==='agent:فوري'&&/(فوري|رصيد اساسي|كارت|هوا|كاش اوت)/.test(q))score+=8;
+   if(e.role==='agent:ممكن'&&q.includes('ممكن'))score+=8;
+   if(e.role==='agent:سوبر بي'&&/(سوبر بي|سوبر باي)/.test(q))score+=8;
+   return {e,index,score};
+  });
+  const mandatory=ranked.filter(({e})=>isMoney(e)||(e.role==='agent:فوري'&&/(فوري|رصيد اساسي|كارت|هوا|كاش اوت)/.test(q))||(e.role==='agent:ممكن'&&q.includes('ممكن'))||(e.role==='agent:سوبر بي'&&/(سوبر بي|سوبر باي)/.test(q)));
+  const chosen=new Map(mandatory.map(x=>[x.index,x]));
+  ranked.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,10).forEach(x=>chosen.set(x.index,x));
+  const selected=[...chosen.values()].sort((a,b)=>a.index-b.index).slice(0,14);
+  return {role:col.role,name:col.name,label:col.label,total:col.total,entries:selected.map(({e})=>({
+   name:e.name,amount:e.amount,role:e.role,serviceAgent:e.serviceAgent||null,
+   increaseImpact:{moneyDelta:e.increaseImpact?.moneyDelta||0,agentDelta:e.increaseImpact?.agentDelta||0,agentName:e.increaseImpact?.agentName||null,description:e.increaseImpact?.description||''},
+   decreaseImpact:{moneyDelta:e.decreaseImpact?.moneyDelta||0,agentDelta:e.decreaseImpact?.agentDelta||0,agentName:e.decreaseImpact?.agentName||null,description:e.decreaseImpact?.description||''}
+  }))};
+ });
+ return {connected:true,updatedAt:source.updatedAt,columns,totals:source.totals||{},accountingModel:source.accountingModel?{moneyEntry:source.accountingModel.moneyEntry||null,rulesSource:source.accountingModel.rulesSource||null}:null,recentLedger:(source.recentLedger||[]).slice(0,5).map(e=>({at:e.at,action:e.action,details:String(e.details||'').slice(0,120),column:e.column,entryName:e.entryName,amount:e.amount,moneyDelta:e.moneyDelta}))};
+}
+async function respond(text){
+if(!requireLiveDaga()){replying=false;return;}
+if(!live&&!singleMode){replying=false;return}
+state.textContent='ضجه بيفكر وبيجهز الرد…';
+let workingHistory=loadDagaMemory();
+let longMemory=loadDagaProfile();
+const serverMemory=await loadServerMemory();
+if(serverMemory){longMemory={...(serverMemory.profile||{}),...longMemory};if(Array.isArray(serverMemory.history)&&serverMemory.history.length)workingHistory=serverMemory.history.slice(-100);try{localStorage.setItem(DAGA_PROFILE_KEY,JSON.stringify(longMemory));saveDagaMemory(workingHistory.slice(-16))}catch(e){}}
+updateDagaProfile(text);
+longMemory=loadDagaProfile();
+const spokenText=normalizeArabicInput(text);
+const nextHistory=[...workingHistory,{role:'user',content:spokenText}].slice(-100);
+saveDagaMemory(nextHistory);
+try{
+const r=await fetch(DAGA_API_BASE+'/chat',{
+method:'POST',
+signal:AbortSignal.timeout(28000),
+headers:dagaAuthHeaders({'Content-Type':'application/json'}),
+body:JSON.stringify({
+ mode:'live_daga',
+ text:spokenText,
+ history:workingHistory.slice(-6).map(item=>({role:item.role,content:String(item.content||'').slice(-500)})),
+ memory:longMemory,
+ businessContext:"مساعد ذكي بالمصري لمحل إكسسوارات موبايل. افهم الأمر من المعنى والسياق والبيانات الحية، ولا تعتمد على اسم الخدمة وحده لتحديد المحاسبة. مصدر الحقيقة هو نوع البند المحفوظ في إعدادات عمود الكروت: أصل أو شركة أخرى أو عادي. عند زيادة بند نوعه أصل في الكروت، اخصم نفس الزيادة من الفلوس الأساسية؛ وعند تقليل الأصل أو حذفه، أعد نفس القيمة إلى الفلوس الأساسية. عند تغيير بند نوعه شركة أخرى، انعكس بنفس قيمة واتجاه التغيير على حساب الرصيد المرتبط باسم المندوب أو الشركة؛ وعند حذف البند سوِّ الحساب المرتبط بعكس أثره، ولا تخلط تسوية الشركة الأخرى بتسوية الأصول. البند العادي لا تفترض له تسوية تلقائية. في عمود الرصيد، التغيير العادي ينعكس على نفس الحساب؛ وفي أعمدة الخارج، المصروف يقلل الفلوس الأساسية. لا تستخدم قواعد قديمة مبنية على أسماء فوري أو ممكن أو سوبر باي إذا خالفت نوع البند أو تأثير المعاينة الحالي. قبل أي تنفيذ، اقرأ increaseImpact وdecreaseImpact الفعليين من لقطة الداشبورد، وبيّن الحساب الذي سيتغير والحساب الذي سيظل ثابتًا، واعرض معاينة واضحة ثم انتظر تأكيد المستخدم. اللقطة للقراءة فقط ولا تنفذ منها سؤال ماذا لو. لا تخترع أرصدة أو أسماء أو معاملات، ولا تدّع تنفيذ تعديل لم يحدث. لا تسأل عن اسم شخص لم يذكره المستخدم؛ وإذا كان نوع البند أو الحساب المرتبط غير واضح وكان سيغير النتيجة، اسأل سؤالًا واحدًا فقط. بيانات الداشبورد الحالية: "+JSON.stringify(compactLiveDashboardSnapshot(spokenText))
+})
+});
+const data=await r.json().catch(()=>({}));
+if(!r.ok||!data.reply){
+ const code=String(data.error||data.detail||'chat_request_failed');
+ const safeMessages={
+  authenticated_account_required:'جلسة الشركة مش واصلة للايف أو انتهت. ارجع للوحة الشركة وسجّل دخولك، وبعدها افتح اللايف من جديد.',
+  authenticated_voice_not_configured:'ربط جلسة الشركة بخدمة الصوت غير مكتمل على السيرفر.',
+  company_voice_permission_denied:'حسابك مش واخد صلاحية استخدام لايف ضجّة.',
+  live_daga_quota_insufficient:'رصيد حروف لايف ضجّة غير كافٍ حسب سجل الشركة.',
+  'No chat provider configured':'مزود الذكاء الاصطناعي غير مفعّل على السيرفر.',
+  'All configured chat providers failed':'إعداد مزود الذكاء الاصطناعي موجود، لكن كل محاولات الرد فشلت. ده عطل اتصال بالمزوّد، مش نقص حروف.'
+ };
+ throw new Error(safeMessages[code]||('تعذر الرد من خدمة ضجّة: '+code));
+}
+if(!live&&!singleMode){replying=false;return}
+const cleanReply=cleanAssistantReply(data.reply);
+const finalHistory=[...nextHistory,{role:'assistant',content:cleanReply}].slice(-100);
+saveDagaMemory(finalHistory.slice(-16));
+await saveServerMemory(longMemory,finalHistory);
+daga.textContent=cleanReply;
+speak(cleanReply);
+}catch(e){
+console.error(e);
+replying=false;
+state.textContent='تعذر الرد من ضجه';
+daga.textContent=(e.name==='TimeoutError'?'الرد اتأخر أكتر من المهلة. جرّب تاني؛ لو اتكررت هنراجع زمن استجابة المزوّد.':(e.message||'حصل خطأ غير معروف في خدمة المحادثة.'));
+if(live&&!muted)setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},450);
+}
+}
+function cleanAssistantReply(value){
+ let text=String(value||'');
+ text=text.replace(/<[^>]*>/gu,' ').replace(/\*{1,3}|_{1,3}|~{2,}/gu,'').replace(/^\s{0,3}#{1,6}\s*/gmu,'').replace(/^\s*[-•]+\s*/gmu,'');
+ text=text.replace(/[ \t]+([،؛.!؟])/gu,'$1').replace(/([،؛.!؟])(?=\S)/gu,'$1 ').replace(/[ \t\n]{2,}/gu,' ');
+ text=text.replace(/([\u0600-\u06FF]{2,})(?:\s+\1)+/giu,'$1');
+ return text.trim();
+}
+function speak(text){
+text=cleanAssistantReply(text);
+if(!requireLiveDaga()){replying=false;return;}
+const token=++speechToken;
+if(window.__dagaAudio){try{window.__dagaAudio.pause();window.__dagaAudio.currentTime=0}catch(e){}window.__dagaAudio=null}
+if('speechSynthesis' in window)speechSynthesis.cancel();
+fetch(DAGA_API_BASE+'/tts',{method:'POST',headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'live_daga',text})})
+.then(async r=>{if(!r.ok)throw new Error(await r.text());const blob=await r.blob();if(token!==speechToken)return;state.textContent='ضجه بيتكلم…';
+const url=URL.createObjectURL(blob);if(token!==speechToken){URL.revokeObjectURL(url);return}const a=new Audio(url);window.__dagaAudio=a;
+a.onended=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;replying=false;if(live&&!muted){state.textContent='مستعد أسمعك';setTimeout(startListening,100)}else{singleMode=false;mic.textContent='🎙️';status.textContent='جاهز';state.textContent='خلصنا الأمر. اضغط المايك لو عندك أمر تاني'}};
+a.onerror=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;replying=false;state.textContent='حصلت مشكلة في صوت ضجه';if(live&&!muted)setTimeout(startListening,100);else singleMode=false};
+a.play().catch(()=>{});
+})
+.catch(e=>{if(token!==speechToken)return;console.error(e);replying=false;state.textContent='حصلت مشكلة في صوت ضجه';if(live&&!muted)setTimeout(startListening,100);else singleMode=false})
+}
+function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis.cancel();if(window.__dagaAudio){const a=window.__dagaAudio;window.__dagaAudio=null;try{a.onended=null;a.onerror=null;a.pause();a.currentTime=0}catch(e){}}replying=false;if(!live)singleMode=false;state.textContent='تم إيقاف الصوت';if(live&&!muted)setTimeout(startListening,100);else status.textContent='جاهز'}
+
+</script>
+
+<script>
+(function(){
+ const endpoint=DAGA_API_BASE;
+ const $=id=>document.getElementById(id);
+ const state=$('dagaAuthState'), send=$('dagaAuthSend'), logout=$('dagaAuthLogout');
+ async function authApi(path,body,method,auth){
+  const headers={'Content-Type':'application/json'};
+  if(auth){try{const token=sessionStorage.getItem('daga_account_session_v1');if(token)headers.Authorization='Bearer '+token}catch(e){}}
+  const response=await fetch(endpoint+path,{method:method||'POST',headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+  return data;
+ }
+ function messageFor(error){const map={company_login_not_configured:'تسجيل الدخول مش متجهز على الخادم.',company_account_password_setup_required:'الحساب محتاج إنشاء كلمة مرور من بوابة الشركة أولًا.',invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',rate_limited:'محاولات كتير؛ استنى شوية وجرب تاني.',authenticated_account_required:'الجلسة انتهت أو محتاجة تسجيل دخول.'};return map[error]||('تعذر إكمال العملية: '+error)}
+ function busy(button,fn){button.disabled=true;return fn().catch(e=>{state.textContent=messageFor(e.message);state.style.color='var(--red)' }).finally(()=>button.disabled=false)}
+ async function refreshIdentity(){liveDagaEligible=false;shell.style.display='none';let token='';try{token=sessionStorage.getItem('daga_account_session_v1')||''}catch(e){}if(!token){state.textContent='سجّل دخول بحساب الشركة لتفعيل LIVE DAGA';state.style.color='var(--muted)';logout.style.display='none';return}try{const data=await authApi('/api/shop/auth/me',undefined,'GET',true);const companyId=sessionStorage.getItem('daga_company_id_v1')||'';const companies=data.companies||[];const company=companies.find(c=>c.id===companyId)||companies[0];if(!company?.id)throw new Error('company_not_found');sessionStorage.setItem('daga_company_id_v1',company.id);liveDagaEligible=company.smartAssistantEnabled===true&&Number(company.liveWordsRemaining||0)>0&&company.liveDagaEnabled===true;shell.style.display=liveDagaEligible?'':'none';state.textContent=liveDagaEligible?('تم ربط الشركة — رصيدك '+Number(company.liveWordsRemaining||0)+' حرف'):company.smartAssistantEnabled!==true?'LIVE DAGA متاحة للاشتراك الذكي المؤكد والمدفوع فقط.':'رصيد الحروف صفر؛ اشحن رصيدك لتفعيل LIVE DAGA';state.style.color=liveDagaEligible?'var(--green)':'var(--red)';logout.style.display='inline-block';$('dagaAuthFields').style.display='none';send.style.display='none'}catch(e){try{sessionStorage.removeItem('daga_account_session_v1');sessionStorage.removeItem('daga_company_id_v1')}catch(_){}state.textContent='الجلسة غير صالحة؛ سجّل الدخول من جديد';state.style.color='var(--red)';logout.style.display='none'}}
+ if(new URLSearchParams(location.search).get('api')==='staging' && (window.parent!==window||window.opener)){
+  const stagingOrigin='https://daga-app-staging.dagamobile10.workers.dev';
+  window.addEventListener('message',async event=>{
+   const data=event.data;
+   if(event.origin!==stagingOrigin||event.source!==(window.parent&&window.parent!==window?window.parent:window.opener)||!data||data.type!=='DAGA_AUTH'||typeof data.token!=='string'||data.token.length<20||data.token.length>4096||typeof data.companyId!=='string')return;
+   try{sessionStorage.setItem('daga_account_session_v1',data.token);sessionStorage.setItem('daga_company_id_v1',data.companyId);}catch(_){state.textContent='تعذر حفظ جلسة الشركة على هذا المتصفح';state.style.color='var(--red)';return;}
+   state.textContent='تم استلام جلسة الشركة؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();
+  });
+  window.addEventListener('load',()=>{try{const host=window.parent&&window.parent!==window?window.parent:window.opener;if(host)host.postMessage('DAGA_LIVE_READY',new URLSearchParams(location.search).get('api')==='staging'?'https://daga-app-staging.dagamobile10.workers.dev':'https://dagamobile10-creator.github.io')}catch(_){}});
+ }
+ send.addEventListener('click',()=>busy(send,async()=>{const email=$('dagaAuthIdentifier').value.trim(),password=$('dagaAuthPassword').value;if(!email||!password)throw new Error('اكتب البريد الإلكتروني وكلمة المرور');const data=await authApi('/api/shop/auth/login',{email,password},'POST',false);if(!data.sessionToken)throw new Error('session_token_missing');sessionStorage.setItem('daga_account_session_v1',data.sessionToken);await refreshIdentity()}));
+ logout.addEventListener('click',()=>busy(logout,async()=>{try{await authApi('/api/shop/auth/logout',{},'POST',true)}finally{try{sessionStorage.removeItem('daga_account_session_v1');sessionStorage.removeItem('daga_company_id_v1')}catch(e){}$('dagaAuthFields').style.display='grid';send.style.display='inline-block';logout.style.display='none';state.textContent='تم فصل الحساب؛ المساعد متاح بدون ربط';state.style.color='var(--muted)'}}));
+ refreshIdentity();
+})();
+</script>
+</body></html>
