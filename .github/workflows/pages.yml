@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s index.html
-          grep -q 'daga-app-staging.dagamobile10.workers.dev' live-voice.html
+          grep -q 'daga-voice.dagamobile10.workers.dev' live-voice.html
           grep -q 'daga_mh_memory_v1' live-voice.html
           test -s live-voice.html
           test -s daga_user_voice_reference.m4a
