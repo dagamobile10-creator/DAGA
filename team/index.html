@@ -200,7 +200,7 @@ body:before{top:-118px}body:after{bottom:-120px}
 @media(max-width:600px){body{padding:10px 0 22px!important}.daga-auth-screen main,.daga-auth-screen .wrap,body>main{width:min(calc(100% - 20px),500px)!important;margin:10px auto!important;padding:16px 13px 20px!important;border-radius:23px!important}.daga-auth-screen .daga-auth-brand .daga-avatar,.daga-auth-brand .daga-avatar{width:clamp(130px,41vw,158px)!important;height:clamp(160px,50vw,198px)!important}.daga-auth-screen .daga-auth-brand .daga-mark,.daga-auth-brand .daga-mark{width:68px!important;height:68px!important}.daga-auth-screen .daga-auth-brand b,.daga-auth-brand b{font-size:23px!important}}
 </style>
 </body><script>
-const $=id=>document.getElementById(id),API=location.origin;let token=sessionStorage.getItem('dagaProgramTeamToken')||'';
+const $=id=>document.getElementById(id),API='https://daga-voice.dagamobile10.workers.dev';let token=sessionStorage.getItem('dagaProgramTeamToken')||'';
 async function call(path,method='GET',data){const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});let d={};try{d=await r.json()}catch(_){}if(!r.ok)throw Error([d.error,d.detail].filter(Boolean).join(' — ')||'تعذر تنفيذ الطلب');return d}
 function msg(id,t,ok=false){$(id).textContent=t;$(id).className=ok?'ok':'error'}
 function show(id){['login','activate','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
