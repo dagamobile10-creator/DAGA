@@ -248,7 +248,12 @@ jobs:
               raise SystemExit(f"Expected all DAGA pages in _site; found only {len(html_pages)}")
           for page in html_pages:
               audit = Audit()
-              audit.feed(page.read_text(encoding="utf-8"))
+              page_data = page.read_text(encoding="utf-8")
+              audit.feed(page_data)
+              if 'data-daga-no-global-nav="true"' in page_data:
+                  if audit.nav_count != 0:
+                      raise SystemExit(f"{page.relative_to(root)}: auth page must not contain injected global navigation")
+                  continue
               if audit.nav_count != 1:
                   raise SystemExit(f"{page.relative_to(root)}: expected exactly one global nav, got {audit.nav_count}")
               if audit.nav_links != canonical:
