@@ -747,7 +747,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script><script>
 (function(){
 const API='https://daga-voice.dagamobile10.workers.dev';
-const isProgramStaffPortal=location.pathname==='/team/'||location.pathname==='/DAGA/team';
+const isProgramStaffPortal=location.pathname==='/team/'||location.pathname==='/team'||location.pathname==='/DAGA/team/'||location.pathname==='/DAGA/team';
 let staffMember=null;
 let sessionToken=isProgramStaffPortal?(sessionStorage.getItem('dagaProgramTeamToken')||''):'';
 let pendingLogin=false;
