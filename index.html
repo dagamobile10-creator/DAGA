@@ -206,9 +206,7 @@ function normalizeArabicInput(value){ return String(value||'').replace(/\bplus\b
 // Use the Worker that actually served this LIVE page. This keeps every in-app destination
 // on the isolated staging Worker when LIVE is opened from staging, without relying on
 // a query parameter that can be dropped by an iframe, share link, or internal navigation.
-const DAGA_API_BASE = location.hostname === 'daga-app-staging.dagamobile10.workers.dev'
-  ? location.origin
-  : 'https://daga-voice.dagamobile10.workers.dev';
+const DAGA_API_BASE = 'https://daga-app-staging.dagamobile10.workers.dev';
 // Optional authenticated session bridge. Existing LIVE DAGA remains compatible when no session is present.
 const DAGA_SESSION_KEY='daga_account_session_v1';
 try{const links=document.querySelectorAll('.app-nav a');const destinations=["https://dagamobile10-creator.github.io/DAGA/entry/","https://dagamobile10-creator.github.io/DAGA/go/","https://dagamobile10-creator.github.io/DAGA/company/","https://dagamobile10-creator.github.io/DAGA/owner-console/"];links.forEach((link,index)=>{if(destinations[index]){link.href='/DAGA'+destinations[index];link.target='_top';link.rel='noopener';}});}catch(_){}
