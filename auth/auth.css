@@ -84,3 +84,19 @@ body{
     width:100%!important;
   }
 }
+
+
+/* DAGA AUTH FIX — use the clean shared poster asset; remove stray hero overlays */
+.auth-hero{
+  background-image:url("/DAGA/assets/owner-login-poster.webp")!important;
+  background-repeat:no-repeat!important;
+  background-position:center top!important;
+}
+.auth-hero::before,
+.auth-hero::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
