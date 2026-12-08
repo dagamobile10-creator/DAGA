@@ -84,3 +84,37 @@ body{
     width:100%!important;
   }
 }
+
+
+/* DAGA AUTH FRAME — one uninterrupted perimeter around the entire login page.
+   Move the shared gold frame to the page body so hero and form share one border. */
+body{
+  width:min(calc(100% - 28px),540px)!important;
+  max-width:540px!important;
+  min-height:calc(100svh - 28px)!important;
+  margin:14px auto 24px!important;
+  padding:0!important;
+  border:2px solid #e9bd5b!important;
+  border-radius:32px!important;
+  overflow-x:hidden!important;
+  background:#030303!important;
+  box-shadow:0 0 10px #e7b94d,0 0 28px rgba(225,172,54,.48),inset 0 0 18px rgba(228,179,68,.12)!important;
+  position:relative!important;
+  isolation:isolate!important;
+}
+.auth-shell{
+  width:100%!important;
+  max-width:none!important;
+  min-height:calc(100svh - 32px)!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+.auth-shell:before{display:none!important;content:none!important}
+.auth-hero{border:0!important;outline:0!important}
+@media(max-width:420px){
+  body{width:calc(100% - 20px)!important;margin:10px auto 18px!important;border-radius:27px!important}
+  .auth-shell{min-height:calc(100svh - 24px)!important}
+}
