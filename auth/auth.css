@@ -127,3 +127,16 @@ body{
   transform:scale(1.07)!important;
   transform-origin:center center!important;
 }
+
+/* DAGA FRAME FINAL — use the home portal's single outer frame on all four login screens.
+   Crop only the duplicate frame baked into the hero artwork; keep the artwork and controls intact. */
+.auth-hero{
+  background-size:116% auto!important;
+  background-position:center -18px!important;
+}
+@media(max-width:420px){
+  .auth-hero{
+    background-size:116% auto!important;
+    background-position:center -16px!important;
+  }
+}
