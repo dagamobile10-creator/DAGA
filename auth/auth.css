@@ -118,3 +118,12 @@ body{
   body{width:calc(100% - 20px)!important;margin:10px auto 18px!important;border-radius:30px!important}
   .auth-shell{min-height:calc(100svh - 40px)!important}
 }
+
+
+/* DAGA FRAME SEAM FIX — crop the portrait's baked-in inner frame.
+   Keep the single shared outer gold frame; do not alter portrait/logo content. */
+.auth-hero{overflow:hidden!important}
+.auth-hero-art{
+  transform:scale(1.07)!important;
+  transform-origin:center center!important;
+}
