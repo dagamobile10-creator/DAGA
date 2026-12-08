@@ -48,3 +48,18 @@ body{width:min(calc(100% - 20px),540px);max-width:540px;margin:10px auto 18px;ov
 .auth-content{max-width:none;width:100%;padding:12px clamp(14px,4vw,24px) 28px}
 .role-heading{min-height:54px}
 @media(max-width:420px){body{width:calc(100% - 20px);margin:10px auto 18px}.auth-hero{height:78vw;max-height:340px}.auth-content{padding:10px 12px 24px}}
+
+
+/* DAGA AUTH V5 — crop the baked home-page prompt and widen the hero artwork */
+.auth-hero{
+  background-size:106% auto!important;
+  background-position:center top!important;
+}
+@media(max-width:420px){
+  .auth-hero{
+    height:71vw!important;
+    max-height:310px!important;
+    background-size:106% auto!important;
+    background-position:center top!important;
+  }
+}
