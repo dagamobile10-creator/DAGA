@@ -196,3 +196,36 @@ body{
     border-radius:36px!important;
   }
 }
+
+
+/* DAGA FINAL SHARED FRAME — same single perimeter on all four role login screens.
+   The shell clips every child; the hero artwork cannot cross the gold frame. */
+.auth-shell{
+  width:min(calc(100vw - 20px),540px)!important;
+  max-width:540px!important;
+  min-height:calc(100svh - 28px)!important;
+  margin:10px auto 18px!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  position:relative!important;
+  overflow:hidden!important;
+  border:6px solid #e9bd5b!important;
+  border-radius:36px!important;
+  background:#030303!important;
+  box-shadow:0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34),inset 0 0 18px rgba(255,226,147,.24)!important;
+  isolation:isolate!important;
+}
+.auth-shell:before{display:none!important;content:none!important}
+.auth-hero{
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+  border:0!important;outline:0!important;
+  clip-path:inset(0 round 30px 30px 0 0)!important;
+  border-radius:30px 30px 0 0!important;
+  background-clip:padding-box!important;
+}
+.auth-content{width:100%!important;max-width:100%!important;min-width:0!important}
+.auth-hero-art{max-width:100%!important}
+@media(max-width:420px){
+ .auth-shell{width:calc(100vw - 20px)!important;margin:10px auto 18px!important;border-width:6px!important;border-radius:36px!important}
+ .auth-hero{border-radius:30px 30px 0 0!important}
+}
