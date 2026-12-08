@@ -86,17 +86,48 @@ body{
 }
 
 
-/* DAGA AUTH FIX — use the clean shared poster asset; remove stray hero overlays */
+/* DAGA AUTH V7 — restore clear MH portrait and DAGA brand on all four login screens */
 .auth-hero{
-  background-image:url("/DAGA/assets/owner-login-poster.webp")!important;
-  background-repeat:no-repeat!important;
-  background-position:center top!important;
+  background-image:none!important;
+  background-color:#030303!important;
+  height:clamp(300px,78vw,420px)!important;
+  max-height:420px!important;
 }
-.auth-hero::before,
-.auth-hero::after{
-  content:none!important;
-  display:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  filter:none!important;
+.auth-hero::before,.auth-hero::after{display:none!important;content:none!important}
+.auth-hero-art{
+  display:block!important;
+  position:absolute!important;
+  z-index:1!important;
+  left:0!important;
+  right:auto!important;
+  bottom:0!important;
+  top:0!important;
+  width:72%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+}
+.auth-brand{
+  display:flex!important;
+  position:absolute!important;
+  z-index:3!important;
+  right:4%!important;
+  top:19%!important;
+  width:29%!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  color:#ffdf78!important;
+  text-align:center!important;
+  line-height:1.1!important;
+  text-shadow:0 0 12px rgba(255,190,45,.65)!important;
+}
+.auth-brand img{display:block!important;width:min(100%,92px)!important;height:auto!important;object-fit:contain!important}
+.auth-brand strong{display:block!important;font-size:clamp(21px,6vw,34px)!important;font-weight:900!important}
+.auth-brand span{display:block!important;font-size:clamp(15px,4vw,23px)!important;font-weight:900!important;letter-spacing:1px!important}
+@media(max-width:420px){
+  .auth-hero{height:78vw!important;max-height:340px!important}
+  .auth-hero-art{width:72%!important}
+  .auth-brand{top:18%!important;right:3%!important;width:30%!important}
 }
