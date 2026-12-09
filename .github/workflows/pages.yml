@@ -205,7 +205,7 @@ jobs:
               nav = re.search(r'<nav id="daga-global-navigation"[^>]*>(.*?)</nav>', data, re.I | re.S)
               if not nav:
                   raise SystemExit(f"{name}: shared navigation missing")
-              hrefs = re.findall(r'<a\\b[^>]*href=["\\']([^"\\']+)["\\']', nav.group(1), re.I)
+              hrefs = re.findall(r"""<a\b[^>]*href=["']([^"']+)["']""", nav.group(1), re.I)
               if hrefs != canonical:
                   raise SystemExit(f"{name}: shared navigation differs: {hrefs}")
           print("All navigable interfaces use the canonical shared navigation; the designed home screen retains its image-only entry points.")
