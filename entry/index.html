@@ -12,7 +12,7 @@ body{display:flex;justify-content:center;align-items:flex-start}
 .stage{position:relative;width:min(calc(100vw - 20px),540px);margin:10px auto 18px;line-height:0;background:#030303;border:0;border-radius:36px;overflow:visible;isolation:isolate}
 .stage:after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border:6px solid #e9bd5b;border-radius:36px;box-shadow:inset 0 0 18px rgba(255,226,147,.24),0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34)}
 
-.poster-wrap{display:block;position:relative;z-index:2;width:100%;overflow:hidden;border-radius:30px;line-height:0}.poster{position:relative;inset:auto;display:block;width:100%;height:auto;object-fit:contain;transform:none;transform-origin:center top}.hit-layer{position:absolute;z-index:10;top:0;left:0;width:100%;height:100%;line-height:normal}
+.poster-wrap{display:block;position:relative;z-index:2;width:100%;aspect-ratio:9/16;overflow:hidden;border-radius:30px;line-height:0}.poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;transform:none;transform-origin:center top}.hit-layer{position:absolute;z-index:10;top:0;left:0;width:100%;height:100%;line-height:normal}
 .hit{position:absolute;display:block;left:7.48%;width:84.84%;height:7.50%;border-radius:28px;outline:0;background:transparent;line-height:normal;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:rgba(255,210,90,.22)}
 .hit:focus-visible{outline:3px solid #fff2a8;outline-offset:2px}
 .owner{top:54.32%}
