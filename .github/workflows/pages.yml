@@ -197,13 +197,18 @@ jobs:
           ]
           for name in pages:
               data = (root / name).read_text(encoding="utf-8")
+              # The designed home screen intentionally has no injected text navigation.
+              # Its visible image hotspots are the entry points; hidden canonical destinations
+              # are checked separately above and all local targets are audited below.
+              if 'data-daga-no-global-nav="true"' in data:
+                  continue
               nav = re.search(r'<nav id="daga-global-navigation"[^>]*>(.*?)</nav>', data, re.I | re.S)
               if not nav:
                   raise SystemExit(f"{name}: shared navigation missing")
-              hrefs = re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\']', nav.group(1), re.I)
+              hrefs = re.findall(r'<a\\b[^>]*href=["\\']([^"\\']+)["\\']', nav.group(1), re.I)
               if hrefs != canonical:
                   raise SystemExit(f"{name}: shared navigation differs: {hrefs}")
-          print("All five published interfaces use the same canonical navigation source and destinations.")
+          print("All navigable interfaces use the canonical shared navigation; the designed home screen retains its image-only entry points.")
 
           # Audit every generated HTML page, not only the five main entry points.
           from html.parser import HTMLParser
