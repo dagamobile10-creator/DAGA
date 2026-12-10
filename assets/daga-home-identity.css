@@ -12,16 +12,8 @@ html body .auth-shell .auth-hero{
   background-position:center top!important;
   background-size:100% auto!important;
 }
-/* Restore the approved foreground portrait and brand lockup on every login screen. */
-html body .auth-shell .auth-hero{background-image:none!important}
-html body .auth-shell .auth-hero>.auth-hero-art{
- display:block!important;visibility:visible!important;opacity:1!important;
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- object-fit:cover!important;object-position:center 16%!important;z-index:1!important;
-}
-html body .auth-shell .auth-hero>.auth-brand{
- display:flex!important;visibility:visible!important;opacity:1!important;z-index:8!important;
-}
+html body .auth-shell .auth-hero>.auth-hero-art,
+html body .auth-shell .auth-hero>.auth-brand{display:none!important}
 @media(min-width:700px){
  html body .auth-shell .auth-hero{height:min(61.25vw,331px)!important}
 }
