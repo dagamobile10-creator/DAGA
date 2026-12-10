@@ -1,8 +1,8 @@
 /* Exact approved main-page artwork, cropped at the approved elbow line. No redesign or new assets. */
 html body .auth-shell .auth-hero{
   box-sizing:border-box!important;
-  height:clamp(210px,61.25vw,331px)!important;
-  max-height:331px!important;
+  height:71vw!important;
+  max-height:none!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
   position:relative!important;
@@ -15,5 +15,5 @@ html body .auth-shell .auth-hero{
 html body .auth-shell .auth-hero>.auth-hero-art,
 html body .auth-shell .auth-hero>.auth-brand{display:none!important}
 @media(min-width:700px){
- html body .auth-shell .auth-hero{height:min(61.25vw,331px)!important}
+ html body .auth-shell .auth-hero{height:71vw!important}
 }
