@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="index,follow"><meta name="theme-color" content="#111"><title>DAGA | ضجّة</title><link rel="stylesheet" href="/DAGA/auth/auth.css"><style>
 /* QR gateway uses the same approved DAGA login shell and typography. */
+/* QR gateway: explicitly restore the same MH portrait and DAGA brand lockup used by login pages. */
+.auth-shell .auth-hero{position:relative!important;overflow:hidden!important}
+.auth-shell .auth-hero .auth-hero-art{display:block!important;position:absolute!important;z-index:1!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 16%!important}
+.auth-shell .auth-hero .auth-brand{display:flex!important;position:absolute!important;z-index:3!important;top:14px!important;left:50%!important;transform:translateX(-50%)!important;align-items:center!important;justify-content:center!important;gap:7px!important;color:#f1d58f!important;text-align:center!important;filter:drop-shadow(0 2px 8px #000)!important}
+.auth-shell .auth-hero .auth-brand img{display:block!important;width:42px!important;height:42px!important;object-fit:contain!important}
+.auth-shell .auth-hero .auth-brand strong{font-size:clamp(23px,5vw,30px)!important;font-weight:900!important}
+.auth-shell .auth-hero .auth-brand span{font-size:13px!important;font-weight:800!important;letter-spacing:2px!important}
+
 .qr-subtitle{text-align:center;color:#fff8e8;font-size:14px;line-height:1.85;margin:0 0 15px}
 .qr-actions{display:grid;gap:10px;margin:15px 0 17px}
 .qr-actions .btn{min-height:58px;font-size:17px}
