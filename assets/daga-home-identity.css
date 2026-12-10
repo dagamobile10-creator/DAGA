@@ -12,8 +12,7 @@ html body .auth-shell .auth-hero{
   background-position:center top!important;
   background-size:100% auto!important;
 }
-html body .auth-shell .auth-hero>.auth-hero-art,
-html body .auth-shell .auth-hero>.auth-brand{display:none!important}
+/* Keep the approved foreground MH artwork and DAGA brand visible. */
 @media(min-width:700px){
  html body .auth-shell .auth-hero{height:71vw!important}
 }
