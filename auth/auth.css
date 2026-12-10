@@ -229,3 +229,58 @@ body{
  .auth-shell{width:calc(100vw - 20px)!important;margin:10px auto 18px!important;border-width:6px!important;border-radius:36px!important}
  .auth-hero{border-radius:30px 30px 0 0!important}
 }
+
+
+/* DAGA LOGIN IDENTITY — match the official QR gateway gold/black visual language.
+   Visual-only skin: preserve every existing page layout, asset, field, action and role. */
+:root{
+  --gold:#e0bb65;
+  --gold-light:#f1d58f;
+  --gold-deep:#9d793a;
+  --ink:#090908;
+  --panel:#17140e;
+  --cream:#fff8e8;
+}
+html{background:#080807!important}
+body{
+  background:
+    radial-gradient(ellipse at 52% 5%,rgba(116,79,18,.34) 0,rgba(71,49,12,.22) 22%,transparent 58%),
+    linear-gradient(145deg,#080807 0%,#171207 52%,#080807 100%)!important;
+  color:#f4ead8!important;
+}
+.auth-shell{
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(123,88,28,.18),transparent 58%),
+    linear-gradient(145deg,#191711,#0c0c0b 75%)!important;
+  border-color:#c79b49!important;
+  box-shadow:0 0 10px rgba(207,159,62,.25),0 0 28px rgba(207,159,62,.12),inset 0 0 24px rgba(188,141,51,.045)!important;
+}
+.auth-shell:before{
+  border-color:rgba(224,187,101,.78)!important;
+  box-shadow:0 0 14px rgba(207,159,62,.22),inset 0 0 20px rgba(188,141,51,.045)!important;
+}
+.auth-hero{
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(116,79,18,.3),transparent 58%),
+    linear-gradient(145deg,#171207,#080807 72%)!important;
+}
+.role-heading h1,.role-icon{color:#f1d58f!important}
+.role-heading h1{text-shadow:0 0 14px rgba(222,174,65,.38)!important}
+.role-subtitle{color:#f4ead8!important}
+.field input{
+  color:#fff8e8!important;
+  background:linear-gradient(110deg,#111,#191713)!important;
+  border-color:#c79b49!important;
+  box-shadow:inset 0 0 14px rgba(188,141,51,.035),0 0 10px rgba(207,159,62,.08)!important;
+}
+.btn:not(.secondary),button:not(.secondary){
+  background:linear-gradient(110deg,#f2d78e,#c99a3f 55%,#e6bf6c)!important;
+  border-color:#f3d98f!important;
+  color:#1a1205!important;
+  box-shadow:0 0 14px rgba(222,174,65,.22)!important;
+}
+.btn.secondary,button.secondary,.action-row .btn.secondary{
+  background:linear-gradient(145deg,#282114,#11100b)!important;
+  border-color:#806536!important;
+  color:#f4e4bf!important;
+}
