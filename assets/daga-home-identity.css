@@ -4,7 +4,7 @@ html body .auth-shell .auth-hero{
   position:relative!important;
   display:block!important;
   width:100%!important;
-  height:clamp(360px,85vw,575px)!important;
+  height:clamp(470px,85vw,575px)!important;
   max-height:575px!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
