@@ -32,5 +32,4 @@ html body .auth-shell .auth-hero::after{
     linear-gradient(to bottom, rgba(5,5,4,.98) 0 12px, transparent 12px) 0 0 / 100% 100% no-repeat,
     linear-gradient(to right, rgba(5,5,4,.98) 0 15px, transparent 15px) 0 0 / 100% 100% no-repeat,
     linear-gradient(to left, rgba(5,5,4,.98) 0 15px, transparent 15px) 0 0 / 100% 100% no-repeat;
-  clip-path:polygon(0 0,100% 0,100% 100%,97.2% 100%,97.2% 3%,2.8% 3%,2.8% 100%,0 100%);
 }
