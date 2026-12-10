@@ -86,146 +86,86 @@ body{
 }
 
 
-
-/* DAGA FIVE-SCREEN FRAME V2 — identical wide, illuminated perimeter and top spacing */
-body{
-  width:min(calc(100% - 20px),540px)!important;
-  max-width:540px!important;
-  min-height:calc(100svh - 28px)!important;
-  margin:10px auto 18px!important;
-  padding:0!important;
-  border:6px solid #e9bd5b!important;
-  border-radius:36px!important;
-  overflow-x:hidden!important;
-  background:#030303!important;
-  box-shadow:0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34),inset 0 0 18px rgba(255,226,147,.24)!important;
-  position:relative!important;
-  isolation:isolate!important;
-}
-.auth-shell{
-  width:100%!important;
-  max-width:none!important;
-  min-height:calc(100svh - 40px)!important;
-  margin:0!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  overflow:hidden!important;
-}
-.auth-shell:before{display:none!important;content:none!important}
-.auth-hero{border:0!important;outline:0!important}
-@media(max-width:420px){
-  body{width:calc(100% - 20px)!important;margin:10px auto 18px!important;border-radius:30px!important}
-  .auth-shell{min-height:calc(100svh - 40px)!important}
-}
-
-
-/* DAGA FRAME SEAM FIX — crop the portrait's baked-in inner frame.
-   Keep the single shared outer gold frame; do not alter portrait/logo content. */
-.auth-hero{overflow:hidden!important}
-.auth-hero-art{
-  transform:scale(1.07)!important;
-  transform-origin:center center!important;
-}
-
-/* DAGA FRAME FINAL — use the home portal's single outer frame on all four login screens.
-   Crop only the duplicate frame baked into the hero artwork; keep the artwork and controls intact. */
+/* DAGA AUTH V7 — restore clear MH portrait and DAGA brand on all four login screens */
 .auth-hero{
-  background-size:116% auto!important;
-  background-position:center -18px!important;
+  background-image:none!important;
+  background-color:#030303!important;
+  height:clamp(300px,78vw,420px)!important;
+  max-height:420px!important;
 }
-@media(max-width:420px){
-  .auth-hero{
-    background-size:116% auto!important;
-    background-position:center -16px!important;
-  }
-}
-
-/* DAGA ONE-FRAME SYSTEM — exact perimeter geometry used by entry/.stage.
-   The frame belongs to the content shell (not the body), so all four login
-   pages share one continuous outline from top to bottom. */
-html,body{
-  width:100%!important;
-  min-height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  background:#030303!important;
-}
-body{
+.auth-hero::before,.auth-hero::after{display:none!important;content:none!important}
+.auth-hero-art{
   display:block!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  overflow-x:hidden!important;
+  position:absolute!important;
+  z-index:1!important;
+  left:0!important;
+  right:auto!important;
+  bottom:0!important;
+  top:0!important;
+  width:72%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
 }
-.auth-shell{
-  box-sizing:border-box!important;
-  width:min(calc(100vw - 20px),540px)!important;
-  max-width:540px!important;
-  min-height:calc(100svh - 28px)!important;
-  margin:10px auto 18px!important;
-  padding:0!important;
-  position:relative!important;
-  overflow:hidden!important;
-  border:6px solid #e9bd5b!important;
-  border-radius:36px!important;
-  background:#030303!important;
-  box-shadow:0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34),inset 0 0 18px rgba(255,226,147,.24)!important;
-  isolation:isolate!important;
+.auth-brand{
+  display:flex!important;
+  position:absolute!important;
+  z-index:3!important;
+  right:4%!important;
+  top:19%!important;
+  width:29%!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  color:#ffdf78!important;
+  text-align:center!important;
+  line-height:1.1!important;
+  text-shadow:0 0 12px rgba(255,190,45,.65)!important;
 }
-.auth-shell:before{
-  display:none!important;
-  content:none!important;
-}
-.auth-hero{
-  border:0!important;
-  outline:0!important;
-  overflow:hidden!important;
-}
-/* Hide the poster's own inset border inside the shared outer frame. */
-.auth-hero-art{
-  transform:scale(1.14)!important;
-  transform-origin:center 42%!important;
-}
+.auth-brand img{display:block!important;width:min(100%,92px)!important;height:auto!important;object-fit:contain!important}
+.auth-brand strong{display:block!important;font-size:clamp(21px,6vw,34px)!important;font-weight:900!important}
+.auth-brand span{display:block!important;font-size:clamp(15px,4vw,23px)!important;font-weight:900!important;letter-spacing:1px!important}
 @media(max-width:420px){
-  .auth-shell{
-    width:calc(100vw - 20px)!important;
-    min-height:calc(100svh - 28px)!important;
-    margin:10px auto 18px!important;
-    border-width:6px!important;
-    border-radius:36px!important;
-  }
+  .auth-hero{height:78vw!important;max-height:340px!important}
+  .auth-hero-art{width:72%!important}
+  .auth-brand{top:18%!important;right:3%!important;width:30%!important}
 }
 
 
-/* DAGA FINAL SHARED FRAME — same single perimeter on all four role login screens.
-   The shell clips every child; the hero artwork cannot cross the gold frame. */
+/* DAGA LOGIN PALETTE — home portal gold/black tones only; preserve hero artwork and layout. */
 .auth-shell{
-  width:min(calc(100vw - 20px),540px)!important;
-  max-width:540px!important;
-  min-height:calc(100svh - 28px)!important;
-  margin:10px auto 18px!important;
-  padding:0!important;
-  box-sizing:border-box!important;
-  position:relative!important;
-  overflow:hidden!important;
-  border:6px solid #e9bd5b!important;
-  border-radius:36px!important;
-  background:#030303!important;
-  box-shadow:0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34),inset 0 0 18px rgba(255,226,147,.24)!important;
-  isolation:isolate!important;
+  background-color:#030303!important;
+  box-shadow:0 0 12px rgba(255,205,83,.95),0 0 30px rgba(255,184,35,.62),0 0 48px rgba(226,153,25,.32),inset 0 0 18px rgba(255,224,145,.20)!important;
 }
-.auth-shell:before{display:none!important;content:none!important}
-.auth-hero{
-  width:100%!important;max-width:100%!important;overflow:hidden!important;
-  border:0!important;outline:0!important;
-  clip-path:inset(0 round 30px 30px 0 0)!important;
-  border-radius:30px 30px 0 0!important;
-  background-clip:padding-box!important;
+.role-heading h1{
+  color:#ffe7a0!important;
+  text-shadow:0 0 8px rgba(255,221,125,.85),0 0 18px rgba(255,177,31,.58)!important;
 }
-.auth-content{width:100%!important;max-width:100%!important;min-width:0!important}
-.auth-hero-art{max-width:100%!important}
-@media(max-width:420px){
- .auth-shell{width:calc(100vw - 20px)!important;margin:10px auto 18px!important;border-width:6px!important;border-radius:36px!important}
- .auth-hero{border-radius:30px 30px 0 0!important}
+.role-icon,.field-icon,.btn-icon{
+  color:#ffd45b!important;
+  filter:drop-shadow(0 0 5px rgba(255,193,53,.72))!important;
 }
+.role-subtitle{color:#fff6df!important}
+.field input{
+  border-color:#f3c34f!important;
+  box-shadow:0 0 11px rgba(255,190,45,.36),inset 0 0 16px rgba(205,139,25,.12)!important;
+}
+.field input:focus{
+  border-color:#fff0a6!important;
+  box-shadow:0 0 0 2px rgba(255,229,157,.20),0 0 18px rgba(255,191,54,.62)!important;
+}
+.btn-primary{
+  border-color:#fff0a6!important;
+  background:linear-gradient(105deg,#fff2b2 0%,#ffd45b 36%,#f6b91f 72%,#e9a710 100%)!important;
+  box-shadow:0 0 12px rgba(255,209,91,.72),0 0 24px rgba(255,174,24,.32),inset 0 1px 0 #fffbe2!important;
+}
+.btn-secondary{
+  border-color:#e8bb4d!important;
+  box-shadow:0 0 11px rgba(255,190,49,.34),0 0 20px rgba(255,165,25,.13)!important;
+}
+.support-label{
+  border-color:#e9bd5b!important;
+  box-shadow:0 0 10px rgba(255,190,49,.36),0 0 18px rgba(255,165,25,.14)!important;
+}
+
