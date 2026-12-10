@@ -4,8 +4,8 @@ html body .auth-shell .auth-hero{
   position:relative!important;
   display:block!important;
   width:100%!important;
-  height:clamp(420px,108vw,520px)!important;
-  max-height:520px!important;
+  height:clamp(340px,92vw,390px)!important;
+  max-height:390px!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
   margin:0!important;
@@ -24,5 +24,5 @@ html body .auth-shell .auth-hero>.auth-brand{
   content:none!important;
 }
 @media(min-width:700px){
-  html body .auth-shell .auth-hero{height:min(108vw,520px)!important}
+  html body .auth-shell .auth-hero{height:390px!important}
 }
