@@ -1432,11 +1432,12 @@ body.daga-owner-dashboard-active main{margin-top:0!important;padding-top:8px!imp
 body.daga-owner-dashboard-active #dashboard{display:block!important;margin-top:0!important}
 body.daga-owner-dashboard-active #dashboard>.card:first-child{margin-top:0!important}
 
-/* Strong override for the original owner-login layout rules after authentication. */
-body.daga-auth-owner.daga-owner-dashboard-active #login.owner-login-live,
-body.daga-auth-owner.daga-owner-dashboard-active #login,
+/* Authenticated view: override the high-specificity login display rule itself. */
+body.daga-auth-owner.daga-owner-dashboard-active #login.owner-login-live.hidden,
+body.daga-auth-owner.daga-owner-dashboard-active #login.hidden,
 body.daga-auth-owner.daga-owner-dashboard-active #daga-shared-hero,
 body.daga-auth-owner.daga-owner-dashboard-active > header,
+body.daga-auth-owner.daga-owner-dashboard-active #notice,
 body.daga-auth-owner.daga-owner-dashboard-active .daga-wa-support{display:none!important}
 body.daga-auth-owner.daga-owner-dashboard-active #dashboard.hidden{display:block!important}
 </style>
