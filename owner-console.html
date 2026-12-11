@@ -1078,7 +1078,12 @@ body.daga-auth-screen .daga-auth-brand small{margin:0!important;font-size:13px!i
 
 
 
-</body>
+<script id="daga-owner-login-bridge">
+(()=>{try{const raw=sessionStorage.getItem('dagaOwnerPendingLogin');if(!raw)return;sessionStorage.removeItem('dagaOwnerPendingLogin');const p=JSON.parse(raw);if(!p||Date.now()-p.createdAt>120000||!p.email||!p.password)return;
+const email=document.getElementById('identifier'),password=document.getElementById('password'),form=document.getElementById('loginForm');
+if(!email||!password||!form)return;email.value=p.email;password.value=p.password;form.requestSubmit();
+}catch(e){sessionStorage.removeItem('dagaOwnerPendingLogin');console.error('DAGA owner login bridge failed',e);}})();
+</script></body>
 </html>
 
 <style id="daga-owner-login-real-ui-final-20261207">
