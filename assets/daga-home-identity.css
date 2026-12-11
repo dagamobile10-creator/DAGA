@@ -75,3 +75,16 @@ html body .auth-shell .auth-hero{
     background-position:center -16px!important;
   }
 }
+
+
+/* DAGA HERO CAP — keep MH visible through the watch; hide the gateway's next-section headline. */
+html body .auth-shell .auth-hero{
+  height:clamp(340px,85vw,580px)!important;
+  max-height:580px!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    height:85vw!important;
+    max-height:580px!important;
+  }
+}
