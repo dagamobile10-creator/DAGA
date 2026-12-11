@@ -1084,7 +1084,10 @@ body.daga-auth-screen .daga-auth-brand small{margin:0!important;font-size:13px!i
 const email=document.getElementById('identifier'),password=document.getElementById('password'),form=document.getElementById('loginForm');
 if(!email||!password||!form)return;email.value=p.email;password.value=p.password;form.requestSubmit();
 }catch(e){sessionStorage.removeItem('dagaOwnerPendingLogin');console.error('DAGA owner login bridge failed',e);}})();
-</script></body>
+</script><script>
+(()=>{const apply=()=>{const h=document.querySelector('#dashboard .card h1');if(h)h.textContent='إدارة ضجه';};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();})();
+</script>
+</body>
 </html>
 
 <style id="daga-owner-login-real-ui-final-20261207">
