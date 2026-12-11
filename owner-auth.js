@@ -5,10 +5,15 @@ const PBKDF2_ITERATIONS = 100000; // Cloudflare Workers Web Crypto supports at m
 
 export async function handleOwnerAuth(request, env, url) {
   const routes = new Set([
-    "/owner/bootstrap/start", "/owner/bootstrap/verify",
+    "/owner/bootstrap/start", "/owner/bootstrap/verify", "/owner/auth/diagnostics",
     "/owner/auth/login", "/owner/auth/me", "/owner/auth/logout", "/owner/recovery/start", "/owner/recovery/complete"
   ]);
   if (!routes.has(url.pathname)) return null;
+  if (url.pathname === "/owner/auth/diagnostics" && request.method === "GET") {
+    let dbBound=!!env.DAGA_APP_DB, pepperConfigured=!!env.DAGA_OTP_PEPPER, dbQueryOk=false, ownerProvisioned=false;
+    if(dbBound){try{const row=await env.DAGA_APP_DB.prepare("SELECT singleton_id FROM daga_program_owner WHERE singleton_id=1").first();dbQueryOk=true;ownerProvisioned=!!row;}catch(e){console.error("owner_auth_diagnostic_db",e instanceof Error?e.message:"db_error");}}
+    return json(env,{ok:dbBound&&pepperConfigured&&dbQueryOk,databaseBound:dbBound,databaseQueryOk:dbQueryOk,otpPepperConfigured:pepperConfigured,ownerProvisioned});
+  }
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(env) });
   if (url.pathname.endsWith("/me") && request.method === "GET") return ownerMe(request, env);
   if (url.pathname.endsWith("/logout") && request.method === "POST") return ownerLogout(request, env);
