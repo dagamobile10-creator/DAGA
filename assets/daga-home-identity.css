@@ -58,3 +58,20 @@ html body .auth-shell .auth-content{
     background-position:center -16px!important;
   }
 }
+
+
+/* DAGA HERO FRAMING — show MH fully through the wristwatch on every auth screen. */
+html body .auth-shell .auth-hero{
+  height:clamp(340px,88vw,600px)!important;
+  max-height:600px!important;
+  background-size:116% auto!important;
+  background-position:center -18px!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    height:88vw!important;
+    max-height:600px!important;
+    background-size:116% auto!important;
+    background-position:center -16px!important;
+  }
+}
