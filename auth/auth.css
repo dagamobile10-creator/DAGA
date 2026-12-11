@@ -350,6 +350,10 @@ body{
 
 
 
+
+/* Approved subtle circular gold halo for WhatsApp on every login interface. */
+.whatsapp{border:2px solid #d8b65c!important;box-shadow:0 0 0 2px rgba(242,211,133,.22),0 0 10px rgba(230,184,75,.65),0 3px 14px #0008!important;animation:none!important}
+.whatsapp svg{filter:drop-shadow(0 0 2px rgba(255,236,183,.55))}
 /* DAGA — one floating WhatsApp icon across all destination screens. */
 .support-row{
   position:fixed!important;
