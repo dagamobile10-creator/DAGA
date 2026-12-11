@@ -17,3 +17,44 @@ html body .auth-shell .auth-hero>.auth-brand{display:none!important}
 @media(min-width:700px){
  html body .auth-shell .auth-hero{height:min(61.25vw,331px)!important}
 }
+
+
+/* DAGA FIX — match the gateway viewport geometry; keep the approved artwork intact. */
+html,body{
+  width:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow-x:hidden!important;
+  background:#030303!important;
+}
+html body .auth-shell{
+  box-sizing:border-box!important;
+  width:min(100vw,540px)!important;
+  max-width:540px!important;
+  min-height:100svh!important;
+  margin:0 auto!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+html body .auth-shell .auth-hero{
+  width:100%!important;
+  height:clamp(210px,61.25vw,331px)!important;
+  max-height:331px!important;
+  background-size:116% auto!important;
+  background-position:center -18px!important;
+  border:0!important;
+  border-radius:0!important;
+}
+html body .auth-shell .auth-content{
+  width:100%!important;
+  max-width:none!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    background-size:116% auto!important;
+    background-position:center -16px!important;
+  }
+}
