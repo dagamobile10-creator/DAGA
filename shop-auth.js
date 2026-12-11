@@ -128,7 +128,7 @@ async function login(request,env,db){
   if(!validEmail(email)||password.length>128)return json(env,{error:"invalid_credentials"},401);
   if(!await rateLimit(db,env,"shop-login:"+email+":"+(request.headers.get("CF-Connecting-IP")||"unknown"),8,900))return json(env,{error:"rate_limited"},429);
   const now=new Date().toISOString();
-  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' AND a.status='approved' AND s.status='approved' AND s.owner_list_removed_at IS NULL AND EXISTS (SELECT 1 FROM daga_entitlements e WHERE (e.store_id=s.id OR (e.store_id IS NULL AND e.account_id=a.id)) AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>?) LIMIT 1").bind(email,now,now).first();
+  const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,a.store_id,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_account_credentials c ON c.account_id=a.id JOIN daga_stores s ON s.id=a.store_id AND s.owner_account_id=a.id WHERE lower(a.email)=? AND a.role='store_owner' AND a.status='approved' AND s.status='approved' AND s.owner_list_removed_at IS NULL LIMIT 1").bind(email).first();
   if(!account)return json(env,{error:"invalid_credentials"},401);
   const attempt=await passwordHash(password,account.password_salt,Number(account.password_iterations)||ITERATIONS);
   if(!same(attempt,account.password_hash))return json(env,{error:"invalid_credentials"},401);
@@ -198,13 +198,13 @@ async function me(request,env,db){
   // The store subscription belongs to the company, not to each individual
   // manager/employee account. Team members inherit the company's active plan.
   const entitlement=await db.prepare("SELECT e.id,p.name,p.features_json FROM daga_entitlements e LEFT JOIN daga_plan_orders o ON o.id=e.order_id LEFT JOIN daga_plans p ON p.id=o.plan_id WHERE (e.store_id=? OR (e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?))) AND e.service='store' AND e.status='active' AND e.starts_at<=? AND e.expires_at>? ORDER BY e.starts_at DESC,e.created_at DESC LIMIT 1").bind(store.id,store.id,now,now).first();
-  if(!entitlement&&!account.programOwnerPreview)return json(env,{error:"company_subscription_inactive"},403);
+  if(!entitlement&&!account.programOwnerPreview&&account.role!=="store_owner")return json(env,{error:"company_subscription_inactive"},403);
   const liveWordBalance=await db.prepare("SELECT COALESCE(SUM(CASE WHEN event_type IN ('credit','adjustment','refund') THEN words ELSE -words END),0) AS remaining FROM daga_live_word_ledger WHERE store_id=?").bind(store.id).first();
   const liveEntitlement=await db.prepare("SELECT id FROM daga_entitlements WHERE store_id=? AND service='live_daga' AND status='active' AND starts_at<=? AND expires_at>? ORDER BY starts_at DESC,created_at DESC LIMIT 1").bind(store.id,now,now).first();
   let features={};try{features=JSON.parse(entitlement?.features_json||"{}");if(!features||typeof features!=="object"||Array.isArray(features))features={};}catch(_){}
   const ownerPreview=account.programOwnerPreview===true;
   const storeEnabled=Boolean(entitlement)||ownerPreview;
-  const company={id:store.id,publicId:store.public_id,displayName:store.display_name,role:account.role,permissions,ledgerEnabled:storeEnabled,smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
+  const company={id:store.id,publicId:store.public_id,displayName:store.display_name,role:account.role,permissions,ledgerEnabled:storeEnabled,subscriptionActive:Boolean(entitlement)||ownerPreview,subscriptionStatus:storeEnabled?"active":"expired_or_missing",smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
   const publicAccount={id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email),publicId:store.public_id};
   return json(env,{ok:true,account:publicAccount,companies:[company],shops:[company]});
 }
