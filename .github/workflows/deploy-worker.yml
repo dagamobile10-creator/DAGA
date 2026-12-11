@@ -98,7 +98,7 @@ jobs:
           echo "$meta" | jq -e '.success == true' >/dev/null
           DB_NAME="$(echo "$meta" | jq -r '.result.name')"
           test -n "$DB_NAME" && test "$DB_NAME" != "null"
-          printf '\n[[d1_databases]]\nbinding = "DAGA_APP_DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\nmigrations_dir = "prod-migrations"\n' "$DB_NAME" "$DB_ID" >> wrangler.toml
+          test "$DB_NAME" = "daga-app-staging" || { echo "::error::Unexpected D1 database name"; exit 1; }
           mkdir -p prod-migrations
           for file in migrations/*.sql; do
             grep -v '^[[:space:]]*PRAGMA foreign_keys' "$file" > "prod-migrations/$(basename "$file")"
@@ -160,6 +160,20 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+      - name: Verify deployed owner-auth D1 binding
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          settings="$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/daga-voice/settings")"
+          echo "$settings" | jq -e '.success == true' >/dev/null
+          echo "$settings" | jq -e '.result.bindings[]? | select(.name == "DAGA_APP_DB" and .type == "d1")' >/dev/null || { echo "::error::DAGA_APP_DB D1 binding is missing from deployed Worker settings"; exit 1; }
+          echo "Deployed Worker has DAGA_APP_DB D1 binding."
+          health="$(curl -fsS "https://daga-voice.dagamobile10.workers.dev/owner/auth/diagnostics")"
+          echo "$health" | jq '{ok,databaseBound,databaseQueryOk,otpPepperConfigured,ownerProvisioned}'
+          echo "$health" | jq -e '.databaseBound == true and .databaseQueryOk == true and .otpPepperConfigured == true' >/dev/null || { echo "::error::Owner auth runtime is not ready"; exit 1; }
 
       - name: Restore recovered LiveAvatar key as a Worker secret
         if: env.LIVEAVATAR_RECOVERED_KEY != ''
