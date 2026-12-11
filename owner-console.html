@@ -1440,4 +1440,34 @@ body.daga-auth-owner.daga-owner-dashboard-active > header,
 body.daga-auth-owner.daga-owner-dashboard-active #notice,
 body.daga-auth-owner.daga-owner-dashboard-active .daga-wa-support{display:none!important}
 body.daga-auth-owner.daga-owner-dashboard-active #dashboard.hidden{display:block!important}
+
+/* Center the authenticated owner dashboard using normal block layout.
+   The login page's flex alignment and offsets must not affect this view. */
+body.daga-auth-owner.daga-owner-dashboard-active{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+}
+body.daga-auth-owner.daga-owner-dashboard-active>main{
+  display:block!important;
+  box-sizing:border-box!important;
+  width: min(620px, calc(100% - 32px))!important;
+  max-width:620px!important;
+  min-width:0!important;
+  margin:0 auto!important;
+  padding:8px 0 24px!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+}
+body.daga-auth-owner.daga-owner-dashboard-active #dashboard{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0 auto!important;
+}
 </style>
