@@ -78,3 +78,6 @@ body.daga-auth-screen input:not([type=checkbox]):not([type=radio]),body.daga-aut
 body.daga-auth-screen button,body.daga-auth-screen input[type=submit]{min-height:54px!important;border:1.5px solid #ffe79a!important;border-radius:17px!important;background:linear-gradient(105deg,#fff0a6,#e6a916)!important;color:#090704!important;font-weight:900!important;box-shadow:0 0 15px rgba(244,197,65,.32)!important}
 body.daga-auth-screen button.secondary,body.daga-auth-screen .secondary{background:linear-gradient(110deg,#080806,#171108)!important;color:#ffe79a!important;border:1.5px solid #e7bd5c!important}
 @media(max-width:420px){body.daga-auth-screen .daga-shared-hero{height:78vw!important;max-height:340px!important}body.daga-auth-screen>main,body.daga-auth-screen main,body.daga-auth-screen>.wrap,body.daga-auth-screen .wrap{padding:10px 12px 24px!important}}
+
+/* Unified subtle circular gold halo for floating WhatsApp support on internal screens. */
+.daga-wa-support{border:2px solid #d8b65c!important;outline:0!important;outline-offset:0!important;box-shadow:0 0 0 2px rgba(242,211,133,.22),0 0 10px rgba(230,184,75,.65),0 3px 14px #0008!important;filter:none!important}
