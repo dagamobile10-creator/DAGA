@@ -8,6 +8,8 @@ on:
     paths:
       - "worker.js"
       - "owner-auth.js"
+      - "migrations/**"
+      - "auth/owner.html"
       - "wrangler.toml"
       - "entry/index.html"
       - "go/index.html"
@@ -84,6 +86,41 @@ jobs:
           applied="$(curl -fsS -X POST "$endpoint/$db_id/query" -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" --data "$(jq -n --arg sql "$sql" '{sql:$sql}')")"
           echo "$applied" | jq -e '.success == true' >/dev/null
           echo "Persistent D1 memory database and table are ready."
+
+      - name: Bind and migrate DAGA account database
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          DB_ID="a4b15995-8ec7-4bb9-aa49-cf1bce9d7341"
+          meta="$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database/$DB_ID")"
+          echo "$meta" | jq -e '.success == true' >/dev/null
+          DB_NAME="$(echo "$meta" | jq -r '.result.name')"
+          test -n "$DB_NAME" && test "$DB_NAME" != "null"
+          printf '\n[[d1_databases]]\nbinding = "DAGA_APP_DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\nmigrations_dir = "prod-migrations"\n' "$DB_NAME" "$DB_ID" >> wrangler.toml
+          mkdir -p prod-migrations
+          for file in migrations/*.sql; do
+            grep -v '^[[:space:]]*PRAGMA foreign_keys' "$file" > "prod-migrations/$(basename "$file")"
+          done
+          npx --yes wrangler@3.90.0 d1 migrations apply "$DB_NAME" --remote --config wrangler.toml
+          echo "DAGA_APP_DB binding and migrations are ready."
+
+      - name: Configure owner authentication and email secrets
+        env:
+          DAGA_OTP_PEPPER: ${{ secrets.DAGA_OTP_PEPPER }}
+          DAGA_OWNER_BOOTSTRAP_TOKEN: ${{ secrets.DAGA_OWNER_BOOTSTRAP_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DAGA_EMAIL_FROM: ${{ secrets.DAGA_EMAIL_FROM }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          for name in DAGA_OTP_PEPPER DAGA_OWNER_BOOTSTRAP_TOKEN RESEND_API_KEY DAGA_EMAIL_FROM; do
+            if [ -z "${!name:-}" ]; then echo "::error::Missing required repository secret: $name"; exit 1; fi
+            printf '%s' "${!name}" | npx --yes wrangler@3.90.0 secret put "$name" --name daga-voice --config wrangler.toml
+          done
+          echo "Owner authentication and email secrets are configured."
 
       - name: Inspect LiveAvatar binding metadata without reading values
         env:
