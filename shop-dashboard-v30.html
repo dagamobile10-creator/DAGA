@@ -2216,12 +2216,16 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
 let bridgeConsumed=false;
 function consumeShopAuthBridge(){
  if(bridgeConsumed)return;
+ let raw='';
+ try{raw=sessionStorage.getItem('DAGA_SHOP_AUTH_BRIDGE')||''}catch(_){}
+ if(!raw){try{raw=localStorage.getItem('DAGA_SHOP_AUTH_BRIDGE')||''}catch(_){}}
+ if(!raw)return;
+ let bridge;
+ try{bridge=JSON.parse(raw)}catch(_){bridge=null}
+ try{sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE')}catch(_){}
+ try{localStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE')}catch(_){}
+ if(!bridge||typeof bridge.token!=='string'||!bridge.token||!Number.isFinite(bridge.createdAt)||Date.now()-bridge.createdAt>120000)return;
  try{
-  const raw=sessionStorage.getItem('DAGA_SHOP_AUTH_BRIDGE');
-  if(!raw)return;
-  const bridge=JSON.parse(raw);
-  sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE');
-  if(!bridge||typeof bridge.token!=='string'||!bridge.token||!Number.isFinite(bridge.createdAt)||Date.now()-bridge.createdAt>120000)return;
   if(bridge.ownerPreview===true&&(!Array.isArray(bridge.companyList)||bridge.companyList.length!==1||bridge.companyList[0].id!==bridge.companyId))return;
   if(bridge.companyId===undefined||bridge.companyId===null||String(bridge.companyId)==='')return;
   bridgeConsumed=true;
