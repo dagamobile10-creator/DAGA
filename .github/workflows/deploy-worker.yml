@@ -93,17 +93,26 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          DB_ID="a4b15995-8ec7-4bb9-aa49-cf1bce9d7341"
-          meta="$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database/$DB_ID")"
-          echo "$meta" | jq -e '.success == true' >/dev/null
-          DB_NAME="$(echo "$meta" | jq -r '.result.name')"
-          test -n "$DB_NAME" && test "$DB_NAME" != "null"
-          test "$DB_NAME" = "daga-app-staging" || { echo "::error::Unexpected D1 database name"; exit 1; }
+          endpoint="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/d1/database"
+          listing="$(curl -fsS -G -H "Authorization: Bearer $CF_API_TOKEN" --data-urlencode "name=daga-app-staging" "$endpoint")"
+          DB_ID="$(echo "$listing" | jq -r '.result[]? | select(.name=="daga-app-staging") | .uuid' | head -n1)"
+          test -n "$DB_ID" && test "$DB_ID" != "null" || { echo "::error::Could not find existing D1 database daga-app-staging"; exit 1; }
+          meta="$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$endpoint/$DB_ID")"
+          echo "$meta" | jq -e '.success == true and .result.name == "daga-app-staging"' >/dev/null
+          python3 - <<'PY'
+          import os,re
+          p='wrangler.toml'
+          s=open(p).read()
+          s=re.sub(r'(?m)^database_id\s*=\s*"[^"]+"$', 'database_id = "'+os.environ['DB_ID']+'"', s)
+          if 'binding = "DAGA_APP_DB"' not in s: raise SystemExit("DAGA_APP_DB binding missing from wrangler.toml")
+          open(p,'w').write(s)
+          PY
           mkdir -p prod-migrations
           for file in migrations/*.sql; do
             grep -v '^[[:space:]]*PRAGMA foreign_keys' "$file" > "prod-migrations/$(basename "$file")"
           done
-          npx --yes wrangler@3.90.0 d1 migrations apply "$DB_NAME" --remote --config wrangler.toml
+          sed -i 's#migrations_dir = "migrations"#migrations_dir = "prod-migrations"#' wrangler.toml
+          npx --yes wrangler@3.90.0 d1 migrations apply daga-app-staging --remote --config wrangler.toml
           echo "DAGA_APP_DB binding and migrations are ready."
 
       - name: Configure owner authentication and email secrets
