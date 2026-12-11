@@ -217,7 +217,8 @@ function constantTimeEqual(a, b) { const x = String(a), y = String(b); let diff 
 async function safeJson(request) { try { return await request.json(); } catch (_) { return null; } }
 function json(env, data, status = 200) { return new Response(JSON.stringify(data), { status, headers: cors(env, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }) }); }
 function cors(env, extra = {}) {
+  const officialPagesOrigin = "https://dagamobile10-creator.github.io";
   const allowed = String(env.DAGA_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  const origin = allowed.includes("*") ? "*" : allowed.length === 1 ? allowed[0] : allowed.includes("null") ? "null" : "";
+  const origin = allowed.includes("*") ? "*" : allowed.length === 1 ? allowed[0] : allowed.includes(officialPagesOrigin) ? officialPagesOrigin : allowed.includes("null") ? "null" : allowed.length === 0 ? officialPagesOrigin : "";
   return { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "600", "Vary": "Origin", ...extra };
 }
