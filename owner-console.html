@@ -764,7 +764,7 @@ function table(target,headers,rows){const el=$(target);if(!el){console.error('ow
 function cash(minor,currency){return (Number(minor||0)/100).toFixed(2)+' '+escapeHtml(currency||'EGP');}
 
 $('copyTeamInvite').addEventListener('click',async()=>{const value=$('teamInviteLink').value;if(!value)return;try{await navigator.clipboard.writeText(value);message('تم نسخ رابط الدعوة.','ok')}catch(_){$('teamInviteLink').select();document.execCommand('copy');message('تم نسخ رابط الدعوة.','ok')}});
-$('shareTeamInvite').addEventListener('click',async()=>{const value=$('teamInviteLink').value;if(!value)return;if(navigator.share){try{await navigator.share({title:'دعوة فريق إدارة ضجّة',url:value})}catch(_){}}else{$('teamInviteLink').select();message('انسخ رابط الدعوة وشاركه مع العضو فقط.','ok')}});
+$('shareTeamInvite').addEventListener('click',async()=>{const value=$('teamInviteLink').value;if(!value)return;if(navigator.share){try{await navigator.share({title:'دعوة فريق إدارة ضجه',url:value})}catch(_){}}else{$('teamInviteLink').select();message('انسخ رابط الدعوة وشاركه مع العضو فقط.','ok')}});
 $('programTeamForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{const permissions=[...document.querySelectorAll('input[name="teamPermission"]:checked')].map(x=>x.value);
@@ -1423,7 +1423,7 @@ body.daga-auth-owner #login.owner-login-live .owner-live-heading h1{color:#ffdb7
 body.daga-auth-owner #login.owner-login-live #loginForm .owner-field{border-color:#e9bd59!important;background:linear-gradient(105deg,#181107,#030303 72%)!important;box-shadow:0 0 8px #ffc24680,0 0 18px #ffad2633!important}
 @media(max-width:520px){body.daga-auth-screen,body.daga-auth-owner{padding:12px!important}body.daga-auth-screen:after,body.daga-auth-owner:after{inset:7px;border-radius:22px}body.daga-auth-screen .daga-auth-brand{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important;margin-bottom:12px!important}body.daga-auth-screen .daga-auth-brand .daga-avatar,body.daga-auth-owner #login.owner-login-live .owner-live-portrait{height:clamp(125px,39vw,175px)!important}body.daga-auth-owner #login.owner-login-live>.owner-live-hero{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important}}
 \n/* Keep the approved sign-in screen hidden after a successful session; later legacy visual rules must not override it. */\nbody.daga-auth-owner #login.owner-login-live.hidden{display:none!important}\n
-/* Authenticated dashboard view starts at إدارة ضجّة, without the sign-in artwork. */
+/* Authenticated dashboard view starts at إدارة ضجه, without the sign-in artwork. */
 body.daga-owner-dashboard-active #daga-shared-hero,
 body.daga-owner-dashboard-active > header,
 body.daga-owner-dashboard-active #login,
