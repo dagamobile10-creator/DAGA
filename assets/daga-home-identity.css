@@ -88,3 +88,16 @@ html body .auth-shell .auth-hero{
     max-height:580px!important;
   }
 }
+
+
+/* FINAL HERO CROP — stop above the embedded gateway headline; preserve the full watch. */
+html body .auth-shell .auth-hero{
+  height:clamp(340px,80vw,560px)!important;
+  max-height:560px!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    height:80vw!important;
+    max-height:560px!important;
+  }
+}
