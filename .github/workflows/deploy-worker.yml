@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "worker.js"
+      - "owner-auth.js"
       - "wrangler.toml"
       - "entry/index.html"
       - "go/index.html"
