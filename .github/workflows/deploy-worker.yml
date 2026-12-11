@@ -99,14 +99,8 @@ jobs:
           test -n "$DB_ID" && test "$DB_ID" != "null" || { echo "::error::Could not find existing D1 database daga-app-staging"; exit 1; }
           meta="$(curl -fsS -H "Authorization: Bearer $CF_API_TOKEN" "$endpoint/$DB_ID")"
           echo "$meta" | jq -e '.success == true and .result.name == "daga-app-staging"' >/dev/null
-          python3 - <<'PY'
-          import os,re
-          p='wrangler.toml'
-          s=open(p).read()
-          s=re.sub(r'(?m)^database_id\s*=\s*"[^"]+"$', 'database_id = "'+os.environ['DB_ID']+'"', s)
-          if 'binding = "DAGA_APP_DB"' not in s: raise SystemExit("DAGA_APP_DB binding missing from wrangler.toml")
-          open(p,'w').write(s)
-          PY
+          grep -q 'binding = "DAGA_APP_DB"' wrangler.toml || { echo "::error::DAGA_APP_DB binding missing"; exit 1; }
+          sed -i "/binding = \"DAGA_APP_DB\"/{n;s#database_id = \"[^\"]*\"#database_id = \"$DB_ID\"#;}" wrangler.toml
           mkdir -p prod-migrations
           for file in migrations/*.sql; do
             grep -v '^[[:space:]]*PRAGMA foreign_keys' "$file" > "prod-migrations/$(basename "$file")"
