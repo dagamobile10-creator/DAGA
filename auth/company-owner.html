@@ -27,8 +27,8 @@ form.addEventListener("submit",async e=>{
   if(!companies.length)throw new Error("الحساب لا توجد له شركة معتمدة مرتبطة به.");
   const company=companies.find(c=>c.role==="store_owner")||companies[0];
   if(company.role!=="store_owner")throw new Error("الحساب ليس مالك شركة معتمدًا.");
-  sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify({token:auth.sessionToken,companyId:String(company.id),createdAt:Date.now()}));
-  location.replace("/DAGA/shop-dashboard-v30.html");
+  sessionStorage.setItem("DAGA_COMPANY_PORTAL_BRIDGE",JSON.stringify({token:auth.sessionToken,createdAt:Date.now()}));
+  location.replace("/DAGA/company/portal.html?from=login");
  }catch(error){show(error.message||"حصل خطأ أثناء تسجيل الدخول.");button.disabled=false;button.querySelector("span").textContent="تسجيل الدخول";}
 });
 })();
