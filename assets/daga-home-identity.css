@@ -101,3 +101,15 @@ html body .auth-shell .auth-hero{
     max-height:560px!important;
   }
 }
+
+
+/* DAGA MAIN PAGE VISUAL LANGUAGE — AUTH CONTENT ONLY. Hero art and brand assets remain untouched. */
+html body .auth-shell{background:radial-gradient(ellipse at 50% 0,rgba(151,101,23,.32),transparent 43%),radial-gradient(ellipse at 8% 78%,rgba(153,99,17,.15),transparent 38%),linear-gradient(155deg,#030303 0%,#100c05 52%,#030303 100%)!important}
+html body .auth-shell:after{content:"";position:absolute;z-index:0;pointer-events:none;left:-28%;right:-28%;bottom:-110px;height:210px;border-top:2px solid rgba(235,190,91,.82);border-bottom:1px solid rgba(150,104,31,.62);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 0 10px rgba(231,181,65,.62))}
+html body .auth-shell .auth-content{position:relative;z-index:2;background:radial-gradient(ellipse at 50% 0,rgba(132,91,24,.17),transparent 62%),linear-gradient(145deg,rgba(24,20,12,.95),rgba(5,5,4,.97))!important;border:1px solid rgba(226,184,91,.64)!important;border-radius:26px!important;box-shadow:0 12px 34px rgba(0,0,0,.52),0 0 14px rgba(218,168,65,.18),inset 0 0 22px rgba(214,166,66,.06)!important;margin-top:0!important;padding:20px clamp(18px,5vw,34px) max(28px,env(safe-area-inset-bottom))!important}
+html body .auth-shell .role-heading h1{color:#f0cd78!important;text-shadow:0 0 12px rgba(225,177,75,.35)!important}
+html body .auth-shell .role-subtitle{color:#f1e4c6!important}
+html body .auth-shell .field input{background:linear-gradient(110deg,#090908,#17130b)!important;border:1.5px solid rgba(226,184,91,.78)!important;box-shadow:inset 0 1px 8px #0009,0 0 11px rgba(207,159,62,.14)!important}
+html body .auth-shell .btn-primary{background:linear-gradient(110deg,#f8e2a8,#d4a344 54%,#f2d487)!important;color:#181106!important;border:1px solid #f3d68d!important;box-shadow:0 0 15px rgba(222,174,65,.32),inset 0 1px 0 #fff4cf!important}
+html body .auth-shell .btn-secondary{background:linear-gradient(145deg,#211a0e,#0b0a08)!important;border:1px solid #806536!important;color:#f3dfb3!important;box-shadow:inset 0 0 12px rgba(188,141,51,.06)!important}
+@media(max-width:600px){html body .auth-shell .auth-content{border-radius:23px!important;padding:18px 15px max(25px,env(safe-area-inset-bottom))!important}}
