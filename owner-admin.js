@@ -612,7 +612,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const existing=await db.prepare("SELECT id,status FROM daga_program_staff WHERE lower(email)=?").bind(email).first();
       if(existing&&existing.status!=="deleted")return json(env,{error:"program_team_email_already_exists"},409);
       const id=existing?.id||crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
-      const inviteUrl=url.origin+"/team/#activate?email="+encodeURIComponent(email)+"&code="+encodeURIComponent(token);
+      const inviteUrl="https://dagamobile10-creator.github.io/DAGA/team/#activate?email="+encodeURIComponent(email)+"&code="+encodeURIComponent(token);
       if(existing){
         await db.prepare("UPDATE daga_program_staff SET display_name=?,email=?,program_role=?,status='invited',permissions_json=?,invite_token_hash=?,invite_expires_at=?,invited_at=?,activated_at=NULL,password_salt=NULL,password_hash=NULL,password_iterations=NULL,updated_at=?,created_by=?,updated_by=NULL WHERE id=?").bind(name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,owner.id,id).run();
       }else{
@@ -620,7 +620,7 @@ export async function handleOwnerAdmin(request, env, url) {
       }
       try{
         if(!env.RESEND_API_KEY||!env.DAGA_EMAIL_FROM)throw new Error("email_not_configured");
-        const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.DAGA_EMAIL_FROM,to:[email],subject:"دعوة للانضمام إلى فريق إدارة DAGA",html:"<div dir='rtl'><h2>مرحبًا "+escapeProgramEmail(name)+"</h2><p>تمت دعوتك للانضمام إلى فريق إدارة تطبيق DAGA بدور "+(role==="manager"?"مدير التطبيق":"موظف التطبيق")+".</p><p>رمز الدعوة (صالح 24 ساعة):</p><h1>"+token+"</h1><p>افتح بوابة فريق التطبيق لتفعيل الحساب:</p><p><a href=''+inviteUrl+''>تفعيل الحساب مباشرة</a></p><p>احتفظ بالرمز لاستخدامه في التفعيل.</p></div>"})});
+        const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.DAGA_EMAIL_FROM,to:[email],subject:"دعوة للانضمام إلى فريق إدارة DAGA",html:"<div dir='rtl'><h2>مرحبًا "+escapeProgramEmail(name)+"</h2><p>تمت دعوتك للانضمام إلى فريق إدارة تطبيق DAGA بدور "+(role==="manager"?"مدير التطبيق":"موظف التطبيق")+".</p><p>رمز الدعوة (صالح 24 ساعة):</p><h1>"+token+"</h1><p>افتح بوابة فريق التطبيق لتفعيل الحساب:</p><p><a href='"+inviteUrl+"'>تفعيل الحساب مباشرة</a></p><p>احتفظ بالرمز لاستخدامه في التفعيل.</p></div>"})});
         if(!response.ok)throw new Error("email_delivery_failed");
       }catch(_){await db.prepare("DELETE FROM daga_program_staff WHERE id=?").bind(id).run();return json(env,{error:"program_team_invitation_delivery_failed"},502);}
       await audit(db,owner.id,"program_team_invited","daga_program_staff",id,{email,role,permissions:checked.value});
