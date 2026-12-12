@@ -531,7 +531,15 @@ function json(env, data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: cors(env, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }) });
 }
 function cors(env, extra = {}) {
-  const allowed = String(env?.DAGA_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  const origin = allowed.includes("*") ? "*" : allowed.length === 1 ? allowed[0] : allowed.includes("null") ? "null" : "";
-  return { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization,X-DAGA-Company-ID,X-DAGA-Owner-Preview", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };
+  const appOrigin = "https://dagamobile10-creator.github.io";
+  const configured = String(env?.DAGA_ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+  const origin = configured.includes("*") ? "*" : configured.includes(appOrigin) ? appOrigin : configured.length === 1 ? configured[0] : appOrigin;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type,Authorization,X-DAGA-Company-ID,X-DAGA-Owner-Preview",
+    "Access-Control-Max-Age": "600",
+    "Vary": "Origin",
+    ...extra
+  };
 }
