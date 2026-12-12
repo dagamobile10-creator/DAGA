@@ -2260,4 +2260,63 @@ if(window.opener){
 consumeShopAuthBridge();
 if(!window.opener&&!bridgeConsumed)setTimeout(()=>{if(!dashboardBooted)window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");},800);
 </script>
-<script id="daga-whatsapp-drag">(()=>{'use strict';const b=document.querySelector('.daga-wa-support');if(!b||b.dataset.dragReady)return;b.dataset.dragReady='1';b.style.touchAction='none';b.style.cursor='grab';const key='daga-wa-support-position-v1';let moved=false,drag=null;const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));function metrics(){const z=Math.max(.1,parseFloat(getComputedStyle(document.documentElement).zoom)||1),v=window.visualViewport;return{z,left:(v?v.offsetLeft:0)/z,top:(v?v.offsetTop:0)/z,width:(v?v.width:innerWidth)/z,height:(v?v.height:innerHeight)/z}}function place(x,y){const m=metrics(),r=b.getBoundingClientRect(),w=r.width/m.z,h=r.height/m.z;b.style.setProperty('left',clamp(x,m.left,Math.max(m.left,m.left+m.width-w))+'px','important');b.style.setProperty('top',clamp(y,m.top,Math.max(m.top,m.top+m.height-h))+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important')}function restore(){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y)}catch(_){}}function save(){const r=b.getBoundingClientRect(),z=metrics().z;try{localStorage.setItem(key,JSON.stringify({x:r.left/z,y:r.top/z}))}catch(_){}}b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=b.getBoundingClientRect(),m=metrics();drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left/m.z,y:r.top/m.z,z:m.z};moved=false;b.style.cursor='grabbing';try{b.setPointerCapture(e.pointerId)}catch(_){}});b.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=(e.clientX-drag.sx)/drag.z,dy=(e.clientY-drag.sy)/drag.z;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){place(drag.x+dx,drag.y+dy);e.preventDefault()}});function finish(e){if(!drag||e.pointerId!==drag.id)return;if(moved){save();b.dataset.dragged='1'}drag=null;b.style.cursor='grab'}b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);b.addEventListener('click',e=>{if(b.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();b.dataset.dragged='0'}},true);function constrain(){const r=b.getBoundingClientRect(),z=metrics().z;place(r.left/z,r.top/z);save()}addEventListener('resize',constrain);if(window.visualViewport){visualViewport.addEventListener('resize',constrain);visualViewport.addEventListener('scroll',constrain)}restore()})();</script></body></html>
+<script id="daga-whatsapp-drag">(()=>{'use strict';const b=document.querySelector('.daga-wa-support');if(!b||b.dataset.dragReady)return;b.dataset.dragReady='1';b.style.touchAction='none';b.style.cursor='grab';const key='daga-wa-support-position-v1';let moved=false,drag=null;const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));function metrics(){const z=Math.max(.1,parseFloat(getComputedStyle(document.documentElement).zoom)||1),v=window.visualViewport;return{z,left:(v?v.offsetLeft:0)/z,top:(v?v.offsetTop:0)/z,width:(v?v.width:innerWidth)/z,height:(v?v.height:innerHeight)/z}}function place(x,y){const m=metrics(),r=b.getBoundingClientRect(),w=r.width/m.z,h=r.height/m.z;b.style.setProperty('left',clamp(x,m.left,Math.max(m.left,m.left+m.width-w))+'px','important');b.style.setProperty('top',clamp(y,m.top,Math.max(m.top,m.top+m.height-h))+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important')}function restore(){try{const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y)}catch(_){}}function save(){const r=b.getBoundingClientRect(),z=metrics().z;try{localStorage.setItem(key,JSON.stringify({x:r.left/z,y:r.top/z}))}catch(_){}}b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;const r=b.getBoundingClientRect(),m=metrics();drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left/m.z,y:r.top/m.z,z:m.z};moved=false;b.style.cursor='grabbing';try{b.setPointerCapture(e.pointerId)}catch(_){}});b.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=(e.clientX-drag.sx)/drag.z,dy=(e.clientY-drag.sy)/drag.z;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){place(drag.x+dx,drag.y+dy);e.preventDefault()}});function finish(e){if(!drag||e.pointerId!==drag.id)return;if(moved){save();b.dataset.dragged='1'}drag=null;b.style.cursor='grab'}b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);b.addEventListener('click',e=>{if(b.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();b.dataset.dragged='0'}},true);function constrain(){const r=b.getBoundingClientRect(),z=metrics().z;place(r.left/z,r.top/z);save()}addEventListener('resize',constrain);if(window.visualViewport){visualViewport.addEventListener('resize',constrain);visualViewport.addEventListener('scroll',constrain)}restore()})();</script><style id="daga-toolbar-three-equal-final">
+/* Final authoritative layout for the three daily-ledger controls. */
+.columnTitleBar{
+ direction:rtl!important;
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:7px!important;
+ width:100%!important;
+}
+.columnTitleBar>.title,
+.columnTitleBar>button.columnManagerIcon,
+.columnTitleBar>button.entryManagerIcon{
+ box-sizing:border-box!important;
+ display:flex!important;
+ position:relative!important;
+ float:none!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ height:52px!important;
+ min-height:52px!important;
+ max-height:52px!important;
+ margin:0!important;
+ padding:3px 2px!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ border-radius:15px!important;
+ white-space:normal!important;
+ overflow:hidden!important;
+ text-align:center!important;
+ font-size:clamp(9px,2.55vw,14px)!important;
+ line-height:1.15!important;
+}
+.columnTitleBar>.title{
+ color:#f0d28f!important;
+ font-weight:900!important;
+ border:1px solid #6d552f!important;
+ background:linear-gradient(145deg,#211b10,#0b0a08)!important;
+ flex-wrap:nowrap!important;
+}
+.columnTitleBar>.title .notebookIcon{
+ width:19px!important;height:19px!important;flex:0 0 19px!important;
+}
+.columnTitleBar>button.columnManagerIcon,
+.columnTitleBar>button.entryManagerIcon{
+ flex-wrap:nowrap!important;
+}
+.columnTitleBar>button span{font-size:14px!important;flex:0 0 auto!important}
+@media(max-width:390px){
+ .columnTitleBar{gap:5px!important}
+ .columnTitleBar>.title,.columnTitleBar>button.columnManagerIcon,.columnTitleBar>button.entryManagerIcon{
+  font-size:clamp(8px,2.4vw,11px)!important;padding:2px 1px!important;border-radius:12px!important
+ }
+ .columnTitleBar>.title .notebookIcon{width:16px!important;height:16px!important;flex-basis:16px!important}
+}
+</style></body></html>
