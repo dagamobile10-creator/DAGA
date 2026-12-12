@@ -78,7 +78,7 @@ jobs:
           cp _site/company/portal.html _site/company/index.html
           cp _site/company/portal.html _site/shop-access/index.html
           cp _site/shop-dashboard-v30.html _site/shop/index.html
-          cp _site/index.html _site/live/index.html
+          cp _site/live-voice.html _site/live/index.html
           cp _site/entry/index.html _site/portal/index.html
 
           # Static Pages lives at /DAGA/, while APIs remain on the Worker.
@@ -159,6 +159,7 @@ jobs:
           test -s _site/shop/index.html
           test -s _site/shop-access/index.html
           test -s _site/live/index.html
+          grep -q 'daga-voice.dagamobile10.workers.dev' _site/live/index.html
           test -s _site/portal/index.html
           # Fail the build if any of the five shared destinations is missing.
           for page in entry/index.html owner/index.html team/index.html company/index.html invite/index.html; do
