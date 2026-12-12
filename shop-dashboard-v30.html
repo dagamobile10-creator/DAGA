@@ -2191,6 +2191,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   if(!company){window.location.replace(ownerPreview?"https://dagamobile10-creator.github.io/DAGA/owner-console/":"https://dagamobile10-creator.github.io/DAGA/entry/");return;}
   let role=String(company.role||data.account.role||'').toLowerCase();
   if(role==='owner')role='store_owner';
+  if(role==='store_owner'&&!ownerPreview){let approved=null;try{approved=JSON.parse(sessionStorage.getItem('DAGA_COMPANY_PORTAL_DASHBOARD_APPROVED')||'null');sessionStorage.removeItem('DAGA_COMPANY_PORTAL_DASHBOARD_APPROVED');}catch(_){}if(!approved||String(approved.companyId)!==String(company.id)||!Number.isFinite(approved.createdAt)||Date.now()-approved.createdAt>120000){window.location.replace('https://dagamobile10-creator.github.io/DAGA/company/portal.html?from=login');return;}}
   if(!['store_owner','manager','employee'].includes(role)){window.location.replace(ownerPreview?"https://dagamobile10-creator.github.io/DAGA/owner-console/":"https://dagamobile10-creator.github.io/DAGA/entry/");return;}
   const storeSubscriptionActive=company.ledgerEnabled===true||company.smartAssistantEnabled===true;
   if(!ownerPreview&&!storeSubscriptionActive&&role!=='store_owner'){try{sessionStorage.removeItem('daga_account_session_v1');sessionStorage.removeItem('daga_company_id_v1');}catch(_){}window.DAGA_SESSION_TOKEN='';window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");return;}
