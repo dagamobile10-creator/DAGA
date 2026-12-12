@@ -748,7 +748,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script><script>
 (function(){
 const API='https://daga-voice.dagamobile10.workers.dev';
-const isProgramStaffPortal=location.pathname==='/team/'||location.pathname==='/team'||location.pathname==='/DAGA/team/'||location.pathname==='/DAGA/team'||new URLSearchParams(location.search).get('staff')==='1';
+const hasProgramTeamSession=!!sessionStorage.getItem('dagaProgramTeamToken');
+const isProgramStaffPortal=location.pathname==='/team/'||location.pathname==='/team'||location.pathname==='/DAGA/team/'||location.pathname==='/DAGA/team'||new URLSearchParams(location.search).get('staff')==='1'||hasProgramTeamSession;
 let staffMember=null;
 let sessionToken=isProgramStaffPortal?(sessionStorage.getItem('dagaProgramTeamToken')||''):(sessionStorage.getItem('dagaOwnerSessionToken')||'');
 let pendingLogin=false;
