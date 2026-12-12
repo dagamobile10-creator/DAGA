@@ -1,0 +1,28 @@
+/* DAGA AUTH LOWER IDENTITY — visual-only skin below the approved MH hero.
+   Never targets the hero artwork or brand mark; the complete upper identity stays untouched. */
+.auth-shell > .auth-content{
+ position:relative!important;z-index:2!important;isolation:isolate!important;
+ margin:0!important;padding:clamp(22px,5vw,32px) clamp(16px,4.5vw,28px) max(30px,env(safe-area-inset-bottom))!important;
+ background:radial-gradient(ellipse at 50% 0%,rgba(225,180,82,.22),rgba(141,97,27,.10) 30%,transparent 66%),linear-gradient(155deg,rgba(28,23,14,.985),rgba(13,12,9,.99) 48%,rgba(5,5,4,.995))!important;
+ border:1px solid rgba(226,188,105,.78)!important;border-top:2px solid rgba(246,215,145,.95)!important;border-radius:25px 25px 27px 27px!important;
+ box-shadow:0 -5px 22px rgba(224,177,77,.18),0 12px 30px rgba(0,0,0,.55),0 0 18px rgba(207,159,62,.16),inset 0 1px 0 rgba(255,239,195,.12),inset 0 0 26px rgba(207,159,62,.055)!important;color:#fff4d7!important;
+}
+.auth-shell > .auth-content:before{content:""!important;position:absolute!important;z-index:-1!important;pointer-events:none!important;top:0!important;left:12%!important;right:12%!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(255,232,174,.95),transparent)!important;box-shadow:0 0 12px rgba(244,202,105,.7)!important}
+.auth-content .role-heading{color:#f3d58f!important}
+.auth-content .role-heading h1{color:#f3d58f!important;text-shadow:0 0 7px rgba(239,197,102,.35),0 0 18px rgba(211,158,55,.24)!important}
+.auth-content .role-icon{color:#e8c477!important;filter:drop-shadow(0 0 7px rgba(231,184,82,.38))!important}
+.auth-content .role-subtitle{color:#f4e8ca!important;text-shadow:0 1px 7px #000!important}
+.auth-content .auth-form{gap:14px!important}
+.auth-content .field input,.auth-content input:not([type=checkbox]):not([type=radio]),.auth-content select,.auth-content textarea{background:linear-gradient(110deg,rgba(9,9,8,.98),rgba(29,24,15,.98))!important;color:#fff8e8!important;border:1.5px solid rgba(218,177,91,.86)!important;border-radius:17px!important;box-shadow:inset 0 2px 9px rgba(0,0,0,.72),0 0 11px rgba(220,173,72,.12)!important}
+.auth-content .field input::placeholder,.auth-content input::placeholder,.auth-content textarea::placeholder{color:#d9c9a5!important;opacity:1!important}
+.auth-content .field input:focus,.auth-content input:focus,.auth-content select:focus,.auth-content textarea:focus{border-color:#ffe6a7!important;box-shadow:0 0 0 2px rgba(242,207,129,.14),0 0 17px rgba(225,177,77,.32),inset 0 2px 8px #0009!important;outline:none!important}
+.auth-content .field-icon,.auth-content .btn-icon{color:#e9c779!important;filter:drop-shadow(0 0 5px rgba(231,184,82,.3))!important}
+.auth-content .btn,.auth-content button,.auth-content input[type=submit]{border-radius:17px!important;transition:filter .16s ease,box-shadow .16s ease,transform .16s ease!important}
+.auth-content .btn-primary,.auth-content .btn:not(.btn-secondary):not(.secondary),.auth-content button:not(.btn-secondary):not(.secondary):not(.btn-outline){background:linear-gradient(105deg,#f7e4b2,#d8ae5b 48%,#f0d18a)!important;color:#191205!important;border:1px solid #f4d995!important;box-shadow:0 0 15px rgba(224,177,77,.28),inset 0 1px 0 rgba(255,255,255,.55)!important;text-shadow:0 1px 0 rgba(255,255,255,.18)!important}
+.auth-content .btn-secondary,.auth-content .btn.secondary,.auth-content button.secondary,.auth-content .btn-outline{background:linear-gradient(145deg,#292113,#0c0b08)!important;color:#f4e5c3!important;border:1px solid rgba(190,151,76,.82)!important;box-shadow:inset 0 0 14px rgba(209,164,75,.07),0 0 10px rgba(207,159,62,.10)!important}
+.auth-content .btn:active,.auth-content button:active{transform:translateY(1px)!important;filter:brightness(1.08)!important}
+.auth-content a:not(.btn){color:#e9c779!important;text-decoration-color:rgba(233,199,121,.55)!important}
+.auth-content .helper,.auth-content small,.auth-content .muted{color:#cdbd98!important}
+.auth-content hr{border:0!important;border-top:1px solid rgba(211,174,99,.34)!important}
+.auth-content .support-row{z-index:5!important}
+@media(max-width:420px){.auth-shell > .auth-content{padding:19px 14px max(26px,env(safe-area-inset-bottom))!important;border-radius:22px 22px 24px 24px!important}}
