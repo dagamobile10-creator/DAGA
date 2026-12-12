@@ -81,3 +81,52 @@ body.daga-auth-screen button.secondary,body.daga-auth-screen .secondary{backgrou
 
 /* Unified subtle circular gold halo for floating WhatsApp support on internal screens. */
 .daga-wa-support{border:2px solid #d8b65c!important;outline:0!important;outline-offset:0!important;box-shadow:0 0 0 2px rgba(242,211,133,.22),0 0 10px rgba(230,184,75,.65),0 3px 14px #0008!important;filter:none!important}
+
+
+/* DAGA HOME VISUAL SYSTEM — dashboard surfaces only; all content, artwork and actions stay intact. */
+:root{--daga-home-gold:#f0cd78;--daga-home-line:rgba(226,184,91,.68);--daga-home-glow:rgba(231,181,65,.34)}
+body.daga-auth-screen.daga-auth-owner,body.daga-auth-screen.daga-auth-company,body.daga-auth-screen.daga-auth-team{
+ background:radial-gradient(ellipse at 50% 0,rgba(151,101,23,.34),transparent 43%),radial-gradient(ellipse at 8% 75%,rgba(153,99,17,.14),transparent 38%),linear-gradient(155deg,#030303 0%,#100c05 52%,#030303 100%)!important;
+ color:#f8f1df!important;
+}
+body.daga-auth-screen.daga-auth-owner:before,body.daga-auth-screen.daga-auth-company:before,body.daga-auth-screen.daga-auth-team:before,
+body.daga-auth-screen.daga-auth-owner:after,body.daga-auth-screen.daga-auth-company:after,body.daga-auth-screen.daga-auth-team:after{
+ border-color:rgba(235,190,91,.76)!important;filter:drop-shadow(0 0 9px rgba(231,181,65,.48))!important;
+}
+body.daga-auth-screen.daga-auth-owner header,body.daga-auth-screen.daga-auth-company header,body.daga-auth-screen.daga-auth-team header,
+body.daga-auth-screen.daga-auth-owner .top,body.daga-auth-screen.daga-auth-company .top,body.daga-auth-screen.daga-auth-team .top{
+ background:linear-gradient(110deg,rgba(20,16,8,.97),rgba(5,5,4,.98))!important;border-color:var(--daga-home-line)!important;box-shadow:0 5px 24px #0008,inset 0 0 18px rgba(211,164,62,.07)!important;
+}
+body.daga-auth-screen.daga-auth-owner .card,body.daga-auth-screen.daga-auth-company .card,body.daga-auth-screen.daga-auth-team .card,
+body.daga-auth-screen.daga-auth-owner .stat,body.daga-auth-screen.daga-auth-company .stat,body.daga-auth-screen.daga-auth-team .stat,
+body.daga-auth-screen.daga-auth-owner .section-card,body.daga-auth-screen.daga-auth-company .section-card,body.daga-auth-screen.daga-auth-team .section-card,
+body.daga-auth-screen.daga-auth-owner .result,body.daga-auth-screen.daga-auth-company .result,body.daga-auth-screen.daga-auth-team .result,
+body.daga-auth-screen.daga-auth-owner #dashboard,body.daga-auth-screen.daga-auth-company #dashboard,body.daga-auth-screen.daga-auth-team #dashboard{
+ background:radial-gradient(ellipse at 50% 0,rgba(132,91,24,.20),transparent 62%),linear-gradient(145deg,rgba(24,20,12,.97),rgba(5,5,4,.99))!important;
+ border:1px solid var(--daga-home-line)!important;border-radius:20px!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.52),0 0 13px rgba(218,168,65,.12),inset 0 0 22px rgba(214,166,66,.055)!important;
+}
+body.daga-auth-screen.daga-auth-owner h1,body.daga-auth-screen.daga-auth-company h1,body.daga-auth-screen.daga-auth-team h1,
+body.daga-auth-screen.daga-auth-owner h2,body.daga-auth-screen.daga-auth-company h2,body.daga-auth-screen.daga-auth-team h2,
+body.daga-auth-screen.daga-auth-owner h3,body.daga-auth-screen.daga-auth-company h3,body.daga-auth-screen.daga-auth-team h3,
+body.daga-auth-screen.daga-auth-owner .brand,body.daga-auth-screen.daga-auth-company .brand,body.daga-auth-screen.daga-auth-team .brand{
+ color:var(--daga-home-gold)!important;text-shadow:0 0 12px rgba(225,177,75,.25)!important;
+}
+body.daga-auth-screen.daga-auth-owner input,body.daga-auth-screen.daga-auth-company input,body.daga-auth-screen.daga-auth-team input,
+body.daga-auth-screen.daga-auth-owner select,body.daga-auth-screen.daga-auth-company select,body.daga-auth-screen.daga-auth-team select,
+body.daga-auth-screen.daga-auth-owner textarea,body.daga-auth-screen.daga-auth-company textarea,body.daga-auth-screen.daga-auth-team textarea{
+ background:linear-gradient(110deg,#090908,#17130b)!important;border:1px solid rgba(220,181,99,.62)!important;border-radius:13px!important;color:#fff8e8!important;box-shadow:inset 0 1px 8px #0009,0 0 8px rgba(207,159,62,.08)!important;
+}
+body.daga-auth-screen.daga-auth-owner button:not(.secondary):not(.danger),body.daga-auth-screen.daga-auth-company button:not(.secondary):not(.danger),body.daga-auth-screen.daga-auth-team button:not(.secondary):not(.danger),
+body.daga-auth-screen.daga-auth-owner .button:not(.secondary),body.daga-auth-screen.daga-auth-company .button:not(.secondary),body.daga-auth-screen.daga-auth-team .button:not(.secondary){
+ background:linear-gradient(110deg,#f8e2a8,#d4a344 54%,#f2d487)!important;color:#181106!important;border:1px solid #f3d68d!important;border-radius:14px!important;font-weight:850!important;box-shadow:0 0 13px rgba(222,174,65,.25),inset 0 1px 0 #fff4cf!important;
+}
+body.daga-auth-screen.daga-auth-owner button.secondary,body.daga-auth-screen.daga-auth-company button.secondary,body.daga-auth-screen.daga-auth-team button.secondary,
+body.daga-auth-screen.daga-auth-owner .secondary,body.daga-auth-screen.daga-auth-company .secondary,body.daga-auth-screen.daga-auth-team .secondary,
+body.daga-auth-screen.daga-auth-owner .app-nav a,body.daga-auth-screen.daga-auth-company .app-nav a,body.daga-auth-screen.daga-auth-team .app-nav a{
+ background:linear-gradient(145deg,#211a0e,#0b0a08)!important;border:1px solid #806536!important;color:#f3dfb3!important;border-radius:13px!important;box-shadow:inset 0 0 12px rgba(188,141,51,.06)!important;
+}
+body.daga-auth-screen.daga-auth-owner table,body.daga-auth-screen.daga-auth-company table,body.daga-auth-screen.daga-auth-team table{border-color:rgba(226,184,91,.28)!important}
+body.daga-auth-screen.daga-auth-owner th,body.daga-auth-screen.daga-auth-company th,body.daga-auth-screen.daga-auth-team th{color:#f0cd78!important}
+body.daga-auth-screen.daga-auth-owner td,body.daga-auth-screen.daga-auth-company td,body.daga-auth-screen.daga-auth-team td{border-color:rgba(226,184,91,.16)!important}
+/* Do not alter #daga-shared-hero, portraits, brand marks, labels, layout or any interaction. */
