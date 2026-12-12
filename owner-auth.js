@@ -88,11 +88,11 @@ const body=await safeJson(request);if(!body)return json(env,{error:"invalid_json
 const email=String(body.email||body.identifier||"").trim().toLowerCase(),password=String(body.password||"");
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length>128)return json(env,{error:"invalid_credentials"},401);
 if(!await rateLimit(db,env,"login:"+email+":"+(request.headers.get("CF-Connecting-IP")||"unknown"),8,900))return json(env,{error:"rate_limited"},429);
-const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_program_owner o ON o.account_id=a.id JOIN daga_owner_credentials c ON c.account_id=a.id WHERE o.singleton_id=1 AND lower(a.email)=? LIMIT 1").bind(email).first();
+const account=await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,c.password_hash,c.password_salt,c.password_iterations FROM daga_accounts a JOIN daga_program_owner o ON o.account_id=a.id JOIN daga_owner_credentials c ON c.account_id=a.id WHERE o.singleton_id=1 AND lower(a.email)=? LIMIT 1").bind(email).first();
 if(!account||account.role!==OWNER_ROLE||account.status!=="approved")return json(env,{error:"invalid_credentials"},401);
 const attempt=await derivePassword(password,account.password_salt,account.password_iterations);if(!constantTimeEqual(attempt,account.password_hash))return json(env,{error:"invalid_credentials"},401);
 const session=await createSession(db,account.id);await audit(db,account.id,"owner_login","success");
-return json(env,{ok:true,account:{id:account.id,role:account.role,emailMasked:maskEmail(account.email)},sessionToken:session.token,expiresAt:session.expiresAt});
+return json(env,{ok:true,account:{id:account.id,role:account.role,displayName:account.display_name||"مالك التطبيق",email:account.email,emailMasked:maskEmail(account.email)},sessionToken:session.token,expiresAt:session.expiresAt});
 }
 function validPassword(password){return password.length>=14&&password.length<=128&&/[a-z]/.test(password)&&/[A-Z]/.test(password)&&/\d/.test(password);}
 
@@ -101,7 +101,7 @@ async function ownerMe(request, env) {
   if (!db) return json(env, { error: "owner_auth_not_configured" }, 503);
   const account = await authenticatedOwner(request, db);
   if (!account) return json(env, { error: "unauthorized" }, 401);
-  return json(env, { ok: true, account: { id: account.id, role: account.role, emailMasked: maskEmail(account.email) } });
+  return json(env, { ok: true, account: { id: account.id, role: account.role, displayName: account.display_name || "مالك التطبيق", email: account.email, emailMasked: maskEmail(account.email) } });
 }
 
 async function ownerLogout(request, env) {
@@ -153,7 +153,7 @@ export async function authenticatedAccount(request, db, options = {}) {
 export async function authenticatedOwner(request, db) {
   const token = bearer(request);
   if (!token) return null;
-  const row = await db.prepare("SELECT a.id,a.role,a.status,a.email,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id JOIN daga_program_owner o ON o.account_id=a.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.role='program_owner' AND a.status='approved' AND o.singleton_id=1 LIMIT 1")
+  const row = await db.prepare("SELECT a.id,a.role,a.status,a.email,a.display_name,s.expires_at FROM daga_auth_sessions s JOIN daga_accounts a ON a.id=s.account_id JOIN daga_program_owner o ON o.account_id=a.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND a.role='program_owner' AND a.status='approved' AND o.singleton_id=1 LIMIT 1")
     .bind(await sha256(token), new Date().toISOString()).first();
   if (!row) return null;
   await db.prepare("UPDATE daga_auth_sessions SET last_seen_at=? WHERE token_hash=?").bind(new Date().toISOString(), await sha256(token)).run();
