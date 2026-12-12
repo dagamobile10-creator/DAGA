@@ -612,7 +612,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const existing=await db.prepare("SELECT id,status FROM daga_program_staff WHERE lower(email)=?").bind(email).first();
       if(existing&&existing.status!=="deleted")return json(env,{error:"program_team_email_already_exists"},409);
       const id=existing?.id||crypto.randomUUID(),token=randomProgramToken(),tokenHash=await hashProgramToken(token),now=new Date().toISOString(),expires=new Date(Date.now()+86400000).toISOString();
-      const inviteUrl="https://dagamobile10-creator.github.io/DAGA/team/#activate?email="+encodeURIComponent(email)+"&code="+encodeURIComponent(token);
+      const inviteUrl="https://dagamobile10-creator.github.io/DAGA/team/?v=20261212-v30-parity#activate?email="+encodeURIComponent(email)+"&code="+encodeURIComponent(token);
       if(existing){
         await db.prepare("UPDATE daga_program_staff SET display_name=?,email=?,program_role=?,status='invited',permissions_json=?,invite_token_hash=?,invite_expires_at=?,invited_at=?,activated_at=NULL,password_salt=NULL,password_hash=NULL,password_iterations=NULL,updated_at=?,created_by=?,updated_by=NULL WHERE id=?").bind(name,email,role,JSON.stringify(checked.value),tokenHash,expires,now,now,owner.id,id).run();
       }else{
