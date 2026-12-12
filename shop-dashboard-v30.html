@@ -1643,23 +1643,23 @@ let dagaLiveOrderPending=false;
 let dagaLiveOrderSummary='';
 function openLiveDagaPanel(){
  const user=window.DAGA_AUTH_USER||{};
- if(user.smartAssistantEnabled!==true||user.liveDagaEnabled!==true)return;
- if(!window.DAGA_SESSION_TOKEN)return;
+ // Open the LIVE page even when the current account needs login, subscription, or a word top-up.
+ // The LIVE page checks entitlements and shows the exact reason instead of making this button appear dead.
  const panel=document.getElementById('dagaLivePanel'),frame=document.getElementById('dagaLiveFrame');
  if(!panel||!frame)return;
  dagaLiveWindow=frame.contentWindow;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
- if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live/?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live/?api=staging";
- else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://daga-voice.dagamobile10.workers.dev')}catch(_){}}
+ if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging";
+ else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
 }
 function toggleLiveDagaPanel(){const panel=document.getElementById('dagaLivePanel');if(!panel)return;if(panel.classList.contains('docked')){panel.classList.remove('docked');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}else{dockLiveDagaPanel();}}
-function dockLiveDagaPanel(){const panel=document.getElementById('dagaLivePanel');if(!panel)return;panel.classList.add('open','docked');panel.setAttribute('aria-hidden','false');document.body.style.overflow='';try{document.getElementById('dagaLiveFrame')?.contentWindow.postMessage({type:'DAGA_LIVE_DOCKED'},'https://daga-voice.dagamobile10.workers.dev')}catch(_){}}
+function dockLiveDagaPanel(){const panel=document.getElementById('dagaLivePanel');if(!panel)return;panel.classList.add('open','docked');panel.setAttribute('aria-hidden','false');document.body.style.overflow='';try{document.getElementById('dagaLiveFrame')?.contentWindow.postMessage({type:'DAGA_LIVE_DOCKED'},'https://dagamobile10-creator.github.io')}catch(_){}}
 let dagaLiveSavedCommandState=null;
 function openLiveDagaPanel(){
  const user=window.DAGA_AUTH_USER||{};
- if(user.smartAssistantEnabled!==true||user.liveDagaEnabled!==true)return;
- if(!window.DAGA_SESSION_TOKEN)return;
+ // Open the LIVE page even when the current account needs login, subscription, or a word top-up.
+ // The LIVE page checks entitlements and shows the exact reason instead of making this button appear dead.
  const panel=document.getElementById('dagaLivePanel'),frame=document.getElementById('dagaLiveFrame');
  if(!panel||!frame)return;
  if(!dagaLiveWindow){
@@ -1671,8 +1671,8 @@ function openLiveDagaPanel(){
  dagaLiveWindow=frame.contentWindow;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
- if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live/?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live/?api=staging";
- else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://daga-voice.dagamobile10.workers.dev')}catch(_){}}
+ if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging";
+ else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
 }
 function closeLiveDagaPanel(){
  const panel=document.getElementById('dagaLivePanel'),frame=document.getElementById('dagaLiveFrame');
@@ -1693,10 +1693,10 @@ function closeLiveDagaPanel(){
   dagaLiveSavedCommandState=null;
   if(!restore&&document.getElementById('sheet')?.innerText?.includes('كلم ضجه — تنفيذ الأوامر'))closeModal();
  }else if(cmd){cmd.value='';if(preview)preview.innerHTML='';}
- if(frame){try{frame.contentWindow.postMessage({type:'DAGA_LIVE_CLOSE'},'https://daga-voice.dagamobile10.workers.dev')}catch(_){}}
+ if(frame){try{frame.contentWindow.postMessage({type:'DAGA_LIVE_CLOSE'},'https://dagamobile10-creator.github.io')}catch(_){}}
 }
 function sendLiveOrderReply(source,id,reply,handled=true){
- try{source.postMessage({type:'DAGA_LIVE_ORDER_REPLY',id,reply,handled},'https://daga-voice.dagamobile10.workers.dev');}catch(_){}
+ try{source.postMessage({type:'DAGA_LIVE_ORDER_REPLY',id,reply,handled},'https://dagamobile10-creator.github.io');}catch(_){}
 }
 function sendLiveDashboardSnapshot(){
  if(!dagaLiveWindow)return;
@@ -1705,7 +1705,7 @@ function sendLiveDashboardSnapshot(){
    entries:(Array.isArray(c.entries)?c.entries:[]).map((e,entryIndex)=>{const entryName=String(e[2]?.adminLabel||e[0]||''),amount=Number(String(e[1]??0).replace(/[^0-9.-]/g,''))||0,up=moneyImpactForManualEdit(index,e[0],1,e),down=moneyImpactForManualEdit(index,e[0],-1,e),agent=columnRole(c)==='cards'?serviceAgentForCardEntry(e[0]):null;return {entryIndex,name:entryName,key:normAccountingName(e[0]||''),amount,role:String(e[2]?.role||entryRole(c,e)),moneyPosted:e[2]?.moneyPosted===true,serviceAgent:agent,increaseImpact:{moneyDelta:Number(up.delta||0),agentDelta:Number(up.agentDelta||0),agentName:up.agentName||agent||null,description:String(up.description||'')},decreaseImpact:{moneyDelta:Number(down.delta||0),agentDelta:Number(down.agentDelta||0),agentName:down.agentName||agent||null,description:String(down.description||'')}}})})),
   totals:{balance:0,expenses:0,cards:0,cash:0,accessory:0},accountingModel:{moneyEntry:(()=>{const m=findMoneyEntry();return m?{column:String(m.col.adminLabel||m.col.name||''),name:String(m.entry[2]?.adminLabel||m.entry[0]||''),amount:num(m.entry[1])}:null})(),rulesSource:'moneyImpactForManualEdit',note:'Impact values are calculated from the same dashboard accounting function used for real edits; read-only scenario analysis only.'},recentLedger:(Array.isArray(ledger)?ledger.slice(0,20):[]).map(x=>({at:x.at||null,action:String(x.action||''),details:String(x.details||''),column:String(x.column||''),entryName:String(x.entryName||''),amount:Number(x.amount||0),moneyDelta:Number(x.moneyDelta||0)}))};
  snapshot.columns.forEach(c=>{if(Object.prototype.hasOwnProperty.call(snapshot.totals,c.role))snapshot.totals[c.role]+=c.total;});
- try{dagaLiveWindow.postMessage({type:'DAGA_DASHBOARD_SNAPSHOT',snapshot},'https://daga-voice.dagamobile10.workers.dev');}catch(_){}
+ try{dagaLiveWindow.postMessage({type:'DAGA_DASHBOARD_SNAPSHOT',snapshot},'https://dagamobile10-creator.github.io');}catch(_){}
 }
 function liveOrderConfirmation(text){
  const n=normAccountingName(text);
@@ -1732,7 +1732,7 @@ function describeLiveOrder(p){
  return document.getElementById('orderPreview')?.innerText?.replace(/تأكيد وتنفيذ|إلغاء/g,'').trim()||'راجعت الأمر. راجع تفاصيل العملية على الداشبورد.';
 }
 window.addEventListener('message',function(event){
- const origin='https://daga-voice.dagamobile10.workers.dev';
+ const origin='https://dagamobile10-creator.github.io';
  if(event.origin!==origin||!dagaLiveWindow||event.source!==dagaLiveWindow)return;
  if(event.data&&event.data.type==='DAGA_LIVE_DOCK'){dockLiveDagaPanel();return;}
  if(event.data&&event.data.type==='DAGA_LIVE_DISMISS'){closeLiveDagaPanel();return;}
@@ -2173,7 +2173,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
     const rawUrl=typeof input==='string'?input:(input&&input.url)||'';
     let targetUrl;try{targetUrl=new URL(rawUrl,location.href)}catch(_){return nativeFetch(input,init)}
     if(targetUrl.pathname.startsWith('/api/company/')&&targetUrl.origin===location.origin){
-     targetUrl=new URL(targetUrl.pathname+targetUrl.search,'https://daga-voice.dagamobile10.workers.dev');
+     targetUrl=new URL(targetUrl.pathname+targetUrl.search,'https://dagamobile10-creator.github.io');
      const headers=new Headers(init.headers||(input instanceof Request?input.headers:undefined));
      if(!headers.has('Authorization'))headers.set('Authorization','Bearer '+token);
      if(ownerPreview)headers.set('X-DAGA-Owner-Preview',String(selectedCompanyId||''));
