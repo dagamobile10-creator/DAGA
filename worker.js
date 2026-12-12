@@ -940,7 +940,7 @@ function cors(extra = {}) {
   // OPTIONS and selected streaming responses can override this with the environment allowlist.
   const allowed = String(extra.allowedOrigins || "https://dagamobile10-creator.github.io").split(",").map(x => x.trim()).filter(Boolean);
   const origin = allowed.includes("*") ? "*" : allowed.length === 1 ? allowed[0] : allowed.includes("null") ? "null" : "";
-  const headers = { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };
+  const headers = { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-DAGA-Company-ID, X-DAGA-Owner-Preview", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };
   delete headers.allowedOrigins;
   return headers;
 }
