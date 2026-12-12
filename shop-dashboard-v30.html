@@ -1650,7 +1650,7 @@ function openLiveDagaPanel(){
  dagaLiveWindow=frame.contentWindow;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
- if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging";
+ if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live/?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live/?api=staging";
  else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
 }
 function toggleLiveDagaPanel(){const panel=document.getElementById('dagaLivePanel');if(!panel)return;if(panel.classList.contains('docked')){panel.classList.remove('docked');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}else{dockLiveDagaPanel();}}
@@ -1671,7 +1671,7 @@ function openLiveDagaPanel(){
  dagaLiveWindow=frame.contentWindow;
  panel.classList.add('open');panel.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
- if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live-voice.html?api=staging";
+ if(!frame.src||!frame.src.includes("https://dagamobile10-creator.github.io/DAGA/live/?api=staging"))frame.src="https://dagamobile10-creator.github.io/DAGA/live/?api=staging";
  else{try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
 }
 function closeLiveDagaPanel(){
