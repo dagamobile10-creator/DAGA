@@ -17,7 +17,7 @@ const raw=await response.text();let data;try{data=JSON.parse(raw)}catch(_){throw
 if(!response.ok)throw new Error(data.error==='invalid_credentials'?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':data.error==='rate_limited'?'محاولات كثيرة. انتظر 15 دقيقة ثم حاول.':data.error||'تعذر تسجيل الدخول.');
 if(!data.sessionToken)throw new Error('السيرفر لم يرجع جلسة دخول صالحة.');
 sessionStorage.removeItem('dagaProgramTeamToken');sessionStorage.removeItem('dagaProgramTeamMember');sessionStorage.setItem('dagaOwnerSessionToken',data.sessionToken);
-sessionStorage.setItem('dagaOwnerSessionInfo',JSON.stringify({emailMasked:data.account?.emailMasked||email,expiresAt:data.expiresAt||''}));
+sessionStorage.setItem('dagaOwnerSessionInfo',JSON.stringify({role:data.account?.role||'program_owner',displayName:data.account?.displayName||'مالك التطبيق',email:data.account?.email||email,emailMasked:data.account?.emailMasked||email,expiresAt:data.expiresAt||''}));
 location.href='/DAGA/owner-console.html';
 }catch(err){notice.hidden=false;notice.textContent='تعذر تسجيل الدخول: '+err.message;button.disabled=false;}
 });
