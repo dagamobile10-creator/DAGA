@@ -438,6 +438,64 @@ export default {
       if (row) { try { layout = JSON.parse(row.layout_json); } catch (_) { return json({ error: "stored_layout_invalid" }, 500); } }
       return json({ ok: true, storeId, scope: effectiveScope, layout, version: Number(row?.version || 0), updatedAt: row?.updated_at || null });
     }
+    // Company team-member APIs are handled at the Worker entry point so they
+    // remain available on the production API origin independently of portal routing.
+    if (url.pathname === "/api/company/members" || /^\/api\/company\/members\/[0-9a-f-]{36}(?:\/permissions)?$/i.test(url.pathname)) {
+      if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors({ allowedOrigins: env.DAGA_ALLOWED_ORIGINS || "" }) });
+      const db = env.DAGA_APP_DB;
+      if (!db) return json({ error: "application_database_not_configured" }, 503);
+      const account = await authenticatedAccount(request, db);
+      if (!account || account.status !== "approved") return json({ error: "authenticated_account_required" }, 401);
+      if (account.role !== "store_owner") return json({ error: "company_owner_required" }, 403);
+      const memberPath = url.pathname.match(/^\/api\/company\/members\/([0-9a-f-]{36})(?:\/(permissions))?$/i);
+      if (request.method === "GET" && url.pathname === "/api/company/members") {
+        const storeId = String(url.searchParams.get("storeId") || "").trim();
+        if (!storeId) return json({ error: "storeId_required" }, 400);
+        const store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(storeId, account.id).first();
+        if (!store) return json({ error: "company_owner_required" }, 403);
+        const rows = await db.prepare("SELECT a.id AS accountId,a.display_name AS displayName,a.email,m.role,m.permissions_json AS permissionsJson FROM daga_store_memberships m JOIN daga_accounts a ON a.id=m.account_id WHERE m.store_id=? AND m.status='active' AND m.role IN ('manager','employee') ORDER BY m.role,a.display_name").bind(storeId).all();
+        const allowed = ["inviteEmployees","manageUsers","manageInventory","viewReports","useSmartAssistant","useLiveDaga"];
+        const members = (rows.results || []).map(row => { let saved = {}; try { saved = JSON.parse(row.permissionsJson || "{}"); } catch (_) {} const permissions = {}; for (const key of allowed) if (row.role === "manager" || key !== "inviteEmployees") permissions[key] = saved[key] === true; return { accountId: row.accountId, displayName: row.displayName || "", emailMasked: String(row.email || "").replace(/^(.).+(@.*)$/, "$1***$2"), role: row.role, permissions }; });
+        return json({ ok: true, members });
+      }
+      if (memberPath && memberPath[2] === "permissions" && request.method === "PATCH") {
+        const body = await request.json().catch(() => null);
+        const storeId = String(body?.storeId || "").trim(), supplied = body?.permissions;
+        if (!storeId || !supplied || typeof supplied !== "object" || Array.isArray(supplied)) return json({ error: "valid_store_and_permissions_required" }, 400);
+        const store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(storeId, account.id).first();
+        if (!store) return json({ error: "company_owner_required" }, 403);
+        const member = await db.prepare("SELECT role,permissions_json FROM daga_store_memberships WHERE store_id=? AND account_id=? AND status='active' LIMIT 1").bind(storeId, memberPath[1]).first();
+        if (!member || !["manager","employee"].includes(member.role)) return json({ error: "active_team_member_not_found" }, 404);
+        const keys = ["inviteEmployees","manageUsers","manageInventory","viewReports","useSmartAssistant","useLiveDaga"].filter(key => member.role === "manager" || key !== "inviteEmployees");
+        const permissions = {}; for (const key of keys) { if (supplied[key] !== undefined && typeof supplied[key] !== "boolean") return json({ error: "invalid_permission_value", permission: key }, 400); permissions[key] = supplied[key] === true; }
+        const now = new Date().toISOString(); let before = {}; try { before = JSON.parse(member.permissions_json || "{}"); } catch (_) {}
+        const results = await db.batch([
+          db.prepare("UPDATE daga_store_memberships SET permissions_json=?,updated_at=? WHERE store_id=? AND account_id=? AND status='active' AND role=?").bind(JSON.stringify(permissions), now, storeId, memberPath[1], member.role),
+          db.prepare("INSERT INTO daga_audit_log (id,actor_account_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), account.id, "company_member_permissions_updated", "daga_store_memberships", memberPath[1], JSON.stringify({ storeId, role: member.role, before, after: permissions }), now)
+        ]);
+        if (Number(results?.[0]?.meta?.changes || 0) !== 1) return json({ error: "permissions_update_conflict" }, 409);
+        return json({ ok: true, memberAccountId: memberPath[1], role: member.role, permissions });
+      }
+      if (memberPath && !memberPath[2] && request.method === "DELETE") {
+        const body = await request.json().catch(() => ({}));
+        const storeId = String(body?.storeId || "").trim();
+        if (!storeId) return json({ error: "store_id_required" }, 400);
+        const store = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(storeId, account.id).first();
+        if (!store) return json({ error: "company_owner_required" }, 403);
+        const member = await db.prepare("SELECT role FROM daga_store_memberships WHERE store_id=? AND account_id=? AND status='active'").bind(storeId, memberPath[1]).first();
+        if (!member || !["manager","employee"].includes(member.role)) return json({ error: "active_team_member_not_found" }, 404);
+        const now = new Date().toISOString();
+        const results = await db.batch([
+          db.prepare("UPDATE daga_store_memberships SET status='removed',updated_at=? WHERE store_id=? AND account_id=? AND status='active'").bind(now, storeId, memberPath[1]),
+          db.prepare("UPDATE daga_auth_sessions SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL").bind(now, memberPath[1]),
+          db.prepare("INSERT INTO daga_audit_log (id,actor_account_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), account.id, "company_member_access_revoked", "daga_store_memberships", memberPath[1], JSON.stringify({ storeId, role: member.role }), now)
+        ]);
+        if (Number(results?.[0]?.meta?.changes || 0) !== 1) return json({ error: "member_removal_conflict" }, 409);
+        return json({ ok: true, memberAccountId: memberPath[1], accessRevoked: true, sessionsRevoked: true });
+      }
+      return json({ error: "method_not_allowed" }, 405);
+    }
+
     const programTeamResponse = await handleProgramTeam(request, env, url);
     if (programTeamResponse) return programTeamResponse;
     const shopAuthResponse = await handleShopAuth(request, env, url);
