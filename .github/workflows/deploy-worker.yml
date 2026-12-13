@@ -164,6 +164,17 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
+      - name: Smoke-test company team API route and CORS
+        run: |
+          set -euo pipefail
+          base="https://daga-voice.dagamobile10.workers.dev"
+          get_status="$(curl -sS -o /tmp/team-api-get.json -w '%{http_code}' --max-time 20 "$base/api/company/members?storeId=route-smoke-test")"
+          echo "Unauthenticated team API status: $get_status"
+          cat /tmp/team-api-get.json
+          test "$get_status" = "401" || { echo "::error::Company team API route is not registered or did not enforce authentication (expected 401, got $get_status)"; exit 1; }
+          options_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -X OPTIONS "$base/api/company/members?storeId=route-smoke-test" -H 'Origin: https://dagamobile10-creator.github.io' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization')"
+          echo "Team API CORS preflight status: $options_status"
+          test "$options_status" = "204" || { echo "::error::Company team API CORS preflight failed (expected 204, got $options_status)"; exit 1; }
       - name: Verify deployed owner-auth D1 binding
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
