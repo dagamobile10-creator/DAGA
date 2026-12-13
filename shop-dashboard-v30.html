@@ -2068,7 +2068,7 @@ function confirmCloseDay(date){
 async function showTeam(){
  if(!window.DAGA_AUTH_USER||!window.DAGA_AUTH_USER.storeId)return alert("سجّل الدخول الأول.");
  let invites=[];
- try{const r=await fetch('/api/company/invitations?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});const d=await r.json().catch(()=>({}));if(r.ok)invites=d.invitations||[];}catch(_){}
+ try{const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/invitations?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});const d=await r.json().catch(()=>({}));if(r.ok)invites=d.invitations||[];}catch(_){}
  open('<h2>الفريق</h2><p class="small">إدارة أعضاء الشركة بدعوات آمنة. العضو يكمل التسجيل والتحقق من البريد الإلكتروني فقط.</p><div class="reconMini">'+(invites.length?invites.map(x=>'<div>دعوة '+esc(x.intended_role==='manager'?'مدير':'موظف')+' — '+esc(x.status)+'<br><span class="small">تنتهي: '+esc(x.expires_at||'')+'</span></div>').join(''):'<div>لا توجد دعوات سابقة.</div>')+'</div><button type="button" data-open-team-invite>إضافة موظف / مدير</button>'+(isShopOwner()?'<button type="button" data-open-team-permissions>الصلاحيات</button>':'')+'<button type="button" data-close-team>رجوع</button>');
  const sheet=document.getElementById('sheet');
  sheet.onclick=async event=>{
@@ -2084,7 +2084,7 @@ async function createTeamInvitation(){
   if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('اكتب اسم العضو وبريدًا إلكترونيًا صحيحًا.');
   const button=document.querySelector('#sheet button.primary');if(button)button.disabled=true;
   try{
-    const response=await fetch('/api/company/invitations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId,role,permissions:role==='manager'?{inviteEmployees:false,manageUsers:false,manageInventory:false,viewReports:false,useSmartAssistant:false,useLiveDaga:false}:{manageUsers:false,manageInventory:false,viewReports:false,useSmartAssistant:false,useLiveDaga:false}}),cache:'no-store'});
+    const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/invitations',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId,role,permissions:role==='manager'?{inviteEmployees:false,manageUsers:false,manageInventory:false,viewReports:false,useSmartAssistant:false,useLiveDaga:false}:{manageUsers:false,manageInventory:false,viewReports:false,useSmartAssistant:false,useLiveDaga:false}}),cache:'no-store'});
     const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر إنشاء الدعوة');
     const link=data.invitation&&data.invitation.inviteUrl;if(!link)throw new Error('السيرفر لم يرجع رابط الدعوة');
     open('<h2>تم إنشاء الدعوة</h2><p class="small">اعرض الكود للموظف أو المدير عشان يمسحه بكاميرا موبايله العادية، أو ابعتله الرابط مباشرة. التسجيل والتحقق بالبريد الإلكتروني فقط.</p><div class="reconMini"><div>الاسم <b>'+esc(name)+'</b></div><div>البريد <b dir="ltr">'+esc(email)+'</b></div><div>نوع الحساب <b>'+esc(role==='manager'?'مدير':'موظف')+'</b></div><div id="teamInviteQr" style="display:grid;place-items:center;background:#fff;padding:16px;border-radius:14px;min-height:220px;margin:12px 0"><span style="color:#333">جاري تجهيز QR Code...</span></div><div dir="ltr" style="overflow-wrap:anywhere;user-select:text">'+esc(link)+'</div></div><button class="primary" id="copyTeamInviteLink">نسخ رابط الدعوة</button><button id="shareTeamInviteLink">مشاركة واتساب</button><button onclick="showTeam()">العودة للفريق</button>');
@@ -2108,10 +2108,10 @@ async function openTeamPermissions(){
   const edit=event.target.closest('[data-edit-team-member]');
   if(edit){await editTeamMemberPermissions(edit.getAttribute('data-edit-team-member'));return;}
   const remove=event.target.closest('[data-remove-team-member]');
-  if(remove){const memberId=remove.getAttribute('data-remove-team-member');if(!confirm('متأكد إنك عايز تلغي وصول العضو ده فورًا؟ هتنتهي كل جلساته الحالية.'))return;remove.disabled=true;try{const response=await fetch('/api/company/members/'+encodeURIComponent(memberId),{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId}),cache:'no-store',credentials:'omit'});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'تعذر إلغاء وصول العضو');await openTeamPermissions();alert('تم إلغاء وصول العضو وإنهاء جلساته.');}catch(error){alert(error.message||'تعذر إلغاء وصول العضو');remove.disabled=false;}return;}
+  if(remove){const memberId=remove.getAttribute('data-remove-team-member');if(!confirm('متأكد إنك عايز تلغي وصول العضو ده فورًا؟ هتنتهي كل جلساته الحالية.'))return;remove.disabled=true;try{const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members/'+encodeURIComponent(memberId),{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId}),cache:'no-store',credentials:'omit'});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'تعذر إلغاء وصول العضو');await openTeamPermissions();alert('تم إلغاء وصول العضو وإنهاء جلساته.');}catch(error){alert(error.message||'تعذر إلغاء وصول العضو');remove.disabled=false;}return;}
  };
  try{
-  const response=await fetch('/api/company/members?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});
+  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'تعذر تحميل أعضاء الشركة ('+response.status+')');
   const rows=data.members||[];
@@ -2122,7 +2122,7 @@ async function openTeamPermissions(){
 }
 async function editTeamMemberPermissions(memberId){
  try{
-  const response=await fetch('/api/company/members?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});
+  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر تحميل الصلاحيات ('+response.status+')');
   const member=(data.members||[]).find(m=>m.accountId===memberId);if(!member)throw new Error('العضو غير موجود أو عضويته غير نشطة');
   const labels={inviteEmployees:'دعوة موظفين',manageUsers:'إدارة المستخدمين',manageInventory:'إدارة المخزون',viewReports:'مشاهدة التقارير',useSmartAssistant:'استخدام كلم ضجة',useLiveDaga:'استخدام LIVE DAGA'};
@@ -2140,7 +2140,7 @@ async function editTeamMemberPermissions(memberId){
 async function saveTeamMemberPermissions(memberId){
  const permissions={};document.querySelectorAll('[data-team-permission]').forEach(el=>permissions[el.dataset.teamPermission]=el.checked);
  try{
-  const response=await fetch('/api/company/members/'+encodeURIComponent(memberId)+'/permissions',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId,permissions}),cache:'no-store',credentials:'omit'});
+  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members/'+encodeURIComponent(memberId)+'/permissions',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId,permissions}),cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ الصلاحيات ('+response.status+')');
   alert('تم حفظ صلاحيات العضو.');await openTeamPermissions();
  }catch(e){alert(e.message||'تعذر حفظ الصلاحيات');}
