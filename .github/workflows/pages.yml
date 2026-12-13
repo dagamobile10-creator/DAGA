@@ -291,8 +291,11 @@ jobs:
           path: ./_site
           name: github-pages
 
+  # GitHub Pages is already configured to deploy from the main branch.
+  # Keep this workflow as validation/build only; a second deploy here races the
+  # automatically generated pages-build-deployment workflow and gets rejected.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: false
     needs: [validate, build]
     runs-on: ubuntu-latest
     environment:
