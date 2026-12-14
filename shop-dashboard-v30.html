@@ -491,7 +491,7 @@ function isCompanyLinkedBalanceEntry(col,entry){
   !!String(meta.linkedCompany||meta.serviceAgent||meta.companyId||meta.linkedCompanyId||'').trim()||
   !!canonicalServiceAgent(entry[0]);
 }
-async function loadCompanyDashboardLayout(storeId,token){
+async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
  try{
   const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');
@@ -2215,7 +2215,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   loadStoreData(company.id);migrateLegacyDailyAccounting();
   try{await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);}
   catch(dataError){serverDashboardReady=false;console.warn('DAGA company dashboard data is waiting for subscription activation; keeping the authenticated dashboard open.',String(dataError&&dataError.message||dataError));}
-  await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN);
+  await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview);
   await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
   const header=document.querySelector('header.top .row');
   if(ownerPreview){
@@ -2252,7 +2252,7 @@ if(window.opener){
  const receiveAuthMessage=event=>{
   if(event.origin!==location.origin||event.source!==window.opener||!event.data||event.data.type!=='DAGA_AUTH'||typeof event.data.token!=='string'||!event.data.token||typeof event.data.companyId!=='string')return;
   window.removeEventListener('message',receiveAuthMessage);
-  bootAuthenticatedDashboard(event.data.token,event.data.companyId);
+  bootAuthenticatedDashboard(event.data.token,event.data.companyId,event.data.ownerPreview===true,Array.isArray(event.data.companyList)?event.data.companyList:[]);
  };
  window.addEventListener('message',receiveAuthMessage);
  window.opener.postMessage('DAGA_SHOP_READY',location.origin);
