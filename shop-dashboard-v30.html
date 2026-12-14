@@ -2182,7 +2182,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
     const rawUrl=typeof input==='string'?input:(input&&input.url)||'';
     let targetUrl;try{targetUrl=new URL(rawUrl,location.href)}catch(_){return nativeFetch(input,init)}
     if(targetUrl.pathname.startsWith('/api/company/')&&targetUrl.origin===location.origin){
-     targetUrl=new URL(targetUrl.pathname+targetUrl.search,'https://dagamobile10-creator.github.io');
+     targetUrl=new URL(targetUrl.pathname+targetUrl.search,'https://daga-voice.dagamobile10.workers.dev');
      const headers=new Headers(init.headers||(input instanceof Request?input.headers:undefined));
      if(!headers.has('Authorization'))headers.set('Authorization','Bearer '+token);
      if(ownerPreview)headers.set('X-DAGA-Owner-Preview',String(selectedCompanyId||''));
@@ -2227,7 +2227,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   }
   if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});header.insertBefore(b,header.lastElementChild);}
   render();
- }catch(_){window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}
+ }catch(error){console.error('DAGA owner company dashboard preview failed:',error);let panel=document.getElementById('ownerPreviewError');if(!panel){panel=document.createElement('div');panel.id='ownerPreviewError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100000;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl;box-shadow:0 8px 30px #0009';document.body.appendChild(panel);}panel.textContent='تعذر تحميل إعدادات داشبورد الشركة: '+String(error&&error.message||error)+' — لم يتم تسجيل خروجك. ارجع لمالك التطبيق وحاول مرة أخرى بعد مراجعة الاتصال.';}
 }
 let bridgeConsumed=false;
 function consumeShopAuthBridge(){
