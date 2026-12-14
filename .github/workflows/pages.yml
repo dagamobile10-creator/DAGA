@@ -157,12 +157,22 @@ jobs:
           test -s _site/company/index.html
           test -s _site/owner-console/index.html
           test -s _site/shop/index.html
-          # The owner preview must open the real deployed dashboard file and register only once.
-          grep -Fq 'window.open("/DAGA/shop-dashboard-v30.html?ownerPreview=1","_blank")' _site/owner-console.html
-          test "$(grep -o 'async function openOwnerDashboardPreview' _site/owner-console.html | wc -l)" -eq 1
-          test "$(grep -o 'layoutCompanyLoad").addEventListener' _site/owner-console.html | wc -l)" -eq 1
-          grep -Fq 'treatment:x.value==="standard"?null:x.value' _site/owner-console.html
-          grep -Fq 'treatment.trim()==="standard"?null:treatment.trim()' _site/owner-console.html
+          # Verify the company preview and editor wiring after URL rewriting.
+          python3 - <<'PY'
+          from pathlib import Path
+          data = Path("_site/owner-console.html").read_text(encoding="utf-8")
+          checks = {
+              "real dashboard file route": 'window.open("/DAGA/shop-dashboard-v30.html?ownerPreview=1","_blank")' in data,
+              "single preview function": data.count("async function openOwnerDashboardPreview") == 1,
+              "single preview click listener": data.count('$("layoutCompanyLoad").addEventListener') == 1,
+              "standard entry normalized on read": 'x.value==="standard"?null:x.value' in data,
+              "standard entry normalized on create": 'treatment.trim()==="standard"?null:treatment.trim()' in data,
+          }
+          for label, ok in checks.items():
+              print(f"{label}: {'OK' if ok else 'FAILED'}")
+          if not all(checks.values()):
+              raise SystemExit("Company dashboard preview/editor validation failed")
+          PY
           test -s _site/shop-access/index.html
           test -s _site/live/index.html
           grep -q 'daga-voice.dagamobile10.workers.dev' _site/live/index.html
