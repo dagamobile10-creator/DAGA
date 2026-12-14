@@ -984,7 +984,7 @@ async function openOwnerDashboardPreview(){
  const company=allOwnerCompanies.find(x=>String(x.id)===String(companyId));
  if(!company)throw new Error("الشركة غير موجودة أو غير معتمدة.");
  const bridge={token:sessionToken,companyId:String(companyId),companyList:[{id:String(companyId),name:String(company.display_name||"شركة"),email:String(company.email||"")}],ownerPreview:true,createdAt:Date.now()};
- sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));
+ sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));try{localStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));}catch(_){}
  let opened=null;
  const sendPreviewAuth=event=>{
   if(!opened||event.origin!==location.origin||event.source!==opened||event.data!=="DAGA_SHOP_READY")return;
@@ -993,12 +993,12 @@ async function openOwnerDashboardPreview(){
  };
  window.addEventListener("message",sendPreviewAuth);
  opened=window.open("/DAGA/shop-dashboard-v30.html?ownerPreview=1","_blank");
- if(!opened){window.removeEventListener("message",sendPreviewAuth);sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
+ if(!opened){window.removeEventListener("message",sendPreviewAuth);sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");try{localStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE")}catch(_){}throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
  try{
   await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope:"company"})});
  }catch(error){
   window.removeEventListener("message",sendPreviewAuth);
-  opened.close();sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw error;
+  opened.close();sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");try{localStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE")}catch(_){}throw error;
  }
  setTimeout(()=>window.removeEventListener("message",sendPreviewAuth),10000);
 }
