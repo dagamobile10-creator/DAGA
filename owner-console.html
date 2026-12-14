@@ -924,7 +924,7 @@ function readCompanyLayout(){
  host.querySelectorAll("[data-layout-column-enabled]").forEach(x=>companyLayout.columns[+x.dataset.layoutColumnEnabled].enabled=x.checked);
  host.querySelectorAll("[data-layout-column-role]").forEach(x=>companyLayout.columns[+x.dataset.layoutColumnRole].role=x.value);
  host.querySelectorAll("[data-layout-entry-name]").forEach(x=>companyLayout.columns[+x.dataset.layoutEntryName].entries[+x.dataset.j].name=x.value.trim());
- host.querySelectorAll("[data-layout-entry-treatment]").forEach(x=>companyLayout.columns[+x.dataset.layoutEntryTreatment].entries[+x.dataset.j].treatment=x.value);
+ host.querySelectorAll("[data-layout-entry-treatment]").forEach(x=>companyLayout.columns[+x.dataset.layoutEntryTreatment].entries[+x.dataset.j].treatment=x.value==="standard"?null:x.value);
  host.querySelectorAll("[data-layout-entry-linked]").forEach(x=>companyLayout.columns[+x.dataset.layoutEntryLinked].entries[+x.dataset.j].linkedCompany=x.value.trim());
  host.querySelectorAll("[data-layout-entry-enabled]").forEach(x=>companyLayout.columns[+x.dataset.layoutEntryEnabled].entries[+x.dataset.j].enabled=x.checked);
  return companyLayout;
@@ -973,7 +973,7 @@ $("companyLayoutEditor").addEventListener("click",e=>{
   const delCol=b.getAttribute("data-layout-delete-column");
   if(delCol!==null){const i=Number(delCol);readCompanyLayout();const col=companyLayout.columns[i];if(!col)return;if(!confirm("حذف العمود «"+col.name+"» بكل بنوده من داشبورد الشركة؟"))return;companyLayout.columns.splice(i,1);renderCompanyLayout(companyLayout);return;}
   const addEntry=b.getAttribute("data-layout-add-entry");
-  if(addEntry!==null){const i=Number(addEntry);const name=prompt("اسم البند الجديد؟");if(name===null)return;if(!name.trim())throw Error("اسم البند مطلوب.");const treatment=prompt("نوع البند: standard أو asset أو other_company أو service","standard");if(treatment===null)return;if(!["standard","asset","other_company","service"].includes(treatment.trim()))throw Error("نوع البند غير صحيح.");const linkedCompany=treatment.trim()==="standard"?"":(prompt("اسم المندوب أو الجهة المرتبطة (اختياري)","")||"");updateCompanyLayout(l=>l.columns[i].entries.push({id:uid("entry"),key:uid("entrykey").replace(/-/g,"_"),name:name.trim(),enabled:true,treatment:treatment.trim(),linkedCompany}));return;}
+  if(addEntry!==null){const i=Number(addEntry);const name=prompt("اسم البند الجديد؟");if(name===null)return;if(!name.trim())throw Error("اسم البند مطلوب.");const treatment=prompt("نوع البند: standard أو asset أو other_company أو service","standard");if(treatment===null)return;if(!["standard","asset","other_company","service"].includes(treatment.trim()))throw Error("نوع البند غير صحيح.");const linkedCompany=treatment.trim()==="standard"?"":(prompt("اسم المندوب أو الجهة المرتبطة (اختياري)","")||"");updateCompanyLayout(l=>l.columns[i].entries.push({id:uid("entry"),key:uid("entrykey").replace(/-/g,"_"),name:name.trim(),enabled:true,treatment:treatment.trim()==="standard"?null:treatment.trim(),linkedCompany}));return;}
   const delEntry=b.getAttribute("data-layout-delete-entry");
   if(delEntry!==null){const i=Number(delEntry),j=Number(b.getAttribute("data-j"));readCompanyLayout();const entry=companyLayout.columns[i]?.entries[j];if(!entry)return;if(!confirm("حذف البند «"+entry.name+"»؟"))return;companyLayout.columns[i].entries.splice(j,1);renderCompanyLayout(companyLayout);return;}
  }catch(error){message(error.message,"error");}
@@ -985,21 +985,7 @@ async function openOwnerDashboardPreview(){
  if(!company)throw new Error("الشركة غير موجودة أو غير معتمدة.");
  const bridge={token:sessionToken,companyId:String(companyId),companyList:[{id:String(companyId),name:String(company.display_name||"شركة"),email:String(company.email||"")}],ownerPreview:true,createdAt:Date.now()};
  sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));
- const opened=window.open("/DAGA/shop/?ownerPreview=1","_blank");
- if(!opened){sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
- try{await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope:"company"})});}
- catch(error){opened.close();sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw error;}
-}
-$("layoutCompanyLoad").addEventListener("click",()=>openOwnerDashboardPreview().catch(e=>message(e.message,"error")));
-$("layoutEmailSearch").addEventListener("input",()=>{const q=$("layoutEmailSearch").value.trim().toLowerCase(),items=allOwnerCompanies.filter(x=>String(x.email||"").toLowerCase().includes(q));$("layoutStoreSelect").innerHTML='<option value="">اختار الشركة</option>'+items.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.display_name)+' — '+escapeHtml(x.email)+'</option>').join("");if(items.length===1)$("layoutStoreSelect").value=items[0].id;});
-async function openOwnerDashboardPreview(){
- const companyId=$("layoutStoreSelect").value;
- if(!companyId){message("اختار الشركة الأول علشان أفتح داشبوردها.", "error");return;}
- const company=allOwnerCompanies.find(x=>String(x.id)===String(companyId));
- if(!company)throw new Error("الشركة غير موجودة أو غير معتمدة.");
- const bridge={token:sessionToken,companyId:String(companyId),companyList:[{id:String(companyId),name:String(company.display_name||"شركة"),email:String(company.email||"")}],ownerPreview:true,createdAt:Date.now()};
- sessionStorage.setItem("DAGA_SHOP_AUTH_BRIDGE",JSON.stringify(bridge));
- const opened=window.open("/DAGA/shop/?ownerPreview=1","_blank");
+ const opened=window.open("/DAGA/shop-dashboard-v30.html?ownerPreview=1","_blank");
  if(!opened){sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw new Error("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة للموقع وجرب تاني.");}
  try{await api("/owner/admin/dashboard-preview",{method:"POST",body:JSON.stringify({storeId:companyId,scope:"company"})});}
  catch(error){opened.close();sessionStorage.removeItem("DAGA_SHOP_AUTH_BRIDGE");throw error;}
