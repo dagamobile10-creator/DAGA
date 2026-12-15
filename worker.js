@@ -1,5 +1,6 @@
 // Company invitation CORS deployment trigger: company-invitations.js is part of the production Worker bundle.
 // Staging redeploy trigger: company subscription entitlement lookup fix merged 2026-12-01.
+// Production redeploy trigger: expose all approved companies in the owner dashboard editor, including expired subscriptions (2026-12-15).
 import { handleOwnerAuth } from "./owner-auth.js";
 import { handleOwnerAdmin } from "./owner-admin.js";
 import { handleProgramTeam } from "./program-team.js";
