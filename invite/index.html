@@ -532,9 +532,12 @@ body.daga-auth-invite main>p{margin:4px auto 7px!important}
   let sessionToken = "";
   const validToken = /^[A-Za-z0-9_-]{40,64}$/.test(token);
   if (!validToken) {
-    $("invalid").classList.add("hidden");
+    // A bare /invite/ URL is not an invitation. Keep acceptance handlers intact,
+    // but never present the legacy member-login screen as a valid invitation.
     $("app").classList.add("hidden");
-    $("memberLogin").classList.remove("hidden");
+    $("memberLogin").classList.add("hidden");
+    $("invalid").classList.remove("hidden");
+    $("invalid").textContent = "رابط الدعوة غير مكتمل أو انتهى. اطلب من مالك الشركة إنشاء دعوة جديدة وشارك الرابط أو امسح QR المرفق بها.";
     let memberSession = "";
     let memberCompanies = [];
     const memberSay = (message, kind) => {
