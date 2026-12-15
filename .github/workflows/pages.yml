@@ -86,19 +86,19 @@ jobs:
               page = Path("_site") / relative_path
               page.parent.mkdir(parents=True, exist_ok=True)
               page.write_text(
-                  "<!doctype html>\\n"
-                  "<html lang=\\\"ar\\\" dir=\\\"rtl\\\">\\n"
-                  "<head>\\n"
-                  "<meta charset=\\\"utf-8\\\">\\n"
-                  "<meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\">\\n"
-                  "<meta name=\\\"robots\\\" content=\\\"noindex,nofollow\\\">\\n"
-                  f"<meta http-equiv=\\\"refresh\\\" content=\\\"0;url={destination}\\\">\\n"
-                  "<title>ضجّة DAGA</title>\\n"
-                  f"<script>location.replace(\\\"{destination}\\\");</script>\\n"
-                  "</head>\\n"
-                  "<body><p>جاري فتح واجهة ضجّة المعتمدة… "
-                  f"<a href=\\\"{destination}\\\">اضغط هنا للمتابعة</a></p></body>\\n"
-                  "</html>\\n",
+                  f'''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="refresh" content="0;url={destination}">
+<title>ضجّة DAGA</title>
+<script>location.replace("{destination}");</script>
+</head>
+<body><p>جاري فتح واجهة ضجّة المعتمدة… <a href="{destination}">اضغط هنا للمتابعة</a></p></body>
+</html>
+''',
                   encoding="utf-8",
               )
           PY
