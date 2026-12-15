@@ -2152,14 +2152,15 @@ function showSupport(){open(`<h2>الدعم والمساعدة</h2><p class="sma
 async function contactSupportWhatsApp(){
  const user=window.DAGA_AUTH_USER||{};
  try{
-  const response=await fetch(location.origin+"/api/support/contact",{cache:"no-store",credentials:"omit"});
+  const response=await fetch("https://daga-voice.dagamobile10.workers.dev/api/support/contact",{cache:"no-store",credentials:"omit"});
   const data=await response.json();
-  const phone=String(data.whatsapp||"").replace(/[^0-9]/g,"");
-  if(!response.ok||phone.length<10){open('<h2>دعم DAGA</h2><p class="small">رقم دعم مالك التطبيق لسه مش متسجل. تواصل مع مالك التطبيق لتفعيله من لوحة الإدارة.</p><button onclick="closeModal()">رجوع</button>');return;}
+  const contacts=Array.isArray(data.contacts)?data.contacts:[];
+  if(!response.ok||!contacts.length){open('<h2>دعم DAGA</h2><p class="small">لسه مفيش أرقام دعم متسجلة. تواصل مع إدارة ضجّة لتفعيل أرقام الدعم.</p><button onclick="closeModal()">رجوع</button>');return;}
   const msg=encodeURIComponent("السلام عليكم، محتاج مساعدة في تطبيق ضجه DAGA.\\nالشركة: "+String(user.storeName||"غير محددة")+"\\nالحساب: "+String(user.displayName||"صاحب الشركة"));
-  const url="https://wa.me/"+phone+"?text="+msg;
-  open('<h2>التواصل مع دعم DAGA</h2><p class="small">سيتم فتح محادثة واتساب مع فريق دعم مالك التطبيق.</p><a class="primary" style="display:block;text-align:center;text-decoration:none;padding:14px;border-radius:14px" href="'+url+'" target="_blank" rel="noopener">🟢 فتح واتساب والتواصل مع دعم DAGA</a><p class="small" dir="ltr">+'+phone+'</p><button onclick="closeModal()">رجوع</button>');
- }catch(_){open('<h2>دعم DAGA</h2><p class="small">تعذر تحميل رقم الدعم حاليًا. حاول مرة أخرى.</p><button onclick="closeModal()">رجوع</button>');}
+  const rows=contacts.map(c=>{const phone=String(c.whatsapp||"").replace(/[^0-9]/g,"");if(phone.length<10||phone.length>15)return "";const label=esc(c.name||"دعم ضجّة"),role=esc(c.role||"فريق الدعم");const url="https://wa.me/"+phone+"?text="+msg;return '<div class="entry" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>'+label+'</b><span class="sub">'+role+' · <span dir="ltr">+'+phone+'</span></span></div><a class="primary" style="text-decoration:none;padding:10px 14px;border-radius:12px" href="'+url+'" target="_blank" rel="noopener noreferrer">🟢 تواصل واتساب</a></div>';}).join("");
+  if(!rows){open('<h2>دعم DAGA</h2><p class="small">أرقام الدعم المسجلة غير صالحة. راجع إعدادات الدعم.</p><button onclick="closeModal()">رجوع</button>');return;}
+  open('<h2>اختار جهة الدعم</h2><p class="small">تقدر تتواصل مع مالك التطبيق أو مدير التطبيق أو أحد موظفي الدعم حسب الرقم المسجل.</p>'+rows+'<button onclick="closeModal()">إغلاق</button>');
+ }catch(_){open('<h2>دعم DAGA</h2><p class="small">تعذر تحميل أرقام الدعم حاليًا. حاول مرة أخرى.</p><button onclick="closeModal()">رجوع</button>');}
 }
 function supportGuide(){open(`<h2>دليل استخدام اللوحة</h2><div class="reconMini"><div><b>إضافة بند</b><p class="small">افتح العمود المطلوب واضغط إضافة بند، واكتب البيان والمبلغ.</p></div><div><b>تعديل أو حذف</b><p class="small">اختار البند داخل العمود ثم راجع التعديل أو أكد الحذف.</p></div><div><b>قفل اليوم</b><p class="small">راجع كل الإجماليات، ثم احفظ لقطة الإقفال بعد التأكد من الأرقام.</p></div><div><b>حفظ البيانات</b><p class="small">النسخة الحالية تحفظ محليًا على نفس المتصفح. استخدم النسخة الاحتياطية لنقل البيانات.</p></div></div><button onclick="showSupport()">رجوع للدعم</button>`)}
 function supportProblem(){open(`<h2>الإبلاغ عن مشكلة</h2><p class="small">اكتب المشكلة بالتفصيل. الإرسال هنا يحفظ نص التقرير على جهازك ويتيح تنزيله، ولا يرسله تلقائيًا لخادم الدعم.</p><label>نوع المشكلة</label><select id="problemType"><option>مشكلة في زر أو نافذة</option><option>مشكلة في الحسابات</option><option>قفل اليوم</option><option>حفظ البيانات أو النسخة الاحتياطية</option><option>اقتراح تطوير</option><option>أخرى</option></select><label>وصف المشكلة</label><textarea id="problemText" rows="4" placeholder="إيه اللي حصل؟ وإيه الخطوات اللي عملتها؟"></textarea><button class="primary" onclick="downloadProblemReport()">حفظ تقرير المشكلة</button><button onclick="showSupport()">رجوع للدعم</button>`)}
