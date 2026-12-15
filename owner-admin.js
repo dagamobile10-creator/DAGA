@@ -14,7 +14,7 @@ export async function handleOwnerAdmin(request, env, url) {
     if (!programStaff) return json(env, { error: "owner_session_required" }, 401);
     const permission = programStaffPermissionFor(url.pathname.replace(/\/+$/, ""), request.method);
     if (!permission || !programStaff.permissions.includes(permission)) return json(env, { error: "program_staff_permission_denied", permission: permission || null }, 403);
-    owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true };
+    owner = { id: programStaff.id, role: programStaff.program_role, isProgramStaff: true, display_name: programStaff.display_name, email: programStaff.email };
   }
   if (!owner) return json(env, { error: "owner_session_required" }, 401);
 
@@ -22,17 +22,31 @@ export async function handleOwnerAdmin(request, env, url) {
     const path = url.pathname.replace(/\/+$/, "");
     if (programStaff && path.startsWith("/owner/admin/program-team")) return json(env, { error: "program_owner_only" }, 403);
     if (path === "/owner/admin/support-contact" && request.method === "GET") {
-      const row = await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first();
-      return json(env,{ok:true,whatsapp:row?.setting_value||""});
+      const [contactsRow, legacyRow] = await Promise.all([
+        db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_contacts_v1'").first(),
+        db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first()
+      ]);
+      let contacts=[];try{const parsed=JSON.parse(contactsRow?.setting_value||"[]");if(Array.isArray(parsed))contacts=parsed;}catch(_){}
+      if(!contacts.length&&legacyRow?.setting_value)contacts=[{actorId:"legacy-owner",name:"مالك التطبيق",role:"مالك التطبيق",whatsapp:String(legacyRow.setting_value)}];
+      const current=contacts.find(x=>x.actorId===owner.id)||((!owner.isProgramStaff&&contacts.find(x=>x.actorId==="legacy-owner"))||null);
+      return json(env,{ok:true,whatsapp:current?.whatsapp||"",contacts});
     }
     if (path === "/owner/admin/support-contact" && request.method === "PUT") {
       const b = await readJson(request); if (!b) return json(env,{error:"invalid_json"},400);
       const phone = String(b.whatsapp||"").replace(/[^0-9]/g,"");
       if (phone.length < 10 || phone.length > 15) return json(env,{error:"valid_support_whatsapp_required"},400);
+      const row = await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_contacts_v1'").first();
+      let contacts=[];try{const parsed=JSON.parse(row?.setting_value||"[]");if(Array.isArray(parsed))contacts=parsed;}catch(_){}
+      const role = owner.isProgramStaff ? (owner.role==="manager"?"مدير التطبيق":"موظف التطبيق") : "مالك التطبيق";
+      const contact = {actorId:owner.id,name:String(owner.display_name||role).slice(0,100),role,whatsapp:phone,updatedAt:new Date().toISOString()};
+      contacts=contacts.filter(x=>x&&x.actorId!==owner.id);
+      contacts.push(contact);
+      contacts.sort((a,b)=>({ "مالك التطبيق":0,"مدير التطبيق":1,"موظف التطبيق":2 }[a.role]??3)-({ "مالك التطبيق":0,"مدير التطبيق":1,"موظف التطبيق":2 }[b.role]??3));
       const now = new Date().toISOString();
-      await db.prepare("INSERT INTO daga_app_settings (setting_key,setting_value,updated_by,updated_at) VALUES ('support_whatsapp',?,?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(phone,owner.id,now).run();
-      await audit(db,owner.id,"support_whatsapp_updated","daga_app_settings","support_whatsapp",{configured:true});
-      return json(env,{ok:true,whatsapp:phone});
+      await db.prepare("INSERT INTO daga_app_settings (setting_key,setting_value,updated_by,updated_at) VALUES ('support_contacts_v1',?,?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(JSON.stringify(contacts),owner.id,now).run();
+      if(!owner.isProgramStaff) await db.prepare("INSERT INTO daga_app_settings (setting_key,setting_value,updated_by,updated_at) VALUES ('support_whatsapp',?,?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(phone,owner.id,now).run();
+      await audit(db,owner.id,"support_contact_updated","daga_app_settings",owner.id,{role,configured:true});
+      return json(env,{ok:true,whatsapp:phone,contacts});
     }
 
     if (path === "/owner/admin/dashboard-preview" && request.method === "POST") {
