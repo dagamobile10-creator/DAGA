@@ -560,7 +560,7 @@ function loadStoreData(storeId){
 }
 let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false;
 function queueServerDashboardSave(serialized){
- if(!serverDashboardReady||!window.DAGA_AUTH_USER?.storeId||!window.DAGA_SESSION_TOKEN)return;
+ if(window.DAGA_OWNER_PREVIEW===true||!serverDashboardReady||!window.DAGA_AUTH_USER?.storeId||!window.DAGA_SESSION_TOKEN)return;
  const storeId=window.DAGA_AUTH_USER.storeId,token=window.DAGA_SESSION_TOKEN;
  serverDashboardSaveChain=serverDashboardSaveChain.then(async()=>{
   const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
@@ -580,7 +580,7 @@ async function loadServerDashboardData(storeId,token){
   cols=data.snapshot.cols;ledger=data.snapshot.ledger;closedDays=data.snapshot.closedDays;
   ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
   try{localStorage.setItem(STORE_KEY,JSON.stringify({cols,ledger,closedDays}));}catch(_){}
- }else{
+ }else if(window.DAGA_OWNER_PREVIEW!==true){
   const initial=JSON.stringify({cols,ledger,closedDays});
   const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
   const saved=await response.json().catch(()=>({}));
@@ -2173,6 +2173,7 @@ function importBackup(){const f=document.getElementById('backupFile').files[0];i
 function open(s){document.getElementById('sheet').innerHTML=s;document.getElementById('modal').style.display='block'}function closeModal(){document.getElementById('modal').style.display='none'}
 let dashboardBooted=false;
 async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=false,companyList=[]){
+ window.DAGA_OWNER_PREVIEW=ownerPreview===true;
  if(dashboardBooted)return;dashboardBooted=true;
  try{
   {
