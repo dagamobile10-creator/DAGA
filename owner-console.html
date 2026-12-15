@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-(()=>{try{const p=new URLSearchParams(location.search);if(p.get('staff')==='1'&&sessionStorage.getItem('dagaProgramTeamToken'))document.documentElement.classList.add('daga-staff-session-boot')}catch(_){} })();
+(()=>{try{const p=new URLSearchParams(location.search),staff=p.get('staff')==='1',teamToken=sessionStorage.getItem('dagaProgramTeamToken'),ownerToken=sessionStorage.getItem('dagaOwnerSessionToken');if(staff){if(teamToken){document.documentElement.classList.add('daga-staff-session-boot');}else{location.replace('/DAGA/auth/app-team.html?next=team-dashboard');}}else if(ownerToken){document.documentElement.classList.add('daga-owner-session-boot');}else{location.replace('/DAGA/auth/owner.html?next=owner-dashboard');}}catch(_){location.replace('/DAGA/entry/');}})();
 </script>
 <style>
 html.daga-staff-session-boot #login{display:none!important}
