@@ -726,6 +726,8 @@ function cors(env,extra={}){const allowed=String(env.DAGA_ALLOWED_ORIGINS||"").s
 function programStaffPermissionFor(path, method) {
   const m = String(method || "GET").toUpperCase();
   if (path === "/owner/admin/overview" && m === "GET") return "view_overview";
+  if (path === "/owner/admin/dashboard-preview" && m === "POST") return "manage_companies";
+  if (path === "/owner/admin/dashboard-layout" && ["GET","PUT"].includes(m)) return "manage_companies";
   if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
   if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
   if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
