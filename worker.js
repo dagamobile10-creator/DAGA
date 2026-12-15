@@ -669,7 +669,7 @@ export default {
       ]);
       let contacts=[];try{const parsed=JSON.parse(contactsRow?.setting_value||"[]");if(Array.isArray(parsed))contacts=parsed;}catch(_){}
       if(!contacts.length&&legacyRow?.setting_value)contacts=[{name:"مالك التطبيق",role:"مالك التطبيق",whatsapp:String(legacyRow.setting_value)}];
-      contacts=contacts.filter(x=>x&&typeof x.whatsapp==="string"&&/^\\d{10,15}$/.test(x.whatsapp));
+      contacts=contacts.filter(x=>x&&typeof x.whatsapp==="string"&&/^[0-9]{10,15}$/.test(x.whatsapp));
       return json({ok:true,contacts,whatsapp:contacts[0]?.whatsapp||legacyRow?.setting_value||""});
     }
 
