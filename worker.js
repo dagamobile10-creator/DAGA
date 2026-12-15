@@ -663,8 +663,14 @@ export default {
 
     if (url.pathname === "/api/support/contact" && request.method === "GET") {
       if (!env.DAGA_APP_DB) return json({error:"application_database_not_configured"},503);
-      const row = await env.DAGA_APP_DB.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first();
-      return json({ok:true,whatsapp:row?.setting_value||""});
+      const [contactsRow,legacyRow] = await Promise.all([
+        env.DAGA_APP_DB.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_contacts_v1'").first(),
+        env.DAGA_APP_DB.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_whatsapp'").first()
+      ]);
+      let contacts=[];try{const parsed=JSON.parse(contactsRow?.setting_value||"[]");if(Array.isArray(parsed))contacts=parsed;}catch(_){}
+      if(!contacts.length&&legacyRow?.setting_value)contacts=[{name:"مالك التطبيق",role:"مالك التطبيق",whatsapp:String(legacyRow.setting_value)}];
+      contacts=contacts.filter(x=>x&&typeof x.whatsapp==="string"&&/^\\d{10,15}$/.test(x.whatsapp));
+      return json({ok:true,contacts,whatsapp:contacts[0]?.whatsapp||legacyRow?.setting_value||""});
     }
 
     if (url.pathname === "/health") {
