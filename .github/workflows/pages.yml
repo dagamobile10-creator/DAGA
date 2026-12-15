@@ -72,14 +72,39 @@ jobs:
 
           # Mirror Cloudflare Worker routes under the GitHub Pages project prefix.
           mkdir -p _site/owner _site/team _site/company _site/owner-console _site/shop _site/shop-access _site/live _site/portal
-          cp _site/owner-console.html _site/owner/index.html
-          cp _site/owner-console.html _site/owner-console/index.html
+          # Keep legacy URLs available as safe redirects, not duplicate login/dashboard UIs.
+          python3 - <<'PY'
+          from pathlib import Path
+          redirects = {
+              "owner/index.html": "/DAGA/auth/owner.html",
+              "owner-console/index.html": "/DAGA/auth/owner.html",
+              "company/index.html": "/DAGA/auth/company-owner.html",
+              "shop-access/index.html": "/DAGA/auth/company-owner.html",
+              "portal/index.html": "/DAGA/entry/",
+          }
+          for relative_path, destination in redirects.items():
+              page = Path("_site") / relative_path
+              page.parent.mkdir(parents=True, exist_ok=True)
+              page.write_text(
+                  "<!doctype html>\\n"
+                  "<html lang=\\\"ar\\\" dir=\\\"rtl\\\">\\n"
+                  "<head>\\n"
+                  "<meta charset=\\\"utf-8\\\">\\n"
+                  "<meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\">\\n"
+                  "<meta name=\\\"robots\\\" content=\\\"noindex,nofollow\\\">\\n"
+                  f"<meta http-equiv=\\\"refresh\\\" content=\\\"0;url={destination}\\\">\\n"
+                  "<title>ضجّة DAGA</title>\\n"
+                  f"<script>location.replace(\\\"{destination}\\\");</script>\\n"
+                  "</head>\\n"
+                  "<body><p>جاري فتح واجهة ضجّة المعتمدة… "
+                  f"<a href=\\\"{destination}\\\">اضغط هنا للمتابعة</a></p></body>\\n"
+                  "</html>\\n",
+                  encoding="utf-8",
+              )
+          PY
           cp team/index.html _site/team/index.html
-          cp _site/company/portal.html _site/company/index.html
-          cp _site/company/portal.html _site/shop-access/index.html
           cp _site/shop-dashboard-v30.html _site/shop/index.html
           cp _site/live-voice.html _site/live/index.html
-          cp _site/entry/index.html _site/portal/index.html
 
           # Static Pages lives at /DAGA/, while APIs remain on the Worker.
           python3 - <<'PY'
@@ -263,6 +288,22 @@ jobs:
               "/DAGA/auth/company-owner.html": "auth/company-owner.html",
               "/DAGA/auth/company-team.html": "auth/company-team.html",
           }
+          legacy_redirects = {
+              "owner/index.html": "/DAGA/auth/owner.html",
+              "owner-console/index.html": "/DAGA/auth/owner.html",
+              "company/index.html": "/DAGA/auth/company-owner.html",
+              "shop-access/index.html": "/DAGA/auth/company-owner.html",
+              "portal/index.html": "/DAGA/entry/",
+          }
+          for relative_path, destination in legacy_redirects.items():
+              alias = root / relative_path
+              if not alias.is_file():
+                  raise SystemExit(f"Legacy route alias missing: {relative_path}")
+              alias_data = alias.read_text(encoding="utf-8")
+              if destination not in alias_data or "noindex,nofollow" not in alias_data:
+                  raise SystemExit(f"Legacy route must be a noindex redirect to {destination}: {relative_path}")
+              if "owner-console.html" in alias_data or "company/portal.html" in alias_data:
+                  raise SystemExit(f"Legacy UI was copied instead of redirected: {relative_path}")
           html_pages = sorted(root.rglob("*.html"))
           if len(html_pages) < 10:
               raise SystemExit(f"Expected all DAGA pages in _site; found only {len(html_pages)}")
