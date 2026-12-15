@@ -8,6 +8,7 @@ on:
     paths:
       - "worker.js"
       - "owner-auth.js"
+      - "shop-auth.js"
       - "migrations/**"
       - "auth/owner.html"
       - "wrangler.toml"
@@ -175,6 +176,12 @@ jobs:
           options_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -X OPTIONS "$base/api/company/members?storeId=route-smoke-test" -H 'Origin: https://dagamobile10-creator.github.io' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization')"
           echo "Team API CORS preflight status: $options_status"
           test "$options_status" = "204" || { echo "::error::Company team API CORS preflight failed (expected 204, got $options_status)"; exit 1; }
+          shop_auth_options_status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -X OPTIONS "$base/api/shop/auth/me" -H 'Origin: https://dagamobile10-creator.github.io' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization,x-daga-owner-preview,x-daga-company-id')"
+          echo "Shop auth owner-preview CORS preflight status: $shop_auth_options_status"
+          test "$shop_auth_options_status" = "204" || { echo "::error::Shop auth owner-preview CORS preflight failed (expected 204, got $shop_auth_options_status)"; exit 1; }
+          shop_auth_allowed_headers="$(curl -sSI --max-time 20 -X OPTIONS "$base/api/shop/auth/me" -H 'Origin: https://dagamobile10-creator.github.io' -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization,x-daga-owner-preview,x-daga-company-id' | tr -d '\r' | grep -i '^Access-Control-Allow-Headers:' | tr '[:upper:]' '[:lower:]')"
+          echo "$shop_auth_allowed_headers"
+          echo "$shop_auth_allowed_headers" | grep -q 'x-daga-owner-preview' || { echo "::error::Shop auth CORS response does not allow X-DAGA-Owner-Preview"; exit 1; }
       - name: Verify deployed owner-auth D1 binding
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
