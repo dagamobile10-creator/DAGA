@@ -1,4 +1,5 @@
 import { authenticatedAccount } from "./owner-auth.js";
+import { authenticatedProgramStaff } from "./program-team.js";
 
 const OTP_TTL_SECONDS = 600;
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
@@ -178,12 +179,23 @@ async function recoveryComplete(request,env,db){
   return json(env,{ok:true,message:"تم تغيير كلمة المرور وإلغاء الجلسات السابقة."});
 }
 async function me(request,env,db){
-  const account=await authenticatedAccount(request,db);
+  let account=await authenticatedAccount(request,db);
+  const previewStoreId=String(request.headers.get("X-DAGA-Owner-Preview")||"").trim();
+  if(previewStoreId){
+    const staff=await authenticatedProgramStaff(request,db);
+    if(!staff||!staff.permissions.includes("manage_companies"))return json(env,{error:"owner_preview_permission_required"},403);
+    if(!/^[a-f0-9-]{36}$/i.test(previewStoreId))return json(env,{error:"valid_preview_company_required"},400);
+    const previewStore=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
+    if(!previewStore)return json(env,{error:"company_not_found_or_not_approved"},404);
+    account={id:staff.id,role:"store_owner",display_name:staff.display_name,email:staff.email,status:"approved",store_id:previewStore.id,programOwnerPreview:true};
+  }
   if(!account||account.status!=="approved"||!["store_owner","manager","employee"].includes(account.role))return json(env,{error:"authentication_required"},401);
   const now=new Date().toISOString();
   let store=null,permissions={};
   if(account.role==="store_owner"){
-    store=await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
+    store=account.programOwnerPreview
+      ? await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id).first()
+      : await db.prepare("SELECT id,public_id,display_name,status FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(account.store_id,account.id).first();
   }else{
     const membership=await db.prepare("SELECT s.id,s.public_id,s.display_name,s.status,m.role,m.permissions_json FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.status='active' AND s.status='approved' AND s.owner_list_removed_at IS NULL ORDER BY s.created_at DESC LIMIT 1").bind(account.id).first();
     if(membership){
