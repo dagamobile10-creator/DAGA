@@ -1,4 +1,4 @@
-import { authenticatedAccount } from "./owner-auth.js";
+import { authenticatedAccount, authenticatedOwner } from "./owner-auth.js";
 import { authenticatedProgramStaff } from "./program-team.js";
 
 const OTP_TTL_SECONDS = 600;
@@ -182,12 +182,14 @@ async function me(request,env,db){
   let account=await authenticatedAccount(request,db);
   const previewStoreId=String(request.headers.get("X-DAGA-Owner-Preview")||"").trim();
   if(previewStoreId){
-    const staff=await authenticatedProgramStaff(request,db);
-    if(!staff||!staff.permissions.includes("manage_companies"))return json(env,{error:"owner_preview_permission_required"},403);
     if(!/^[a-f0-9-]{36}$/i.test(previewStoreId))return json(env,{error:"valid_preview_company_required"},400);
+    const owner=await authenticatedOwner(request,db);
+    const staff=owner?null:await authenticatedProgramStaff(request,db);
+    if(!owner&&(!staff||!staff.permissions.includes("manage_companies")))return json(env,{error:"owner_preview_permission_required"},403);
     const previewStore=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
     if(!previewStore)return json(env,{error:"company_not_found_or_not_approved"},404);
-    account={id:staff.id,role:"store_owner",display_name:staff.display_name,email:staff.email,status:"approved",store_id:previewStore.id,programOwnerPreview:true};
+    const actor=owner||staff;
+    account={id:actor.id,role:"store_owner",display_name:actor.display_name||"مالك التطبيق",email:actor.email||"",status:"approved",store_id:previewStore.id,programOwnerPreview:true};
   }
   if(!account||account.status!=="approved"||!["store_owner","manager","employee"].includes(account.role))return json(env,{error:"authentication_required"},401);
   const now=new Date().toISOString();
