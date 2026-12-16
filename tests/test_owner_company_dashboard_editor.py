@@ -47,7 +47,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('url.pathname === "/api/company/dashboard-layout" && request.method === "GET"', worker)
         self.assertIn("WHERE scope='store' AND store_id=?", worker)
         self.assertIn("effectiveScope = \"global\"", worker)
-        self.assertIn("async function loadCompanyDashboardLayout(storeId,token)", dashboard)
+        self.assertIn("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)", dashboard)
         self.assertIn("await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN)", dashboard)
 
     def test_admin_layout_names_override_legacy_fixed_label_records(self):
