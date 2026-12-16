@@ -7,7 +7,7 @@ import { handleProgramTeam } from "./program-team.js";
 import { handleCompanyInvitations } from "./company-invitations.js";
 import { handleCompanyOrders } from "./company-orders.js";
 import { handleShopAuth } from "./shop-auth.js";
-import { authenticatedAccount } from "./owner-auth.js";
+import { authenticatedAccount, authenticatedOwner } from "./owner-auth.js";
 import { authenticatedProgramStaff } from "./program-team.js";
 import inviteHtml from "./invite/index.html";
 import shopPortalHtml from "./company/portal.html";
@@ -424,23 +424,25 @@ export default {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
+      const owner = await authenticatedOwner(request, db);
       const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || request.headers.get("X-DAGA-Company-ID") || "").trim();
-      let layoutActorId = account?.id || "";
+      let layoutActorId = owner?.id || account?.id || "";
       let previewStaff = null;
-      if (!account || account.status !== "approved" || account.role !== "store_owner") {
+      if (!owner && (!account || account.status !== "approved" || account.role !== "store_owner")) {
         previewStaff = await authenticatedProgramStaff(request, db);
         if (!previewStaff || !previewStaff.permissions.includes("manage_companies") || !previewStoreId) return json({ error: "manage_companies_permission_required" }, 403);
         layoutActorId = previewStaff.id;
       }
+      if (owner && !previewStoreId) return json({ error: "owner_preview_company_required" }, 403);
       const parsed = await readBoundedJson(request, 120000);
       if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
       const body = parsed.value || {};
       const selected = String(body.storeId || request.headers.get("X-DAGA-Company-ID") || "").trim();
       if (!selected) return json({ error: "company_selection_required" }, 400);
-      const owned = previewStaff
+      const owned = (owner || previewStaff)
         ? await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first()
         : await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
-      if (!owned || (previewStaff && selected !== previewStoreId)) return json({ error: "company_membership_required" }, 403);
+      if (!owned || ((previewStaff || owner) && selected !== previewStoreId)) return json({ error: "company_membership_required" }, 403);
       const columns = body.columns;
       if (!Array.isArray(columns) || columns.length < 2 || columns.length > 30) return json({ error: "invalid_dashboard_columns" }, 400);
       const allowedRoles = new Set(["cards","balance","expenses","cash","accessory","custom"]);
@@ -482,26 +484,26 @@ export default {
       await db.prepare("INSERT INTO daga_dashboard_layouts (id,scope,store_id,layout_json,version,updated_by,updated_at) VALUES (?,'store',?,?,?,?,?) ON CONFLICT(store_id) WHERE scope='store' DO UPDATE SET layout_json=excluded.layout_json,version=excluded.version,updated_by=excluded.updated_by,updated_at=excluded.updated_at")
         .bind(layoutId, owned.id, layoutJson, version, layoutActorId, now).run();
       await db.prepare("INSERT INTO daga_dashboard_layout_versions (id,layout_id,version,layout_json,changed_by,change_note,created_at) VALUES (?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(), layoutId, version, layoutJson, layoutActorId, previewStaff ? "Company dashboard columns updated by authorized app manager" : "Company dashboard columns updated", now).run();
+        .bind(crypto.randomUUID(), layoutId, version, layoutJson, layoutActorId, previewStaff ? "Company dashboard columns updated by authorized app manager" : owner ? "Company dashboard columns updated by application owner" : "Company dashboard columns updated", now).run();
       return json({ ok: true, storeId: owned.id, scope: "store", layout, version, updatedAt: now });
     }
     if (url.pathname === "/api/company/dashboard-layout" && request.method === "GET") {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
+      const owner = await authenticatedOwner(request, db);
       const selected = String(url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || "").trim();
       const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
       let previewStaff = null;
-      if (!account || account.status !== "approved") {
+      if (!account && !owner) {
         previewStaff = await authenticatedProgramStaff(request, db);
         if (!previewStaff || !previewStaff.permissions.includes("manage_companies") || !selected || previewStoreId !== selected) return json({ error: "manage_companies_permission_required" }, 403);
       }
-      if (!account && !previewStaff) return json({ error: "company_session_required" }, 401);
+      if (!account && !owner && !previewStaff) return json({ error: "company_session_required" }, 401);
       let storeId = "";
-      if (account.role === "program_owner") {
-        const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+      if (owner) {
         if (!selected || !previewStoreId || previewStoreId !== selected) return json({ error: "owner_preview_company_required" }, 403);
-        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(selected).first();
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first();
         if (!previewStore) return json({ error: "company_not_found" }, 404);
         storeId = previewStore.id;
       } else if (account.role === "store_owner") {
