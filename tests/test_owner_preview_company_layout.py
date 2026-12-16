@@ -14,7 +14,8 @@ class OwnerPreviewCompanyLayoutTests(unittest.TestCase):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         route = worker[worker.index('url.pathname === "/api/company/dashboard-layout" && request.method === "GET"'):]
         route = route[:route.index('const shopAuthResponse')]
-        self.assertIn('if (account.role === "program_owner")', route)
+        self.assertIn("const owner = await authenticatedOwner(request, db)", route)
+        self.assertIn("if (owner)", route)
         self.assertIn('request.headers.get("X-DAGA-Owner-Preview")', route)
         self.assertIn('previewStoreId !== selected', route)
         self.assertIn('WHERE scope=\'store\' AND store_id=?', route)
