@@ -47,8 +47,8 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('url.pathname === "/api/company/dashboard-layout" && request.method === "GET"', worker)
         self.assertIn("WHERE scope='store' AND store_id=?", worker)
         self.assertIn("effectiveScope = \"global\"", worker)
-        self.assertIn("async function loadCompanyDashboardLayout(storeId,token)", dashboard)
-        self.assertIn("await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN)", dashboard)
+        self.assertIn("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)", dashboard)
+        self.assertIn("await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
 
     def test_admin_layout_names_override_legacy_fixed_label_records(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
@@ -64,6 +64,15 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertNotIn('id="storeLabelEditor"', source)
         self.assertEqual(source.count("allOwnerCompanies=[];"), 1)
 
+
+    def test_staff_company_editor_includes_preliminary_approved_companies_and_query_routes(self):
+        owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn("allOwnerCompanies=(st.stores||[]).filter(p=>p.status==='approved');", owner)
+        self.assertIn("String(path||'').split('?')[0]", owner)
+        self.assertIn("route==='/owner/admin/dashboard-layout/history'&&m==='GET'", owner)
+        self.assertIn('path === "/owner/admin/dashboard-layout/history" && m === "GET"', admin)
+        self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
 
 if __name__ == "__main__":
     unittest.main()
