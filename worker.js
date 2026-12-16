@@ -506,12 +506,12 @@ export default {
         const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first();
         if (!previewStore) return json({ error: "company_not_found" }, 404);
         storeId = previewStore.id;
-      } else if (account.role === "store_owner") {
+      } else if (account?.role === "store_owner") {
         if (!selected) return json({ error: "company_selection_required" }, 400);
         const owned = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
         if (!owned) return json({ error: "company_membership_required" }, 403);
         storeId = owned.id;
-      } else if (["manager","employee"].includes(account.role)) {
+      } else if (account && ["manager","employee"].includes(account.role)) {
         if (!selected) return json({ error: "company_selection_required" }, 400);
         const membership = await db.prepare("SELECT m.store_id FROM daga_store_memberships m JOIN daga_stores s ON s.id=m.store_id WHERE m.account_id=? AND m.store_id=? AND m.status='active' AND m.role=? AND s.status='approved'").bind(account.id,selected,account.role).first();
         if (!membership) return json({ error: "company_membership_required" }, 403);
