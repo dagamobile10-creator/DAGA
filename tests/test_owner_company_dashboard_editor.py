@@ -65,5 +65,14 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertEqual(source.count("allOwnerCompanies=[];"), 1)
 
 
+    def test_staff_company_editor_includes_preliminary_approved_companies_and_query_routes(self):
+        owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn("allOwnerCompanies=(st.stores||[]).filter(p=>p.status==='approved');", owner)
+        self.assertIn("String(path||'').split('?')[0]", owner)
+        self.assertIn("route==='/owner/admin/dashboard-layout/history'&&m==='GET'", owner)
+        self.assertIn('path === "/owner/admin/dashboard-layout/history" && m === "GET"', admin)
+        self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
+
 if __name__ == "__main__":
     unittest.main()
