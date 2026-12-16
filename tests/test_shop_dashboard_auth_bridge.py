@@ -14,13 +14,13 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
     def test_dashboard_requires_authenticated_shop_session(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_SHOP_READY", dashboard)
-        self.assertIn("bootAuthenticatedDashboard(event.data.token,event.data.companyId)", dashboard)
+        self.assertIn("bootAuthenticatedDashboard(event.data.token,event.data.companyId,event.data.ownerPreview===true", dashboard)
         self.assertIn("sessionStorage.getItem('DAGA_SHOP_AUTH_BRIDGE')", dashboard)
         self.assertIn("sessionStorage.removeItem('DAGA_SHOP_AUTH_BRIDGE')", dashboard)
-        self.assertIn("fetch('/api/company/auth/me'", dashboard)
-        self.assertIn('window.location.replace("https://dagamobile10-creator.github.io/DAGA/shop-access/")', dashboard)
+        self.assertIn("https://daga-voice.dagamobile10.workers.dev/api/shop/auth/me", dashboard)
         self.assertIn("if(window.opener)", dashboard)
         self.assertIn("loadStoreData(company.id)", dashboard)
+        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
         self.assertIn("daga_dashboard_v30_store_", dashboard)
 
     def test_portal_passes_session_and_selected_company(self):
@@ -34,7 +34,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("if(role==='owner')role='store_owner';", dashboard)
         self.assertIn("Authorization:'Bearer '+token", dashboard)
-        self.assertIn("api/company/auth/logout", dashboard)
+        self.assertIn("/api/shop/auth/logout", dashboard)
 
     def test_manager_and_employee_inherit_company_subscription_and_store_context(self):
         owner_auth = (ROOT / "owner-auth.js").read_text(encoding="utf-8")
