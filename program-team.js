@@ -46,7 +46,7 @@ export async function handleProgramTeam(request,env,url){
     return json(env,{ok:true,stores:stores?.count||0,pendingPayments:payments?.count||0,activePlans:plans?.count||0});
    }
    if(key==="companies"){
-    const r=await db.prepare("SELECT id,display_name,status,onboarding_status,created_at FROM daga_stores WHERE owner_list_removed_at IS NULL ORDER BY created_at DESC LIMIT 200").all();return json(env,{ok:true,items:r.results||[]});
+    const r=await db.prepare("SELECT s.id,s.display_name,s.status,s.onboarding_status,s.created_at,a.email,a.display_name AS owner_name FROM daga_stores s JOIN daga_accounts a ON a.id=s.owner_account_id WHERE s.owner_list_removed_at IS NULL ORDER BY s.created_at DESC LIMIT 500").all();return json(env,{ok:true,items:r.results||[]});
    }
    if(key==="accounts"){
     const r=await db.prepare("SELECT id,display_name,role,status,email FROM daga_accounts WHERE role!='program_owner' ORDER BY created_at DESC LIMIT 300").all();return json(env,{ok:true,items:r.results||[]});
