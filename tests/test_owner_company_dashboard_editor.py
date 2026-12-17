@@ -79,8 +79,11 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("function compactOwnerSections()", source)
-        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card, #dashboard > section.card')", source)
+        self.assertIn("root.querySelectorAll('.card')", source)
+        self.assertIn("new MutationObserver(records=>", source)
         self.assertIn("details.open=false", source)
+        self.assertIn("watchOwnerDashboardCards();", source)
+        self.assertIn("child.tagName==='H2'", source)
         self.assertIn("details.className='owner-collapsible'", source)
         self.assertIn("details.append(summary,body)", source)
         self.assertIn(".owner-collapsible>summary::after{content:\"＋\";", source)
