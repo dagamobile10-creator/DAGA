@@ -730,11 +730,11 @@ function programStaffPermissionFor(path, method) {
   if (path === "/owner/admin/dashboard-layout" && ["GET","PUT"].includes(m)) return "manage_companies";
   if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";
   if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
-  if (/^\/owner\/admin\/audit-log\/[a-f0-9-]{36}\\/archive$/i.test(path) && m === "POST") return "view_audit";
+  if (/^\/owner\/admin\/audit-log\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "view_audit";
   if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
   if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
   if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}\/contact$/i.test(path) && m === "PATCH") return "manage_companies";
-  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}\\/(decision|finalize|archive|cancel-subscription)$/i.test(path) && m === "POST") return "manage_companies";
+  if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}\/(decision|finalize|archive|cancel-subscription)$/i.test(path) && m === "POST") return "manage_companies";
   if (path === "/owner/admin/store-labels" && m === "GET") return "manage_companies";
   if (path === "/owner/admin/accounts" && m === "GET") return "manage_accounts";
   if (path === "/owner/admin/words/adjust" && m === "POST") return "manage_accounts";
