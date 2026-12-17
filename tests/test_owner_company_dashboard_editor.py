@@ -76,12 +76,14 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
 
 
-    def test_dashboard_functions_are_not_hidden_behind_collapsed_sections(self):
+    def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("function compactOwnerSections()", source)
-        self.assertIn("Restore any legacy compacted cards instead of moving their controls behind hidden accordions.", source)
-        self.assertIn("details.open=true", source)
-        self.assertNotIn("details.append(summary,body);section.replaceWith(details);", source)
+        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card')", source)
+        self.assertIn("details.className='owner-collapsible'", source)
+        self.assertIn("details.append(summary,body)", source)
+        self.assertIn(".owner-collapsible>summary::after{content:\"＋\";", source)
+        self.assertNotIn("details.replaceWith(section)", source)
 
     def test_pending_companies_are_selectable_for_authorized_preview_and_layout_editing(self):
         owner_admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
@@ -91,6 +93,16 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', owner_admin)
         self.assertIn('WHERE id=? AND owner_list_removed_at IS NULL', worker)
         self.assertIn('SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', shop_auth)
+
+    def test_owner_dashboard_uses_original_collapsible_cards_and_staff_permissions_match_actions(self):
+        owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card')", owner)
+        self.assertIn("details.className='owner-collapsible'", owner)
+        self.assertIn("['رقم الدعم الخاص بي على واتساب','manage_support']", owner)
+        self.assertIn('path === "/owner/admin/words/adjust" && m === "POST"', admin)
+        self.assertIn('(decision|finalize|archive|cancel-subscription)', admin)
+        self.assertIn('path === "/owner/admin/store-labels" && m === "GET"', admin)
 
 if __name__ == "__main__":
     unittest.main()
