@@ -92,5 +92,15 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('WHERE id=? AND owner_list_removed_at IS NULL', worker)
         self.assertIn('SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', shop_auth)
 
+    def test_owner_dashboard_uses_original_collapsible_cards_and_staff_permissions_match_actions(self):
+        owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card')", owner)
+        self.assertIn("details.className='owner-collapsible'", owner)
+        self.assertIn("['رقم الدعم الخاص بي على واتساب','manage_support']", owner)
+        self.assertIn('path === "/owner/admin/words/adjust" && m === "POST"', admin)
+        self.assertIn('(decision|finalize|archive|cancel-subscription)', admin)
+        self.assertIn('path === "/owner/admin/store-labels" && m === "GET"', admin)
+
 if __name__ == "__main__":
     unittest.main()
