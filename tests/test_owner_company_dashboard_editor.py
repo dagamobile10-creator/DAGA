@@ -76,6 +76,17 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
 
 
+    def test_every_owner_function_section_is_inside_foldable_card_grid(self):
+        source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        self.assertIn('<div class="grid" id="ownerAdditionalFunctionCards">', source)
+        self.assertIn('إضافة رصيد حروف LIVE DAGA', source)
+        self.assertIn('معرفة ضجّة', source)
+        self.assertIn('سجل العمليات الإدارية', source)
+        self.assertIn('إدارة داشبورد الشركة', source)
+        self.assertIn("root.querySelectorAll('section.card, article.card, .card')", source)
+        self.assertIn("details.open=false", source)
+        self.assertIn("summary.setAttribute('aria-label','فتح أو طي '", source)
+
     def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("function compactOwnerSections(root=", source)
