@@ -76,6 +76,17 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
 
 
+    def test_all_remaining_owner_functions_share_foldable_card_grid(self):
+        source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        start = source.index('<div class="grid" id="ownerAdditionalFunctionCards">')
+        end = source.index('</div>\n</section>\n</main>', start)
+        block = source[start:end]
+        for heading in ("إضافة رصيد حروف LIVE DAGA", "معرفة ضجّة", "سجل العمليات الإدارية", "إدارة داشبورد الشركة"):
+            self.assertIn(heading, block)
+        self.assertIn("const cards=[...root.querySelectorAll('.card')].reverse()", source)
+        self.assertIn("details.open=false", source)
+        self.assertIn("watchOwnerDashboardCards();", source)
+
     def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("function compactOwnerSections(root=", source)
@@ -102,7 +113,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_owner_dashboard_uses_original_collapsible_cards_and_staff_permissions_match_actions(self):
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        self.assertIn("root.querySelectorAll('.card')", owner)
+        self.assertIn("const cards=[...root.querySelectorAll('.card')].reverse()", owner)
         self.assertIn("new MutationObserver(records=>", owner)
         self.assertIn("watchOwnerDashboardCards();", owner)
         self.assertIn("details.open=false", owner)
