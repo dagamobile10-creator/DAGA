@@ -78,9 +78,12 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
 
     def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        self.assertIn("function compactOwnerSections()", source)
-        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card, #dashboard > section.card')", source)
+        self.assertIn("function compactOwnerSections(root=", source)
+        self.assertIn("root.querySelectorAll('.card')", source)
+        self.assertIn("new MutationObserver(records=>", source)
         self.assertIn("details.open=false", source)
+        self.assertIn("watchOwnerDashboardCards();", source)
+        self.assertIn("child.tagName==='H2'", source)
         self.assertIn("details.className='owner-collapsible'", source)
         self.assertIn("details.append(summary,body)", source)
         self.assertIn(".owner-collapsible>summary::after{content:\"＋\";", source)
@@ -98,7 +101,9 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_owner_dashboard_uses_original_collapsible_cards_and_staff_permissions_match_actions(self):
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        self.assertIn("document.querySelectorAll('#dashboard > .grid > section.card, #dashboard > section.card')", owner)
+        self.assertIn("root.querySelectorAll('.card')", owner)
+        self.assertIn("new MutationObserver(records=>", owner)
+        self.assertIn("watchOwnerDashboardCards();", owner)
         self.assertIn("details.open=false", owner)
         self.assertIn("details.className='owner-collapsible'", owner)
         self.assertIn("['رقم الدعم الخاص بي على واتساب','manage_support']", owner)
