@@ -186,7 +186,7 @@ async function me(request,env,db){
     const owner=await authenticatedOwner(request,db);
     const staff=owner?null:await authenticatedProgramStaff(request,db);
     if(!owner&&(!staff||!staff.permissions.includes("manage_companies")))return json(env,{error:"owner_preview_permission_required"},403);
-    const previewStore=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
+    const previewStore=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
     if(!previewStore)return json(env,{error:"company_not_found_or_not_approved"},404);
     const actor=owner||staff;
     account={id:actor.id,role:"store_owner",display_name:actor.display_name||"مالك التطبيق",email:actor.email||"",status:"approved",store_id:previewStore.id,programOwnerPreview:true};

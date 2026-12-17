@@ -381,7 +381,7 @@ export default {
       } else {
         const staff = request.method === "GET" ? await authenticatedProgramStaff(request, db) : null;
         if (!staff || !staff.permissions.includes("manage_companies") || !previewStoreId) return json({ error: "company_session_required" }, 401);
-        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(previewStoreId).first();
         if (!previewStore) return json({ error: "company_not_found" }, 404);
         const row = await db.prepare("SELECT snapshot_json,version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(previewStore.id).first();
         if (!row) return json({ ok: true, storeId: previewStore.id, snapshot: null, version: 0, updatedAt: null, ownerPreview: true });
@@ -440,7 +440,7 @@ export default {
       const selected = String(body.storeId || request.headers.get("X-DAGA-Company-ID") || "").trim();
       if (!selected) return json({ error: "company_selection_required" }, 400);
       const owned = (owner || previewStaff)
-        ? await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first()
+        ? await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(selected).first()
         : await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_account_id=? AND status='approved'").bind(selected, account.id).first();
       if (!owned || ((previewStaff || owner) && selected !== previewStoreId)) return json({ error: "company_membership_required" }, 403);
       const columns = body.columns;
@@ -503,7 +503,7 @@ export default {
       let storeId = "";
       if (owner) {
         if (!selected || !previewStoreId || previewStoreId !== selected) return json({ error: "owner_preview_company_required" }, 403);
-        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first();
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(selected).first();
         if (!previewStore) return json({ error: "company_not_found" }, 404);
         storeId = previewStore.id;
       } else if (account?.role === "store_owner") {
@@ -517,7 +517,7 @@ export default {
         if (!membership) return json({ error: "company_membership_required" }, 403);
         storeId = membership.store_id;
       } else if (previewStaff) {
-        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(selected).first();
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(selected).first();
         if (!previewStore) return json({ error: "company_not_found" }, 404);
         storeId = previewStore.id;
       } else return json({ error: "company_membership_required" }, 403);
