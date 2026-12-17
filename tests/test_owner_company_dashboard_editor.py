@@ -79,7 +79,8 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_dashboard_preserves_original_card_to_open_function_interaction(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("function compactOwnerSections(root=", source)
-        self.assertIn("root.querySelectorAll('.card')", source)
+        self.assertIn("const cards=[...root.querySelectorAll('.card')].reverse()", source)
+        self.assertNotIn("if(card.closest('details.owner-collapsible'))return", source)
         self.assertIn("new MutationObserver(records=>", source)
         self.assertIn("details.open=false", source)
         self.assertIn("watchOwnerDashboardCards();", source)

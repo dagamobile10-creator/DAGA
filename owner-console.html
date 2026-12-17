@@ -1030,8 +1030,9 @@ function compactOwnerSections(root=document.getElementById('dashboard')){
  // Every functional card in the existing dashboard is a collapsible card.
  // This includes cards inside grids, standalone sections, and cards inserted after login.
  if(!root)return;
- root.querySelectorAll('.card').forEach(card=>{
-  if(card.closest('details.owner-collapsible'))return;
+ // Process inner cards first, then their parent cards, so nested functions remain independently foldable.
+ const cards=[...root.querySelectorAll('.card')].reverse();
+ cards.forEach(card=>{
   const heading=[...card.children].find(child=>child.tagName==='H2');
   if(!heading)return; // Keep the dashboard identity/overview card unchanged.
   const details=document.createElement('details');
