@@ -54,7 +54,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const storeId = String(b.storeId || "").trim();
       const scope = b.scope === "global" ? "global" : "company";
       if (!/^[a-f0-9-]{36}$/i.test(storeId)) return json(env,{error:"valid_company_required"},400);
-      const store = await db.prepare("SELECT id,display_name FROM daga_stores WHERE id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(storeId).first();
+      const store = await db.prepare("SELECT id,display_name FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
       if (!store) return json(env,{error:"company_not_found_or_not_approved"},404);
       await audit(db,owner.id,"company_dashboard_preview_opened","daga_stores",store.id,{scope,displayName:store.display_name});
       return json(env,{ok:true,storeId:store.id,scope});
@@ -518,7 +518,7 @@ export async function handleOwnerAdmin(request, env, url) {
     if(path==="/owner/admin/dashboard-layout"&&request.method==="GET"){
       const storeId=String(url.searchParams.get("storeId")||"").trim();
       if(storeId){
-        const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(storeId).first();
+        const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
         if(!store)return json(env,{error:"company_not_found"},404);
       }
       const row=storeId
@@ -533,7 +533,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const storeId=b.storeId?String(b.storeId).trim():null;
       if(storeId&&!/^[a-f0-9-]{36}$/i.test(storeId))return json(env,{error:"invalid_company_id"},400);
       if(storeId){
-        const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(storeId).first();
+        const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
         if(!store)return json(env,{error:"company_not_found"},404);
       }
       const checked=validateDashboardLayout(b.layout);
@@ -566,7 +566,7 @@ export async function handleOwnerAdmin(request, env, url) {
     if(path==="/owner/admin/store-labels"&&request.method==="GET"){
       const storeId=String(url.searchParams.get("storeId")||"").trim();
       if(!storeId)return json(env,{error:"storeId_required"},400);
-      const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(storeId).first();
+      const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
       if(!store)return json(env,{error:"store_not_found"},404);
       const rows=await db.prepare("SELECT target_key,display_name FROM daga_store_layout_labels WHERE store_id=? ORDER BY target_key").bind(storeId).all();
       return json(env,{ok:true,labels:Object.fromEntries((rows.results||[]).map(x=>[x.target_key,x.display_name]))});
@@ -575,7 +575,7 @@ export async function handleOwnerAdmin(request, env, url) {
       const b=await readJson(request);if(!b)return json(env,{error:"invalid_json"},400);
       const storeId=String(b.storeId||"").trim(),targetKey=String(b.targetKey||"").trim(),displayName=String(b.displayName||"").trim().slice(0,80);
       if(!/^[a-f0-9-]{36}$/i.test(storeId)||! /^(column|entry):[A-Za-z0-9_-]{3,120}$/.test(targetKey)||!displayName)return json(env,{error:"invalid_store_label"},400);
-      const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND status='approved'").bind(storeId).first();
+      const store=await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
       if(!store)return json(env,{error:"store_not_found"},404);
       const now=new Date().toISOString();
       await db.prepare("INSERT INTO daga_store_layout_labels (id,store_id,target_key,display_name,updated_by,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(store_id,target_key) DO UPDATE SET display_name=excluded.display_name,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(crypto.randomUUID(),storeId,targetKey,displayName,owner.id,now).run();
