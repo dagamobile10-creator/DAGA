@@ -68,11 +68,22 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_staff_company_editor_includes_preliminary_approved_companies_and_query_routes(self):
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        self.assertIn("allOwnerCompanies=(st.stores||[]).filter(p=>p.status==='approved');", owner)
+        self.assertIn("allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];", owner)
+        self.assertIn("صلاحية إدارة الشركات غير مفعّلة لحسابك", owner)
         self.assertIn("String(path||'').split('?')[0]", owner)
         self.assertIn("route==='/owner/admin/dashboard-layout/history'&&m==='GET'", owner)
         self.assertIn('path === "/owner/admin/dashboard-layout/history" && m === "GET"', admin)
         self.assertIn('if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";', admin)
+
+
+    def test_pending_companies_are_selectable_for_authorized_preview_and_layout_editing(self):
+        owner_admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        worker = (ROOT / "worker.js").read_text(encoding="utf-8")
+        shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
+        self.assertIn('SELECT id,display_name FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', owner_admin)
+        self.assertIn('SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', owner_admin)
+        self.assertIn('WHERE id=? AND owner_list_removed_at IS NULL', worker)
+        self.assertIn('SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL', shop_auth)
 
 if __name__ == "__main__":
     unittest.main()
