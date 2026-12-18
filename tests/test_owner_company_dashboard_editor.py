@@ -141,6 +141,12 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn(".bind(now,now,now,now,now,now,now,now,owner.isProgramStaff?1:0).all();", admin)
         self.assertIn("s.owner_list_removed_at IS NULL", admin)
 
+    def test_staff_cross_origin_fetches_do_not_trigger_cache_control_preflight(self):
+        source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        self.assertIn("fetch(API+'/team/api/companies',{headers:{Authorization:'Bearer '+sessionToken},cache:'no-store'})", source)
+        self.assertIn("fetch(API+'/team/auth/me',{headers:{Authorization:'Bearer '+sessionToken},cache:'no-store'})", source)
+        self.assertNotIn("'Cache-Control':'no-cache'", source)
+
     def test_staff_company_selector_uses_team_company_feed_with_explicit_response_mapping(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("async function loadStaffCompanyList()", source)
