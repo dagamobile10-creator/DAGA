@@ -472,9 +472,82 @@ td:first-child{min-width:0!important;background:#080807!important}
 /* Nudge only the company/user-role label farther left; keep brand, date and logout fixed. */
 .top .row>div:first-child .company{transform:translateX(-12px)!important}
 @media(max-width:600px){.top .row>div:first-child .company{transform:translateX(-10px)!important}}
+</style><style id="daga-company-header-centered-v1">
+/* Approved company dashboard header: identity left, DAGA lockup + logout centered, Egypt date/time right. */
+html body .top{padding:10px 14px!important}
+html body .top>.row{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+ align-items:center!important;
+ gap:10px!important;
+ direction:ltr!important;
+ width:100%!important;
+ min-height:76px!important;
+}
+html body .top .accountIdentity{
+ grid-column:1!important;grid-row:1!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;
+ gap:3px!important;min-width:0!important;max-width:100%!important;
+ direction:rtl!important;text-align:left!important;
+}
+html body .top .accountIdentity .company,
+html body .top .accountIdentity .accountUser,
+html body .top .accountIdentity .accountRole{
+ display:block!important;max-width:100%!important;margin:0!important;
+ overflow-wrap:anywhere!important;white-space:normal!important;
+ line-height:1.45!important;text-align:left!important;
+}
+html body .top .accountIdentity .company{font-size:clamp(10px,1.8vw,13px)!important;color:#eee3c9!important;font-weight:700!important}
+html body .top .accountIdentity .accountUser{font-size:clamp(10px,1.8vw,13px)!important;color:#f5f0e5!important;font-weight:650!important}
+html body .top .accountIdentity .accountRole{font-size:clamp(10px,1.7vw,12px)!important;color:#e2bd69!important;font-weight:800!important}
+html body .top .headerCenter{
+ grid-column:2!important;grid-row:1!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-width:max-content!important;text-align:center!important;
+ direction:rtl!important;
+}
+html body .top .headerCenter .brand{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;margin:0!important;padding:0!important;
+ font-size:clamp(17px,2.6vw,23px)!important;font-weight:900!important;
+ line-height:1.25!important;white-space:nowrap!important;
+}
+html body .top .headerCenter .brand b{color:#f0cd78!important}
+html body .top .headerCenter .brandSeparator{color:#d7ae58!important}
+html body .top .headerCenter .brand-mark{display:none!important}
+html body .top .headerCenter #accountLogout{
+ display:block!important;margin:0!important;padding:6px 15px!important;
+ min-width:118px!important;border:1px solid #8d6c32!important;
+ border-radius:999px!important;background:linear-gradient(145deg,#211a0e,#0b0a08)!important;
+ color:#f0cd78!important;font-size:12px!important;font-weight:800!important;
+ line-height:1.3!important;white-space:nowrap!important;
+}
+html body .top .date{
+ grid-column:3!important;grid-row:1!important;
+ justify-self:end!important;align-self:center!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ margin:0!important;text-align:right!important;direction:rtl!important;
+ font-size:clamp(12px,2vw,16px)!important;font-weight:800!important;
+ line-height:1.65!important;white-space:normal!important;
+ color:#f0cd78!important;
+}
+@media(max-width:420px){
+ html body .top{padding:8px 9px!important}
+ html body .top>.row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:5px!important;min-height:72px!important}
+ html body .top .accountIdentity{gap:2px!important}
+ html body .top .accountIdentity .company,
+ html body .top .accountIdentity .accountUser,
+ html body .top .accountIdentity .accountRole{font-size:9px!important;line-height:1.35!important}
+ html body .top .headerCenter{gap:6px!important}
+ html body .top .headerCenter .brand{font-size:16px!important;gap:5px!important}
+ html body .top .headerCenter #accountLogout{min-width:104px!important;padding:5px 10px!important;font-size:11px!important}
+ html body .top .date{font-size:11px!important;line-height:1.55!important}
+}
 </style></head>
 <body><a class="daga-wa-support" href="#" onclick="showSupport();return false" aria-label="اختيار جهة دعم ضجّة" title="اختيار جهة دعم ضجّة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z"/></svg></a>
-<header class="top"><div class="row"><div><div class="brand"><img class="brand-mark" src="/DAGA/assets/daga-mark.webp" alt="شعار ضجّة"><b>ضجه</b> | DAGA</div><div class="company" id="accountRoleLabel">الشركة — مالك الشركة</div></div><div class="date" id="liveDate">توقيت مصر<br>—</div></div></header>
+<header class="top"><div class="row"><div class="accountIdentity" aria-label="بيانات حساب الشركة"><div class="company" id="accountCompanyLabel">اسم الشركة</div><div class="accountUser" id="accountUserLabel">اسم المستخدم</div><div class="accountRole" id="accountRoleLabel">نوع المستخدم</div></div><div class="headerCenter"><div class="brand" aria-label="ضجّة DAGA"><b>ضجّة</b><span class="brandSeparator">|</span><span>DAGA</span></div></div><div class="date" id="liveDate">توقيت مصر<br>—</div></div></header>
 <main>
 
 <div class="summaryPair">
@@ -708,7 +781,7 @@ function attachEntryGestures(el,ci,ei){
 function updateLiveDate(){const el=document.getElementById('liveDate');if(el)el.innerHTML=esc(new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()))+'<br>'+esc(localStamp());}
 // Display the role supplied by an authenticated login integration, when available.
 // This label is presentation only; it is not an authorization/security check.
-function applyAccountRole(role){const labels={owner:'مالك الشركه',store_owner:'مالك الشركه',manager:'مدير الشركة',employee:'موظف الشركة'};const el=document.getElementById('accountRoleLabel');if(!el)return;const normalized=String(role||'').toLowerCase();el.textContent=(window.DAGA_AUTH_USER&&window.DAGA_AUTH_USER.storeName?window.DAGA_AUTH_USER.storeName:'ضجه')+' — '+(labels[normalized]||'حساب غير معتمد');}
+function applyAccountRole(role){const labels={owner:'مالك الشركة',store_owner:'مالك الشركة',manager:'مدير الشركة',employee:'موظف الشركة'};const user=window.DAGA_AUTH_USER||window.dagaAuthenticatedUser||{};const normalized=String(role||user.role||'').toLowerCase();const companyEl=document.getElementById('accountCompanyLabel');const userEl=document.getElementById('accountUserLabel');const roleEl=document.getElementById('accountRoleLabel');if(companyEl)companyEl.textContent=String(user.storeName||'اسم الشركة');if(userEl)userEl.textContent=String(user.displayName||user.name||'اسم المستخدم');if(roleEl)roleEl.textContent=labels[normalized]||'حساب غير معتمد';}
 function currentAccountRole(){const user=window.DAGA_AUTH_USER||window.dagaAuthenticatedUser||null;const role=String(user&&user.role||'').toLowerCase();return role==='store_owner'?'owner':role;}
 function refreshAccountRoleLabel(){applyAccountRole(currentAccountRole());}
 function isShopOwner(){return currentAccountRole()==='owner';}
@@ -2277,7 +2350,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
 
    const back=document.createElement('button');back.type='button';back.textContent='العودة للوحة مالك التطبيق';back.style.cssText='padding:8px 12px;border:1px solid #9c7939;border-radius:8px;background:#c9a44c;color:#171208;font-weight:700';back.addEventListener('click',()=>location.assign("https://dagamobile10-creator.github.io/DAGA/owner-console.html"));bar.appendChild(back);document.body.insertBefore(bar,document.body.firstChild);
   }
-  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});header.insertBefore(b,header.lastElementChild);}
+  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});const center=header.querySelector('.headerCenter');if(center)center.appendChild(b);else header.insertBefore(b,header.lastElementChild);}
   render();
  }catch(error){console.error('DAGA owner company dashboard preview failed:',error);let panel=document.getElementById('ownerPreviewError');if(!panel){panel=document.createElement('div');panel.id='ownerPreviewError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100000;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl;box-shadow:0 8px 30px #0009';document.body.appendChild(panel);}panel.textContent='تعذر تحميل إعدادات داشبورد الشركة: '+String(error&&error.message||error)+' — لم يتم تسجيل خروجك. ارجع لمالك التطبيق وحاول مرة أخرى بعد مراجعة الاتصال.';}
 }
