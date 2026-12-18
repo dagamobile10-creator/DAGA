@@ -2644,18 +2644,10 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSepara
 }
 </style>
 
-<style id="daga-company-name-center-over-account-meta">
-/* Nudge the company label slightly left so it centers over the username/role line on phones. */
+<style id="daga-company-name-mobile-centering-final">
+/* Single authoritative mobile offset: 10px further left than the previous approved position. */
 @media(max-width:420px){
- html body header.top>.row>div.accountIdentity>#accountCompanyLabel{
-  position:relative!important;left:-24px!important;
- }
-}
-</style>
-
-<style id="daga-company-name-mobile-centering-v2">
-@media(max-width:420px){
- html body header.top>.row>div.accountIdentity>#accountCompanyLabel{left:-44px!important;}
+ html body header.top>.row>div.accountIdentity>#accountCompanyLabel{position:relative!important;left:-54px!important;}
 }
 </style>
 </body></html>
