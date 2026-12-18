@@ -138,7 +138,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
     def test_staff_company_selector_includes_all_non_removed_companies_regardless_of_onboarding_state(self):
         admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
         self.assertIn("AND (?=1 OR ((s.status='pending'", admin)
-        self.assertIn(".bind(owner.isProgramStaff?1:0,now,now,now,now,now,now,now,now).all();", admin)
+        self.assertIn(".bind(now,now,now,now,now,now,now,now,owner.isProgramStaff?1:0).all();", admin)
         self.assertIn("s.owner_list_removed_at IS NULL", admin)
 
     def test_staff_company_selector_uses_same_authorized_company_list_as_app_owner(self):
