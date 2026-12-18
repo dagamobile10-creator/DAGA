@@ -2606,4 +2606,21 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSepara
  margin:0 4px!important;
 }
 </style>
+<style id="daga-header-identity-font-hierarchy">
+/* Company name must be visibly larger than the username and role. */
+html body header.top>.row>div.accountIdentity>#accountCompanyLabel{
+ font-size:16px!important;
+ font-weight:800!important;
+ line-height:1.4!important;
+}
+html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel,
+html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountRoleLabel{
+ font-size:11px!important;
+ font-weight:600!important;
+ line-height:1.4!important;
+}
+html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSeparator{
+ font-size:11px!important;
+}
+</style>
 </body></html>
