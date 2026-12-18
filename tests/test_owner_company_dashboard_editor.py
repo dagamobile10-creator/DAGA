@@ -141,19 +141,20 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn(".bind(now,now,now,now,now,now,now,now,owner.isProgramStaff?1:0).all();", admin)
         self.assertIn("s.owner_list_removed_at IS NULL", admin)
 
-    def test_staff_company_selector_uses_same_authorized_company_list_as_app_owner(self):
+    def test_staff_company_selector_uses_team_company_feed_with_explicit_response_mapping(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        api_start = source.index("async function api(path,options)")
-        api_end = source.index("\nfunction table(", api_start)
-        api_client = source[api_start:api_end]
-        self.assertIn("staffPermissionForClient(path,options.method||'GET')", api_client)
-        self.assertIn("fetch(API+path,options)", api_client)
-        self.assertNotIn("path='/team/api/companies'", api_client)
-        self.assertNotIn("staffCompanyList", api_client)
+        self.assertIn("async function loadStaffCompanyList()", source)
+        self.assertIn("fetch(API+'/team/api/companies'", source)
+        self.assertIn("Authorization:'Bearer '+sessionToken", source)
+        self.assertIn("cache:'no-store'", source)
+        self.assertIn("Array.isArray(data.items)?data.items:[]", source)
+        self.assertIn("display_name:x.display_name||'شركة بدون اسم'", source)
+        self.assertIn("(isProgramStaffPortal?loadStaffCompanyList():api('/owner/admin/stores'))", source)
         self.assertIn("allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];", source)
-        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
-        self.assertIn('if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";', admin)
-        self.assertIn('if(path==="/owner/admin/stores"&&request.method==="GET")', admin)
+        team = (ROOT / "program-team.js").read_text(encoding="utf-8")
+        self.assertIn('if(key==="companies")', team)
+        self.assertIn("items:r.results||[]", team)
+        self.assertIn('"companies":"manage_companies"', team)
 
 if __name__ == "__main__":
     unittest.main()
