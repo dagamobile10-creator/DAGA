@@ -2519,4 +2519,48 @@ html body .hero.daga-company-identity::after{
 @media(max-width:380px){
  html body .hero.daga-company-identity .daga-company-main-art h1{font-size:clamp(22px,6.2vw,27px)!important}
 }
+</style><style id="daga-company-owner-seamless-slogan-20261218">
+/* Show the original poster at its natural portrait proportions, clipped only
+   after the original login-heading zone. The replacement slogan sits directly
+   on the artwork—no separate footer band or divider. */
+html body .hero.daga-company-identity .daga-company-main-art{
+ position:relative!important;display:block!important;width:100%!important;
+ height:92vw!important;max-height:680px!important;min-height:0!important;
+ aspect-ratio:auto!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;background:#030303!important;
+}
+html body .hero.daga-company-identity .daga-company-owner-poster{
+ position:absolute!important;display:block!important;top:0!important;left:0!important;
+ width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;
+ object-fit:initial!important;object-position:top center!important;
+ visibility:visible!important;opacity:1!important;
+}
+html body .hero.daga-company-identity .daga-company-main-art h1{
+ position:absolute!important;z-index:6!important;left:4%!important;right:4%!important;
+ top:76%!important;width:92%!important;height:20%!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;margin:0!important;padding:0 6px!important;
+ border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse 68% 62% at center,
+ rgba(3,3,3,.96) 0%,rgba(3,3,3,.76) 48%,rgba(3,3,3,0) 100%)!important;
+ color:#ffe08a!important;font-family:inherit!important;
+ font-size:clamp(25px,6.8vw,54px)!important;line-height:1.12!important;
+ font-weight:900!important;text-align:center!important;white-space:nowrap!important;
+ text-shadow:0 0 4px #fff1a8,0 0 9px rgba(255,218,115,.98),
+ 0 0 18px rgba(255,184,45,.95),0 0 30px rgba(255,164,20,.72)!important;
+}
+html body .hero.daga-company-identity::after{
+ content:""!important;position:absolute!important;z-index:8!important;
+ pointer-events:none!important;inset:10px!important;
+ border:2px solid rgba(255,194,75,.94)!important;border-radius:22px!important;
+ box-shadow:0 0 7px rgba(255,185,48,.95),inset 0 0 8px rgba(255,185,48,.22),
+ 0 0 18px rgba(255,185,48,.32)!important;
+}
+@media(min-width:700px){
+ html body .hero.daga-company-identity .daga-company-main-art{height:min(92vw,680px)!important}
+}
+@media(max-width:380px){
+ html body .hero.daga-company-identity .daga-company-main-art h1{font-size:clamp(22px,6.1vw,27px)!important}
+}
 </style></body></html>
