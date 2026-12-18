@@ -2623,4 +2623,24 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSepara
  font-size:11px!important;
 }
 </style>
+
+<style id="daga-company-header-final-authoritative">
+/* Final mobile-first identity sizing: company name clearly dominates account metadata. */
+html body header.top>.row>div.accountIdentity>#accountCompanyLabel{
+ font-size:20px!important;font-weight:900!important;line-height:1.25!important;
+ color:#f0cd78!important;letter-spacing:.1px!important;
+}
+html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel,
+html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountRoleLabel{
+ font-size:11px!important;font-weight:600!important;line-height:1.4!important;
+}
+html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSeparator{
+ font-size:12px!important;font-weight:900!important;color:#d7ae58!important;
+}
+@media(max-width:420px){
+ html body header.top>.row>div.accountIdentity>#accountCompanyLabel{font-size:18px!important;font-weight:900!important;}
+ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel,
+ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountRoleLabel{font-size:10px!important;}
+}
+</style>
 </body></html>
