@@ -454,7 +454,7 @@ td:first-child{min-width:0!important;background:#080807!important}
 <header class="top"><div class="row"><div><div class="brand"><img class="brand-mark" src="/DAGA/assets/daga-mark.webp" alt="شعار ضجّة"><b>ضجه</b> | DAGA</div><div class="company" id="accountRoleLabel">الشركة — مالك الشركة</div></div><div class="date" id="liveDate">توقيت مصر<br>—</div></div></header>
 <main>
 <section class="hero daga-company-identity" aria-label="شعار ضجّة معاك في يومك">
- <div class="daga-company-brand-lockup"><img src="/DAGA/assets/daga-gold-logo.webp" alt="شعار ضجّة DAGA"><h1>معاك في يومك</h1></div>
+ <div class="daga-company-brand-lockup"><img src="assets/daga-gold-logo.webp" alt="شعار ضجّة DAGA"><h1>معاك في يومك</h1></div>
 </section>
 <div class="summaryPair">
 <section class="balance"><div class="label">رأس المال — عمود الرصيد</div><div class="num" id="capitalTotal">0 <span class="gold">ج.م</span></div></section>
@@ -2392,38 +2392,55 @@ html body nav.bottom>button.liveBtn{
 }
 </style>
 <style id="daga-company-logo-only-final">
-/* Company dashboard brand lockup only: remove portrait, poster and all surrounding frames. */
+/* Approved company dashboard identity: full DAGA wordmark on the right, tagline on the left. */
 html body main .hero.daga-company-identity,
 html body .hero.daga-company-identity{
+ position:relative!important;isolation:isolate!important;
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
- width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
- margin:0 0 12px!important;padding:8px 4px!important;overflow:visible!important;
- border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
- outline:0!important;
+ width:100%!important;height:clamp(270px,49vw,360px)!important;min-height:270px!important;max-height:360px!important;
+ margin:0 0 14px!important;padding:14px 18px!important;box-sizing:border-box!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 78% 50%,rgba(210,151,37,.12),transparent 36%),radial-gradient(ellipse at 24% 56%,rgba(196,137,29,.08),transparent 42%),#030303!important;
+ box-shadow:none!important;outline:0!important;
 }
-html body .hero.daga-company-identity:before,
-html body .hero.daga-company-identity:after{display:none!important;content:none!important;border:0!important;box-shadow:none!important}
+html body .hero.daga-company-identity:before{
+ content:""!important;display:block!important;position:absolute!important;z-index:0!important;
+ top:17%!important;bottom:17%!important;left:61%!important;width:2px!important;
+ background:linear-gradient(180deg,transparent,#a87927 18%,#ffe08a 50%,#a87927 82%,transparent)!important;
+ box-shadow:0 0 9px #e4ae45,0 0 20px rgba(220,165,57,.55)!important;
+}
+html body .hero.daga-company-identity:after{
+ content:""!important;display:block!important;position:absolute!important;z-index:0!important;
+ left:4%!important;top:72%!important;width:53%!important;height:42px!important;
+ border-top:2px solid #a87927!important;border-radius:50%!important;
+ transform:rotate(-2deg)!important;filter:drop-shadow(0 0 5px #d99e32)!important;
+}
 html body .hero.daga-company-identity .daga-company-brand-lockup{
- display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
- gap:12px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;
+ position:relative!important;z-index:1!important;
+ display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:center!important;
+ gap:clamp(18px,4vw,34px)!important;width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;direction:ltr!important;
 }
 html body .hero.daga-company-identity .daga-company-brand-lockup img{
- display:block!important;position:static!important;visibility:visible!important;opacity:1!important;
- width:clamp(62px,17vw,82px)!important;height:clamp(62px,17vw,82px)!important;
- max-width:none!important;max-height:none!important;object-fit:contain!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:static!important;flex:0 0 auto!important;
+ width:clamp(170px,34vw,250px)!important;height:clamp(170px,34vw,250px)!important;
+ max-width:44%!important;max-height:90%!important;object-fit:contain!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;
 }
 html body .hero.daga-company-identity .daga-company-brand-lockup h1{
- display:block!important;position:static!important;visibility:visible!important;opacity:1!important;
+ display:block!important;visibility:visible!important;opacity:1!important;flex:0 1 54%!important;
  margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;
- color:#ffe08a!important;font-size:clamp(22px,5.2vw,30px)!important;font-weight:900!important;
- line-height:1.2!important;white-space:nowrap!important;text-align:right!important;
- text-shadow:0 0 5px rgba(255,218,115,.82),0 0 12px rgba(255,184,45,.55)!important;
+ color:#ffe08a!important;font-size:clamp(28px,6.6vw,49px)!important;font-weight:900!important;
+ line-height:1.2!important;white-space:nowrap!important;text-align:center!important;direction:rtl!important;
+ text-shadow:0 0 5px rgba(255,218,115,.98),0 0 14px rgba(255,184,45,.82),0 0 26px rgba(255,180,38,.38)!important;
 }
-@media(max-width:360px){
- html body .hero.daga-company-identity .daga-company-brand-lockup{gap:8px!important}
- html body .hero.daga-company-identity .daga-company-brand-lockup img{width:56px!important;height:56px!important}
- html body .hero.daga-company-identity .daga-company-brand-lockup h1{font-size:20px!important}
+@media(max-width:420px){
+ html body main .hero.daga-company-identity,html body .hero.daga-company-identity{height:270px!important;min-height:270px!important;padding:10px 8px!important}
+ html body .hero.daga-company-identity:before{left:59%!important}
+ html body .hero.daga-company-identity .daga-company-brand-lockup{gap:10px!important}
+ html body .hero.daga-company-identity .daga-company-brand-lockup img{width:clamp(138px,38vw,165px)!important;height:clamp(138px,38vw,165px)!important;max-width:43%!important}
+ html body .hero.daga-company-identity .daga-company-brand-lockup h1{font-size:clamp(25px,7vw,32px)!important;flex-basis:55%!important;white-space:normal!important}
 }
 </style>
 </body></html>
