@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "worker.js"
+      - "owner-admin.js"
+      - "program-team.js"
       - "owner-auth.js"
       - "shop-auth.js"
       - "migrations/**"
