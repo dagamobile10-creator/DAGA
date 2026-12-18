@@ -1148,3 +1148,5 @@ async function enforceCompanyVoicePermission(env, account, permissionKey, select
 // Staging redeploy trigger: unified DAGA sign-in visual identity 2026-12-01.
 
 // Staging redeploy trigger: corrected DAGA auth page proportions 2026-12-01.
+
+// Deployment trigger: app-team company selector query fix is in owner-admin.js; keep Worker bundle in sync.
