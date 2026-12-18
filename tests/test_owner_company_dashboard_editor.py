@@ -123,5 +123,17 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('(decision|finalize|archive|cancel-subscription)', admin)
         self.assertIn('path === "/owner/admin/store-labels" && m === "GET"', admin)
 
+    def test_staff_company_selector_refreshes_server_permissions_before_loading_and_reports_empty_list(self):
+        source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        load_start = source.index("async function load(){")
+        load_end = source.index("const [ov,pl,pm,of,pay,st,ac,audit,rate,supportContact,knowledge,team]", load_start)
+        preflight = source[load_start:load_end]
+        self.assertIn("API+'/team/auth/me'", preflight)
+        self.assertIn("cache:'no-store'", preflight)
+        self.assertIn("sessionStorage.setItem('dagaProgramTeamMember'", preflight)
+        self.assertIn("renderDagaIdentity('staff',staffMember)", preflight)
+        self.assertIn("layoutStore.disabled=allOwnerCompanies.length===0", source)
+        self.assertIn("لا توجد شركات متاحة لهذا الحساب", source)
+
 if __name__ == "__main__":
     unittest.main()
