@@ -2655,4 +2655,18 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSepara
  }
 }
 </style>
+
+<style id="daga-mobile-viewport-recovery-final">
+/* Restore the document to the physical phone viewport; keep wide ledger content inside its own scroller. */
+@media(max-width:700px){
+ html,body{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding-left:0!important;padding-right:0!important;overflow-x:hidden!important;}
+ body{position:relative!important;left:0!important;right:0!important;}
+ header.top{display:block!important;width:100%!important;max-width:100%!important;margin:0!important;left:auto!important;right:auto!important;}
+ header.top>.row{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;left:auto!important;right:auto!important;}
+ main{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;}
+ .tablewrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overscroll-behavior-x:contain!important;}
+ .tablewrap table{max-width:none!important;}
+}
+</style>
+<script id="daga-mobile-scroll-reset">(()=>{if(matchMedia('(max-width:700px)').matches){requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollLeft=0;document.body.scrollLeft=0})}})();</script>
 </body></html>
