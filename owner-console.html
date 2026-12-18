@@ -834,6 +834,16 @@ $('teamEditorForm').addEventListener('submit',async e=>{
 });
 
 async function load(){
+// Refresh live app-team permissions before protected requests so stale browser cache cannot hide company records.
+if(isProgramStaffPortal){
+ if(!sessionToken)throw new Error('انتهت جلسة فريق التطبيق. سجّل الدخول مرة أخرى.');
+ const identityResponse=await fetch(API+'/team/auth/me',{headers:{Authorization:'Bearer '+sessionToken,'Cache-Control':'no-cache'},cache:'no-store'});
+ const identityData=await readApiJson(identityResponse);
+ if(!identityResponse.ok||!identityData.member)throw new Error(identityData.error||'تعذر تحديث صلاحيات عضو فريق التطبيق.');
+ staffMember=identityData.member;
+ sessionStorage.setItem('dagaProgramTeamMember',JSON.stringify(staffMember));
+ renderDagaIdentity('staff',staffMember);
+}
 const [ov,pl,pm,of,pay,st,ac,audit,rate,supportContact,knowledge,team]=await Promise.all([
 api('/owner/admin/overview'),api('/owner/admin/plans'),api('/owner/admin/payment-methods'),api('/owner/admin/offers'),api('/owner/admin/payments'),api('/owner/admin/stores'),api('/owner/admin/accounts'),api('/owner/admin/audit-log?limit=100'),api('/owner/admin/live-daga-rate'),api('/owner/admin/support-contact'),api('/owner/admin/knowledge'),(isProgramStaffPortal?Promise.resolve({members:[]}):api('/owner/admin/program-team'))
 ]);
@@ -849,7 +859,7 @@ table('knowledgeEntries',['العنوان','التصنيف','المعلومة','
 table('programTeamList',['الاسم','البريد','الدور','الحالة','الصلاحيات','الإجراءات'],(team.members||[]).map(m=>[escapeHtml(m.display_name),escapeHtml(m.email),m.program_role==='manager'?'مدير التطبيق':'موظف التطبيق',({invited:'بانتظار التفعيل',active:'نشط',suspended:'موقوف',deleted:'محذوف'})[m.status]||escapeHtml(m.status),escapeHtml((m.permissions||[]).join('، ')||'لا توجد'),m.status==='deleted'?'—':'<button class="secondary" data-team-role="'+escapeHtml(m.id)+'" data-role="'+escapeHtml(m.program_role)+'">تعديل الدور</button> <button class="secondary" data-team-permissions="'+escapeHtml(m.id)+'" data-permissions="'+escapeHtml((m.permissions||[]).join(','))+'">تعديل الصلاحيات</button> <button class="secondary" data-team-toggle="'+escapeHtml(m.id)+'" data-status="'+(m.status==='active'?'suspended':'active')+'">'+(m.status==='active'?'إيقاف':'تفعيل')+'</button> <button class="danger" data-team-delete="'+escapeHtml(m.id)+'">حذف</button>']));
 
 allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];
-const layoutStore=$('layoutStoreSelect'),previousLayoutStore=layoutStore.value;layoutStore.innerHTML='<option value="">اختار الشركة</option>'+allOwnerCompanies.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+' — '+escapeHtml(p.email||p.owner_name||'')+'</option>').join('');if(previousLayoutStore&&allOwnerCompanies.some(p=>p.id===previousLayoutStore))layoutStore.value=previousLayoutStore;
+const layoutStore=$('layoutStoreSelect'),previousLayoutStore=layoutStore.value;layoutStore.innerHTML='<option value="">'+(allOwnerCompanies.length?'اختار الشركة':'لا توجد شركات متاحة')+'</option>'+allOwnerCompanies.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+' — '+escapeHtml(p.email||p.owner_name||'')+'</option>').join('');layoutStore.disabled=allOwnerCompanies.length===0;if(previousLayoutStore&&allOwnerCompanies.some(p=>p.id===previousLayoutStore))layoutStore.value=previousLayoutStore;if(!allOwnerCompanies.length){const status=$('companyLayoutStatus');if(status)status.textContent='لا توجد شركات متاحة لهذا الحساب. تأكد من تفعيل صلاحية إدارة الشركات ومن تسجيل الشركات في النظام.';}
 
 const wordAccount=$('wordAccount'),selectedAccount=wordAccount.value;wordAccount.innerHTML='<option value="">اختار مالك الشركة</option>'+(ac.accounts||[]).filter(p=>p.role==='store_owner'&&p.status==='approved').map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name||'مالك شركة')+' — '+escapeHtml(p.email||p.public_id||p.id)+'</option>').join('');if(selectedAccount)wordAccount.value=selectedAccount;
 table('auditLog',['التاريخ','الإجراء','النوع','المعرّف','التفاصيل','الإجراء'],(audit.events||[]).map(a=>[escapeHtml(a.created_at),escapeHtml(a.action),escapeHtml(a.target_type),escapeHtml(a.target_id||'—'),escapeHtml(a.details_json||'{}'),'<button class="secondary" data-audit-archive="'+escapeHtml(a.id)+'">إزالة السجل</button>']));
