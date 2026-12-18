@@ -601,15 +601,19 @@ async function loadServerDashboardData(storeId,token){
  const response=await fetch('/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'تعذر تحميل بيانات الشركة المحفوظة');
- if(data.snapshot&&Array.isArray(data.snapshot.cols)&&Array.isArray(data.snapshot.ledger)&&Array.isArray(data.snapshot.closedDays)){
+ if(validDashboardSnapshot(data.snapshot)){
   cols=data.snapshot.cols;ledger=data.snapshot.ledger;closedDays=data.snapshot.closedDays;
   ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
   try{localStorage.setItem(STORE_KEY,JSON.stringify({cols,ledger,closedDays}));}catch(_){}
  }else if(window.DAGA_OWNER_PREVIEW!==true){
+  // Never replace a valid local/backup dashboard with an empty or malformed server snapshot.
+  // loadStoreData() has already restored the latest valid local snapshot or initialized safe defaults.
   const initial=JSON.stringify({cols,ledger,closedDays});
   const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
   const saved=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(saved.error||'تعذر إنشاء نسخة بيانات الشركة');
+ }else if(data.snapshot){
+  console.warn('DAGA owner preview ignored an invalid/empty company snapshot; retained local/default columns.');
  }
  serverDashboardReady=true;
 }
