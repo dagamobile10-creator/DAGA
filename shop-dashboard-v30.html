@@ -2645,12 +2645,13 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>.accountMetaSepara
 </style>
 
 <style id="daga-company-name-mobile-centering-final">
-/* Keep the page viewport fixed; align only the company label over the role text. */
+/* Visual-only adjustment: do not affect grid sizing or dashboard viewport. */
 @media(max-width:420px){
  html body header.top>.row>div.accountIdentity>#accountCompanyLabel{
-  position:static!important;left:auto!important;right:auto!important;transform:none!important;
-  display:block!important;width:max-content!important;max-width:100%!important;
-  margin:0 0 2px 90px!important;text-align:center!important;white-space:nowrap!important;
+  position:relative!important;left:auto!important;right:auto!important;
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0 0 2px 0!important;text-align:left!important;white-space:normal!important;
+  transform:translateX(-26px)!important;
  }
 }
 </style>
