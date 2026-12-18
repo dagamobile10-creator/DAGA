@@ -135,5 +135,19 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn("layoutStore.disabled=allOwnerCompanies.length===0", source)
         self.assertIn("لا توجد شركات متاحة لهذا الحساب", source)
 
+    def test_staff_company_selector_uses_same_authorized_company_list_as_app_owner(self):
+        source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
+        api_start = source.index("async function api(path,options)")
+        api_end = source.index("\nfunction table(", api_start)
+        api_client = source[api_start:api_end]
+        self.assertIn("staffPermissionForClient(path,options.method||'GET')", api_client)
+        self.assertIn("fetch(API+path,options)", api_client)
+        self.assertNotIn("path='/team/api/companies'", api_client)
+        self.assertNotIn("staffCompanyList", api_client)
+        self.assertIn("allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];", source)
+        admin = (ROOT / "owner-admin.js").read_text(encoding="utf-8")
+        self.assertIn('if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";', admin)
+        self.assertIn('if(path==="/owner/admin/stores"&&request.method==="GET")', admin)
+
 if __name__ == "__main__":
     unittest.main()
