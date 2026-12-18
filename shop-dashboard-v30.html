@@ -423,29 +423,28 @@ td:first-child{min-width:0!important;background:#080807!important}
 .columnTitleBar>.columnManagerIcon span,.columnTitleBar>.entryManagerIcon span{font-size:16px!important;flex:0 0 auto!important}
 @media(max-width:380px){.columnTitleBar{gap:5px!important}.columnTitleBar>.title,.columnTitleBar>.columnManagerIcon,.columnTitleBar>.entryManagerIcon{font-size:10px!important;padding:0 2px!important;border-radius:14px!important}.columnTitleBar>.title .notebookIcon{width:18px!important;height:18px!important;flex-basis:18px!important}}
 
-/* Company dashboard identity: logo + short tagline only; accounting UI remains untouched. */
+/* Compact company identity: no portrait, no poster frame, logo + tagline only. */
 .hero.daga-company-identity{
  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;max-width:100%!important;min-height:112px!important;margin:0 auto 14px!important;padding:18px 14px!important;
- overflow:hidden!important;isolation:isolate!important;border:1px solid #8b6b36!important;border-radius:22px!important;
- background:radial-gradient(ellipse at 50% 50%,rgba(215,174,88,.10),transparent 68%),#030303!important;
- box-shadow:0 0 0 3px rgba(215,174,88,.045),0 10px 25px #0008!important;
+ width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;
+ margin:0 auto 12px!important;padding:8px 4px!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
 }
 .daga-company-brand-lockup{
- position:relative!important;z-index:1!important;display:flex!important;align-items:center!important;justify-content:center!important;
- flex-direction:row!important;gap:14px!important;width:100%!important;min-height:76px!important;
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ flex-direction:row!important;gap:12px!important;width:100%!important;min-height:0!important;
 }
 .daga-company-brand-lockup img{
- display:block!important;width:clamp(66px,19vw,96px)!important;height:clamp(66px,19vw,96px)!important;
- object-fit:contain!important;flex:0 0 auto!important;filter:drop-shadow(0 0 12px rgba(232,184,67,.42))!important;
+ display:block!important;width:clamp(48px,13vw,66px)!important;height:clamp(48px,13vw,66px)!important;
+ object-fit:contain!important;flex:0 0 auto!important;filter:drop-shadow(0 0 8px rgba(232,184,67,.38))!important;
 }
 .hero.daga-company-identity h1{
  display:block!important;margin:0!important;padding:0!important;text-align:right!important;
- color:#ffe08a!important;font-family:inherit!important;font-size:clamp(23px,5.8vw,34px)!important;
+ color:#ffe08a!important;font-family:inherit!important;font-size:clamp(21px,5vw,29px)!important;
  line-height:1.2!important;font-weight:900!important;white-space:nowrap!important;
- text-shadow:0 0 5px rgba(255,218,115,.98),0 0 14px rgba(255,184,45,.75),0 2px 12px #000!important;
+ text-shadow:0 0 5px rgba(255,218,115,.82),0 0 12px rgba(255,184,45,.55)!important;
 }
-@media(max-width:360px){.daga-company-brand-lockup{gap:9px!important}.daga-company-brand-lockup img{width:62px!important;height:62px!important}.hero.daga-company-identity h1{font-size:21px!important}}
+@media(max-width:360px){.daga-company-brand-lockup{gap:9px!important}.daga-company-brand-lockup img{width:46px!important;height:46px!important}.hero.daga-company-identity h1{font-size:20px!important}}
 </style>
 <style id="daga-whatsapp-support-style">.daga-wa-support{position:fixed!important;left:16px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2147483000!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:2px solid #d8b65c!important;outline:0!important;outline-offset:0!important;border-radius:50%!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 0 0 2px rgba(242,211,133,.25),0 0 12px rgba(230,184,75,.7),0 3px 14px #0008!important;filter:none!important;text-decoration:none!important;line-height:1!important}.daga-wa-support svg{display:block!important;width:25px!important;height:25px!important;fill:currentColor!important}.daga-wa-support:focus-visible{outline:3px solid #f1d58f!important;outline-offset:3px!important}
 /* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
