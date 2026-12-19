@@ -44,7 +44,7 @@ class OwnerArchiveAndCompanyReRegistrationTests(unittest.TestCase):
 
     def test_large_owner_console_sections_are_collapsed_by_default(self):
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        self.assertIn("function compactOwnerSections()", owner)
+        self.assertIn("function compactOwnerSections(root)", owner)
         self.assertIn("details.className='owner-collapsible'", owner)
         self.assertIn("details.append(summary,body)", owner)
         self.assertIn(".owner-collapsible>summary::after", owner)
