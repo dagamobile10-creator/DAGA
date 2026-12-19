@@ -152,7 +152,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_daga_chat_requires_smart_plan_and_positive_words(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         chat = worker[worker.index('if (url.pathname === "/chat"'):worker.index('if (url.pathname !== "/tts"')]
         self.assertIn("body?.mode === \"live_daga\"", chat)
         self.assertIn('permission = liveMode ? "useLiveDaga" : "useSmartAssistant"', chat)
@@ -183,13 +183,13 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("contactPhone:company.contactPhone||''", dashboard)
         self.assertIn('https://daga-voice.dagamobile10.workers.dev/api/support/contact', dashboard)
-        self.assertIn('const phone=String(data.whatsapp||"").replace', dashboard)
+        self.assertIn("const rows=contacts.map(c=>", dashboard)
         self.assertNotIn('const phone="201020124846"', dashboard)
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("/owner/admin/support-contact", owner)
 
     def test_live_page_uses_authenticated_company_session_and_selected_store(self):
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_API_BASE+'/chat'", live)
         self.assertIn("sessionStorage.getItem(DAGA_SESSION_KEY)", live)
