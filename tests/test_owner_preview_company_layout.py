@@ -8,7 +8,7 @@ class OwnerPreviewCompanyLayoutTests(unittest.TestCase):
     def test_owner_preview_requests_selected_company_layout_with_scoped_header(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId", dashboard)
-        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN)", dashboard)
+        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
 
     def test_worker_allows_program_owner_only_for_explicit_selected_preview_company(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
