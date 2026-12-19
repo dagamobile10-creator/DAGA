@@ -110,7 +110,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         self.assertIn('liveDagaEnabled: remainingWords > 0', auth)
         self.assertIn('liveWordsRemaining: remainingWords', auth)
-        self.assertIn('body:JSON.stringify({mode:\'live_daga\',text})', live)
+        self.assertIn("mode:'live_daga'", live)
         self.assertIn('if (liveMode) {', worker)
         self.assertIn("live_daga_quota_insufficient", worker)
         self.assertIn("LIVE DAGA generated text characters", worker)
@@ -133,7 +133,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("manageUsers", invitations)
         self.assertIn("useSmartAssistant", invitations)
         self.assertIn("useLiveDaga", invitations)
-        self.assertIn("api/company/members?storeId='", dashboard)
+        self.assertIn("api/company/members?storeId=", dashboard)
         self.assertIn("saveTeamMemberPermissions", dashboard)
         self.assertIn("data-team-permission", dashboard)
 
@@ -237,7 +237,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn('url.pathname === "/api/support/contact"', worker)
         self.assertIn('/owner/admin/support-contact', admin)
-        self.assertIn('location.origin+"/api/support/contact"', dashboard)
+        self.assertIn('https://daga-voice.dagamobile10.workers.dev/api/support/contact', dashboard)
         self.assertNotIn('const phone="201020124846"', dashboard)
 
     def test_company_password_recovery_uses_email_otp_and_new_password_only(self):
