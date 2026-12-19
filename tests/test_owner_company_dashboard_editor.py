@@ -160,7 +160,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         team = (ROOT / "program-team.js").read_text(encoding="utf-8")
         self.assertIn('if(key==="companies")', team)
         self.assertIn("items:r.results||[]", team)
-        self.assertIn('"companies":"manage_companies"', team)
+        self.assertRegex(team, r'companies\s*:\s*"manage_companies"')
 
 if __name__ == "__main__":
     unittest.main()

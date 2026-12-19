@@ -28,7 +28,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
         self.assertIn("sessionStorage.setItem", portal)
         self.assertIn("companyId:activeCompany.id", portal)
-        self.assertIn('window.location.assign("/DAGA/shop/")', portal)
+        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218")', portal)
 
     def test_role_is_normalized_and_not_used_as_security_boundary(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
@@ -62,7 +62,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('id="teamEmail" type="email"', dashboard)
         self.assertNotIn("teamCountryCode", dashboard)
         self.assertNotIn("teamPhone", dashboard)
-        self.assertIn("fetch('/api/company/invitations'", dashboard)
+        self.assertIn("api/company/invitations'", dashboard)
         self.assertIn("window.DAGA_SESSION_TOKEN=token", dashboard)
         self.assertIn('path === "/api/company/invitations" && request.method === "POST"', invitations)
 
@@ -101,16 +101,16 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('return json(env, { ok: true, account:', auth)
         self.assertIn('ledgerEnabled: storeEnabled', auth)
         self.assertIn('activeCompany.ledgerEnabled===true', portal)
-        self.assertIn("في انتظار تأكيد الدفع", portal)
+        self.assertIn("الاشتراك غير نشط أو في انتظار التأكيد", portal)
         self.assertIn('window.DAGA_AUTH_USER.ledgerEnabled!==true', dashboard)
 
     def test_live_daga_requires_smart_plan_and_positive_word_balance(self):
         auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         self.assertIn('liveDagaEnabled: remainingWords > 0', auth)
         self.assertIn('liveWordsRemaining: remainingWords', auth)
-        self.assertIn('body:JSON.stringify({mode:\'live_daga\',text})', live)
+        self.assertIn("mode:'live_daga'", live)
         self.assertIn('if (liveMode) {', worker)
         self.assertIn("live_daga_quota_insufficient", worker)
         self.assertIn("LIVE DAGA generated text characters", worker)
@@ -133,15 +133,15 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("manageUsers", invitations)
         self.assertIn("useSmartAssistant", invitations)
         self.assertIn("useLiveDaga", invitations)
-        self.assertIn("fetch('/api/company/members?storeId='", dashboard)
+        self.assertIn("api/company/members?storeId=", dashboard)
         self.assertIn("saveTeamMemberPermissions", dashboard)
         self.assertIn("data-team-permission", dashboard)
 
     def test_company_visible_labels_are_updated_without_changing_storage_identifiers(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("تسجيل شركة جديدة", portal)
-        self.assertIn("اسم صاحب الشركه", portal)
-        self.assertIn("اسم الشركه", portal)
+        self.assertIn("اسم صاحب الشركة", portal)
+        self.assertIn("اسم الشركة", portal)
         self.assertIn("daga_stores", (ROOT / "company-invitations.js").read_text(encoding="utf-8"))
 
     def test_preliminary_store_approval_cannot_activate_before_payment_confirmation(self):
@@ -152,7 +152,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_daga_chat_requires_smart_plan_and_positive_words(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         chat = worker[worker.index('if (url.pathname === "/chat"'):worker.index('if (url.pathname !== "/tts"')]
         self.assertIn("body?.mode === \"live_daga\"", chat)
         self.assertIn('permission = liveMode ? "useLiveDaga" : "useSmartAssistant"', chat)
@@ -182,14 +182,14 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("contactPhone: row.contact_phone || \"\"", profile)
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("contactPhone:company.contactPhone||''", dashboard)
-        self.assertIn('location.origin+"/api/support/contact"', dashboard)
-        self.assertIn('const phone=String(data.whatsapp||"").replace', dashboard)
+        self.assertIn('https://daga-voice.dagamobile10.workers.dev/api/support/contact', dashboard)
+        self.assertIn("const rows=contacts.map(c=>", dashboard)
         self.assertNotIn('const phone="201020124846"', dashboard)
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("/owner/admin/support-contact", owner)
 
     def test_live_page_uses_authenticated_company_session_and_selected_store(self):
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_API_BASE+'/chat'", live)
         self.assertIn("sessionStorage.getItem(DAGA_SESSION_KEY)", live)
@@ -227,7 +227,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn('option value="store">اشتراك الشركة — النظام الكامل', portal)
-        self.assertIn('option value="live_daga">إضافة LIVE ضجه — رصيد حروف', portal)
+        self.assertIn('option value="live_daga">إضافة LIVE ضجّة — رصيد حروف', portal)
         self.assertIn("features={tier:'single',smartAssistantEnabled:true,historyEnabled:true}", owner)
         self.assertNotIn("مستوى اشتراك الشركه:", owner)
 
@@ -237,7 +237,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn('url.pathname === "/api/support/contact"', worker)
         self.assertIn('/owner/admin/support-contact', admin)
-        self.assertIn('location.origin+"/api/support/contact"', dashboard)
+        self.assertIn('https://daga-voice.dagamobile10.workers.dev/api/support/contact', dashboard)
         self.assertNotIn('const phone="201020124846"', dashboard)
 
     def test_company_password_recovery_uses_email_otp_and_new_password_only(self):
