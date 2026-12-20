@@ -482,8 +482,7 @@ class InvitationSchemaTests(unittest.TestCase):
         start = source.index("function cors(env, extra = {})")
         end = source.index("\n}", start) + 2
         handler = source[start:end]
-        self.assertIn('allowed.includes("*") ? "*" :', handler)
-        self.assertNotIn('allowed.length === 0 ? "*" :', handler)
+        self.assertIn('"Access-Control-Allow-Origin": "https://dagamobile10-creator.github.io"', handler)
         self.assertNotIn('"Access-Control-Allow-Origin": "*"', handler)
 
 
