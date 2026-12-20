@@ -25,7 +25,7 @@ class CompanyOrderRegressionTests(unittest.TestCase):
 
     def test_all_routes_require_an_authenticated_store_owner(self):
         handler = self.source[self.source.index("export async function handleCompanyOrders"):self.source.index("async function ownedApprovedStore")]
-        self.assertIn("authenticatedAccount(request, db)", handler)
+        self.assertIn("authenticatedAccount(request, db, { allowInactiveStoreSubscription: true })", handler)
         self.assertIn('account.role !== "store_owner"', handler)
         self.assertIn('return json(env, { error: "authentication_required" }, 401)', handler)
         self.assertIn('return json(env, { error: "store_owner_required" }, 403)', handler)
@@ -88,7 +88,7 @@ class CompanyOrderRegressionTests(unittest.TestCase):
         self.assertIn("offerId:offerId||null", portal)
         self.assertIn("function orderStatusLabel(value)", portal)
         self.assertIn("مستني مراجعة المالك", portal)
-        self.assertIn('الاشتراك مش هيتفعل قبل التأكيد', portal)
+        self.assertIn('تفعيل الاشتراك بيتم بعد مراجعة المالك وتأكيد الدفع', portal)
 
     def test_schema_supports_order_adjustment_and_unique_entitlement(self):
         db = sqlite3.connect(":memory:")
@@ -232,7 +232,7 @@ class VoiceIdentityGateTests(unittest.TestCase):
 class LiveClientSessionForwardingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
 
     def test_session_bridge_uses_session_storage_and_bearer_header(self):
@@ -299,7 +299,7 @@ class LiveDagaLoginFlowTests(unittest.TestCase):
         self.assertIn("headers:dagaAuthHeaders()", self.client)
         self.assertNotIn("LiveAvatarSession", self.client)
     def test_worker_cors_allows_authorization_header(self):
-        self.assertIn('"Access-Control-Allow-Headers": "Content-Type, Authorization"', self.worker)
+        self.assertIn('"Access-Control-Allow-Headers": "Content-Type, Authorization, X-DAGA-Company-ID, X-DAGA-Owner-Preview"', self.worker)
 
     def test_email_password_login_issues_a_hashed_server_session(self):
         login = self.auth[self.auth.index("async function companyLoginStart"):self.auth.index("async function companySetupStart")]
