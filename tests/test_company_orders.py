@@ -245,16 +245,16 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertIn("headers:dagaAuthHeaders({'Content-Type':'application/json'})", self.client)
         self.assertIn("DAGA_API_BASE+'/chat'", self.client)
         self.assertIn("DAGA_API_BASE+'/tts'", self.client)
-        self.assertIn("daga-app-staging.dagamobile10.workers.dev", self.client)
+        self.assertIn("https://daga-voice.dagamobile10.workers.dev", self.client)
         self.assertIn("DAGA_LIVE_READY", self.client)
         self.assertIn("DAGA_AUTH", self.client)
-        self.assertIn("sessionStorage.setItem('daga_account_session_v1',data.token)", self.client)
+        self.assertIn("sessionStorage.setItem('daga_account_session_v1',data.sessionToken)", self.client)
         self.assertNotIn("LiveAvatarSession", self.client)
         self.assertNotIn("window.__dagaAvatarSpeak", self.client)
 
     def test_v30_keeps_mh_image_static_while_retaining_voice_controls(self):
         self.assertIn('<div class="avatar">', self.client)
-        self.assertIn('<img src="data:image/jpeg;base64,', self.client)
+        self.assertIn('<img src="data:image/webp;base64,', self.client)
         self.assertIn("SpeechRecognition", self.client)
         self.assertIn("function speak(text)", self.client)
         self.assertIn("DAGA_API_BASE+'/chat'", self.client)
@@ -277,7 +277,7 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
 class LiveDagaLoginFlowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         cls.auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
 
@@ -324,7 +324,7 @@ class AuthenticatedMemoryIsolationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        cls.client = (ROOT / "index.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
 
     def test_authenticated_memory_uses_server_account_id_not_client_user_id(self):
         route = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
