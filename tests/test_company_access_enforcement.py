@@ -36,7 +36,11 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         source = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
         login = source[source.index("async function login"):source.index("async function recoveryStart")]
         me = source[source.index("async function me"):source.index("async function logout")]
-        self.assertIn("e.status='active'", login)
+        self.assertIn("a.status='approved'", login)
+        self.assertIn("s.status='approved'", login)
+        self.assertIn("s.owner_list_removed_at IS NULL", login)
+        self.assertIn("if(!entitlement&&!account.programOwnerPreview&&account.role!==\"store_owner\")", me)
+        self.assertIn("e.service='store' AND e.status='active'", me)
         self.assertIn("s.owner_list_removed_at IS NULL", login)
         self.assertIn("e.service='store' AND e.status='active'", me)
         self.assertIn("owner_list_removed_at IS NULL", me)
@@ -45,8 +49,8 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         owner_auth = (ROOT / "owner-auth.js").read_text(encoding="utf-8")
         shop_auth = (ROOT / "shop-auth.js").read_text(encoding="utf-8")
         company_portal = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
-        self.assertIn("e.store_id IS NULL AND e.account_id=s.owner_account_id", owner_auth)
-        self.assertIn("e.store_id IS NULL AND e.account_id=a.id", shop_auth)
+        self.assertIn("(e.store_id=s.id OR (e.store_id IS NULL AND e.account_id=s.owner_account_id))", owner_auth)
+        self.assertIn("(e.store_id=? OR (e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)))", shop_auth)
         self.assertIn("e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)", shop_auth)
         self.assertIn("e.store_id IS NULL AND e.account_id=(SELECT owner_account_id FROM daga_stores WHERE id=?)", company_portal)
 
@@ -55,7 +59,9 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         listing = admin[admin.index('if(path==="/owner/admin/stores"'):admin.index("const storeCancelMatch=")]
         overview = admin[admin.index('if (path === "/owner/admin/overview"'):admin.index('if (path === "/owner/admin/knowledge"')]
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        self.assertIn("s.onboarding_status='approved' AND EXISTS", listing)
+        self.assertIn("s.onboarding_status='approved'", listing)
+        self.assertIn("store_subscription_active", listing)
+        self.assertIn("s.owner_list_removed_at IS NULL", listing)
         self.assertIn("active_store_entitlement.status='active'", listing)
         self.assertIn("e.service='store' AND e.status='active'", overview)
         self.assertIn("الشركات المسموح لها بالدخول", owner)
