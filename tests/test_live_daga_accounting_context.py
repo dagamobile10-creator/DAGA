@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ensure LIVE DAGA follows the dashboard's saved accounting treatment, not stale service-name rules."""
 from pathlib import Path
-live = (Path(__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+live = (Path(__file__).resolve().parents[1] / "live-voice.html").read_text(encoding="utf-8")
 dashboard = (Path(__file__).resolve().parents[1] / "shop-dashboard-v30.html").read_text(encoding="utf-8")
 checks = {
     "LIVE DAGA treats saved card treatment as source of truth": "مصدر الحقيقة هو نوع البند المحفوظ" in live,
