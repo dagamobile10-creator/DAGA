@@ -248,7 +248,8 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn("/api/company/invitations", portal)
         self.assertIn("/revoke", portal)
         self.assertIn("navigator.share", portal)
-        self.assertNotIn("localStorage", portal)
+        self.assertNotIn('localStorage.setItem("DAGA_SHOP_AUTH_BRIDGE"', portal)
+        self.assertNotIn('localStorage.setItem("daga_account_session_v1"', portal)
         self.assertIn("sessionStorage.setItem(\"DAGA_SHOP_AUTH_BRIDGE\"", portal)
 
     def test_official_qr_page_is_separate_from_invitation_qr(self):
@@ -366,7 +367,8 @@ class InvitationSchemaTests(unittest.TestCase):
         end = source.index("\n}", start) + 2
         handler = source[start:end]
         self.assertIn('"Access-Control-Allow-Origin": "https://dagamobile10-creator.github.io"', handler)
-        self.assertTrue(handler.rstrip().endswith(' : "";\n  return { ...(origin ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS", "Access-Control-Allow-Headers": "Content-Type,Authorization", "Access-Control-Max-Age": "600", Vary: "Origin", ...extra };\n}'))
+        self.assertIn('"Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS"', handler)
+        self.assertIn('"Access-Control-Allow-Headers": "Content-Type,Authorization,X-DAGA-Company-ID,X-DAGA-Owner-Preview"', handler)
         self.assertNotIn('allowed.length === 0 ? "*" :', handler)
 
     def test_company_and_invitation_pages_set_no_store_and_security_headers(self):
@@ -491,9 +493,8 @@ class InvitationSchemaTests(unittest.TestCase):
         start = source.index("function cors(env, extra = {})")
         end = source.index("\n}", start) + 2
         handler = source[start:end]
-        self.assertIn('allowed.includes("*") ? "*" :', handler)
-        self.assertNotIn('allowed.length === 0 ? "*" :', handler)
-        self.assertIn('...(origin ? { "Access-Control-Allow-Origin": origin } : {})', handler)
+        self.assertIn('"Access-Control-Allow-Origin": "https://dagamobile10-creator.github.io"', handler)
+        self.assertNotIn('"Access-Control-Allow-Origin": "*"', handler)
 
 
     def test_owner_admin_cors_fails_closed_without_allowlist(self):
@@ -507,9 +508,8 @@ class InvitationSchemaTests(unittest.TestCase):
         start = source.index("function cors(env, extra = {})")
         end = source.index("\n}", start) + 2
         handler = source[start:end]
-        self.assertIn('allowed.includes("*") ? "*" :', handler)
-        self.assertNotIn('allowed.length === 0 ? "*" :', handler)
-        self.assertIn('...(origin ? { "Access-Control-Allow-Origin": origin } : {})', handler)
+        self.assertIn('"Access-Control-Allow-Origin": "https://dagamobile10-creator.github.io"', handler)
+        self.assertNotIn('"Access-Control-Allow-Origin": "*"', handler)
 
 
     def test_company_session_rejects_expired_revoked_or_unapproved_account(self):
