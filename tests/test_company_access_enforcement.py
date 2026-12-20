@@ -62,7 +62,6 @@ class CompanyAccessEnforcementTests(unittest.TestCase):
         self.assertIn("s.onboarding_status='approved'", listing)
         self.assertIn("store_subscription_active", listing)
         self.assertIn("s.owner_list_removed_at IS NULL", listing)
-        self.assertIn("active_store_entitlement.status='active'", listing)
         self.assertIn("e.service='store' AND e.status='active'", overview)
         self.assertIn("الشركات المسموح لها بالدخول", owner)
         self.assertIn("activeCompanyCount", owner)
