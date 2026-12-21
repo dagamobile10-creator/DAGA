@@ -76,12 +76,13 @@ header .brand,.brand{font-size:19px!important}
 </style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:none!important;display:none!important}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><script id="daga-live-direct-entry-guard">if(window.top===window&&!window.opener){window.location.replace('/DAGA/entry/');}</script>
 
 <style id="daga-live-approved-hero-lockup">
-.live-hero-lockup{position:relative;isolation:isolate;width:100%;max-width:920px;margin:0 auto;aspect-ratio:5/3;overflow:hidden;display:grid;grid-template-columns:58% 42%;align-items:center;justify-items:center;padding:clamp(8px,2vw,18px);gap:0;border:2px solid #d7ad52;border-radius:28px;background:radial-gradient(ellipse at 70% 50%,rgba(180,127,32,.24),transparent 56%),radial-gradient(ellipse at 25% 55%,rgba(180,127,32,.18),transparent 60%),#080807;box-shadow:0 0 18px rgba(220,174,73,.22),inset 0 0 24px rgba(220,174,73,.09);line-height:normal}
-.live-hero-lockup:before{content:"";position:absolute;inset:4%;border:1px solid rgba(231,190,98,.32);border-radius:20px;pointer-events:none;z-index:-1}
-.live-hero-character{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 12px rgba(220,174,73,.18))}
-.live-hero-logo{display:block;width:88%;height:88%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 0 15px rgba(225,177,64,.26))}
+.live-hero-lockup{position:relative;isolation:isolate;direction:ltr!important;unicode-bidi:isolate;width:100%;max-width:920px;margin:0 auto;aspect-ratio:5/3;overflow:hidden;display:grid;grid-template-columns:58% 42%;align-items:center;justify-items:center;padding:clamp(8px,2vw,18px);gap:0;border:2px solid #d7ad52;border-radius:28px;background:radial-gradient(ellipse at 70% 50%,rgba(180,127,32,.24),transparent 56%),radial-gradient(ellipse at 25% 55%,rgba(180,127,32,.18),transparent 60%),#080807;box-shadow:0 0 18px rgba(220,174,73,.22),inset 0 0 24px rgba(220,174,73,.09);line-height:normal}
+.live-hero-lockup:before{content:"";position:absolute;inset:4%;border:1px solid rgba(231,190,98,.32);border-radius:20px;pointer-events:none;z-index:0}
+.live-hero-character,.live-hero-logo{position:relative;z-index:1;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 0 14px rgba(220,174,73,.2))}
+.live-hero-character{object-position:center bottom}
+.live-hero-logo{object-position:center}
 .stage{display:none!important}
-@media(max-width:520px){.live-hero-lockup{border-radius:20px;padding:7px;grid-template-columns:58% 42%}.live-hero-lockup:before{border-radius:14px}}
+@media(max-width:520px){.live-hero-lockup{border-radius:20px;padding:7px}.live-hero-lockup:before{border-radius:14px}}
 </style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
