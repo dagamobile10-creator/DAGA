@@ -198,8 +198,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_hero_embeds_verified_mh_portrait_and_full_daga_lockup(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        hero = live.index('src="data:image/webp;base64,UklGRsYXAABXRUJQVlA4ILoXAADwkACdASrwAFMBPulqrVEpJa4uprFskdAdCUWwCxDcFTanrqPbmr8j')
-        logo = live.index('src="data:image/webp;base64,UklGRhIIAABXRUJQVlA4IAYIAACwJwCdASpkAIgAPulmqk6pJaOmLDVcGSAdCWoAyBht1WSs7n3xY21j')
+        hero = live.index('src="/DAGA/assets/mh-owner-portrait.webp"')
+        logo = live.index('src="/DAGA/assets/daga-mark-reference.webp"')
         self.assertLess(hero, logo)
         self.assertIn('class="live-hero-lockup"', live)
         self.assertIn('class="live-hero-character"', live)
