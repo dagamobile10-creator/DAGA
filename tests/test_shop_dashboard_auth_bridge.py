@@ -195,6 +195,18 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
 
+    def test_live_hero_opens_with_mh_portrait_then_logo_above_assistant_controls(self):
+        live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('<div class="brand" aria-label="DAGA | ضجه"', live)
+        shell = live[live.index('<div class="shell" id="shell">'):]
+        self.assertLess(shell.index('<div class="stage">'), shell.index('<div class="header">'))
+        self.assertIn('.stage .avatar{order:1;', live)
+        self.assertIn('.stage:before{order:2!important;', live)
+        self.assertEqual(shell.count('class="avatar"'), 1)
+        self.assertIn('id="mic"', shell)
+        self.assertIn('id="start"', shell)
+        self.assertIn("function toggleLive()", shell)
+
     def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(window.top===window&&!window.opener)", live)
@@ -206,7 +218,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertNotIn('class="daga-live-brand-hero"', live)
         self.assertNotIn('id="daga-live-brand-hero-style"', live)
         self.assertEqual(live.count('class="avatar"'), 1)
-        self.assertIn('.stage:before{content:"";display:block;width:86px;height:86px', live)
+        self.assertIn('.stage:before{order:2;content:"";display:block;width:86px;height:86px', live)
         self.assertIn('id="start"', live)
         self.assertIn('id="mic"', live)
         self.assertIn('function toggleLive()', live)
