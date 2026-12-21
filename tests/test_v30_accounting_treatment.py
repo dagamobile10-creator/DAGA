@@ -46,7 +46,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("async function flushServerDashboardSave()", source)
         flush_start = source.index("async function flushServerDashboardSave()")
-        flush_end = source.index("\\nfunction loadServerDashboardData", flush_start)
+        flush_end = source.index("\nfunction loadServerDashboardData", flush_start)
         flush = source[flush_start:flush_end]
         self.assertIn("await serverDashboardSaveChain", flush)
         self.assertIn("queueServerDashboardSave(serverDashboardLastSnapshot)", flush)
