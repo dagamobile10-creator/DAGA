@@ -196,15 +196,16 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
 
-    def test_live_hero_opens_with_mh_portrait_then_logo_above_assistant_controls(self):
+    def test_live_hero_uses_approved_full_body_mh_and_gold_daga_logo(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        entry = (ROOT / "entry" / "index.html").read_text(encoding="utf-8")
-        poster = re.search(r'<img class="poster" src="(data:image/webp;base64,[^"]+)"', entry)
-        self.assertIsNotNone(poster)
-        self.assertIn(poster.group(1), live)
-        self.assertIn('class="live-original-hero"', live)
+        hero = live.index('/DAGA/assets/owner-login-hero-reference.webp')
+        logo = live.index('/DAGA/assets/daga-gold-logo.webp')
+        self.assertLess(hero, logo)
+        self.assertIn('class="live-hero-lockup"', live)
+        self.assertIn('class="live-hero-character"', live)
+        self.assertIn('class="live-hero-logo"', live)
+        self.assertNotIn('class="live-original-hero"', live)
         self.assertNotIn('class="avatar"', live)
-        self.assertNotIn('<div class="brand" aria-label="DAGA | ضجه"', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
         self.assertIn("function toggleLive()", live)
