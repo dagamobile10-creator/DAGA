@@ -219,8 +219,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_page_uses_approved_mh_hero_and_logo_and_preserves_live_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('src="../assets/mh-owner-portrait.webp"', live)
-        self.assertIn('src="../assets/daga-mark-reference.webp"', live)
+        self.assertIn('src="/DAGA/assets/mh-owner-portrait.webp"', live)
+        self.assertIn('src="/DAGA/assets/daga-mark-reference.webp"', live)
         self.assertNotIn('raw.githubusercontent.com', live)
         self.assertNotIn('owner-login-hero-reference.webp', live)
         self.assertIn('class="live-hero-lockup"', live)
