@@ -971,6 +971,9 @@ function chooseCardServiceAgent(agent){const p=pendingCreate;if(!p)return;prepar
 function prepareNewEntry(i,n,amount,treatment,agent){
  const money=findMoneyEntry();
  const entryMeta={role:treatment==='service'?'card-agent:'+agent:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment,serviceAgent:agent||null,linkedCompany:treatment==='other_company'?(agent||''):null,id:'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2)};
+ // New cash/accessory entries are already being posted by this confirmation; never classify
+ // them as unposted legacy rows during their own preview (which doubled the amount).
+ if(isDailyMoneyColumn(i))entryMeta.moneyPosted=true;
  let impact=moneyImpactForManualEdit(i,n,amount,[n,String(amount),entryMeta]);
  if(i===0&&/^(الفلوس|فلوس|الفلوس الاساسيه|الفلوس الموجوده|فلوس المحل|فلوس الخزنه|فلوس الدرج|النقديه|النقد|فلوس الكروت)$/.test(normAccountingName(n))){
   if(money){pendingCreate=null;return alert('بند الفلوس الأساسية موجود بالفعل. عدّل قيمته بدل إضافة بند مكرر.');}
@@ -1063,6 +1066,9 @@ let pendingManualEdit=null;
 function moneyImpactForManualEdit(ci,entryName,delta,existingEntry=null){
  const role=columnRole(cols[ci]);
  if(delta===0)return {delta:0,agentDelta:0,agentName:null,description:'لا يوجد فرق مالي؛ الاسم فقط سيتغير.'};
+ // Explicit asset treatment always wins over the column's legacy daily-row migration rule.
+ // Assets are inverse-linked to the primary money balance in every supported column.
+ if(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset')return {delta:-delta,agentDelta:0,agentName:null,description:'الأصل مرتبط عكسيًا بالفلوس الأساسية: الزيادة تخصم والنقص أو الحذف يضيف نفس القيمة.'};
  if(role==='cards'){
   const f=findMoneyEntry();if(f&&f.entry===existingEntry)return {delta:0,agentDelta:0,agentName:null,directMoneyEdit:true,description:'تعديل مباشر لقيمة الفلوس الأساسية في عمود الكروت. سيتم حفظ الرقم الجديد كما أدخلته، دون أي تسوية تلقائية مع الشركات أو المندوبين.'};
   const savedRole=existingEntry?entryRole(cols[ci],existingEntry):'',treatment=existingEntry?.[2]?.treatment||'';
