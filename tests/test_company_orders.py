@@ -253,13 +253,11 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertNotIn("window.__dagaAvatarSpeak", self.client)
 
     def test_v30_keeps_mh_image_static_while_retaining_voice_controls(self):
-        self.assertIn('src="/DAGA/assets/mh-owner-portrait.webp"', self.client)
-        self.assertIn('src="/DAGA/assets/daga-mark-reference.webp"', self.client)
-        self.assertNotIn('data:image/webp;base64,', self.client)
-        self.assertNotIn('owner-login-hero-reference.webp', self.client)
+        self.assertIn('src="/DAGA/assets/live-mh-daga-composite.svg"', self.client)
         self.assertIn('class="live-hero-lockup"', self.client)
-        self.assertIn('class="live-hero-character"', self.client)
-        self.assertIn('class="live-hero-logo"', self.client)
+        self.assertIn('class="live-hero-composite"', self.client)
+        self.assertNotIn('class="live-hero-character"', self.client)
+        self.assertNotIn('class="live-hero-logo"', self.client)
         self.assertNotIn('class="live-original-hero"', self.client)
         self.assertNotIn('<div class="avatar">', self.client)
         self.assertIn("SpeechRecognition", self.client)
