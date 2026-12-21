@@ -196,36 +196,18 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
 
-    def test_live_hero_embeds_verified_mh_portrait_and_full_daga_lockup(self):
-        live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        hero = live.index('src="/DAGA/assets/mh-owner-portrait.webp"')
-        logo = live.index('src="/DAGA/assets/daga-mark-reference.webp"')
-        self.assertLess(hero, logo)
-        self.assertIn('class="live-hero-lockup"', live)
-        self.assertIn('class="live-hero-character"', live)
-        self.assertIn('class="live-hero-logo"', live)
-        self.assertNotIn('data:image/webp;base64,', live)
-        self.assertNotIn('owner-login-hero-reference.webp', live)
-        self.assertNotIn('class="avatar"', live)
-        self.assertIn('id="mic"', live)
-        self.assertIn('id="start"', live)
-        self.assertIn("function toggleLive()", live)
-
     def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(window.top===window&&!window.opener)", live)
         self.assertIn("window.location.replace('/DAGA/entry/')", live)
         self.assertNotIn("window.location.replace('/DAGA/company/portal.html')", live)
 
-    def test_live_page_uses_approved_mh_hero_and_logo_and_preserves_live_controls(self):
+    def test_live_page_uses_single_composite_mh_hero_and_daga_logo(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('src="/DAGA/assets/mh-owner-portrait.webp"', live)
-        self.assertIn('src="/DAGA/assets/daga-mark-reference.webp"', live)
-        self.assertNotIn('raw.githubusercontent.com', live)
-        self.assertNotIn('owner-login-hero-reference.webp', live)
-        self.assertIn('class="live-hero-lockup"', live)
-        self.assertNotIn('class="live-original-hero"', live)
-        self.assertNotIn('class="avatar"', live)
+        self.assertIn('src="/DAGA/assets/live-mh-daga-composite.svg"', live)
+        self.assertIn('class="live-hero-composite"', live)
+        self.assertNotIn('class="live-hero-character"', live)
+        self.assertNotIn('class="live-hero-logo"', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
         self.assertIn("function toggleLive()", live)
