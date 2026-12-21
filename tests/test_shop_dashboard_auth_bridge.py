@@ -219,8 +219,10 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_page_uses_approved_mh_hero_and_logo_and_preserves_live_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/owner-login-hero-reference.webp', live)
-        self.assertIn('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/daga-gold-logo.webp', live)
+        self.assertIn('src="data:image/webp;base64,UklGRsYXAABXRUJQVlA4ILoXAADwkACdASrwAFMBPulqrVEpJa4uprFskdAdCUWwCxDcFTanrqPbmr8j', live)
+        self.assertIn('src="data:image/webp;base64,UklGRhIIAABXRUJQVlA4IAYIAACwJwCdASpkAIgAPulmqk6pJaOmLDVcGSAdCWoAyBht1WSs7n3xY21j', live)
+        self.assertNotIn('raw.githubusercontent.com', live)
+        self.assertNotIn('owner-login-hero-reference.webp', live)
         self.assertIn('class="live-hero-lockup"', live)
         self.assertNotIn('class="live-original-hero"', live)
         self.assertNotIn('class="avatar"', live)
