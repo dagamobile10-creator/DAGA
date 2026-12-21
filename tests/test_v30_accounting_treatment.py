@@ -42,6 +42,22 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         self.assertIn("'شركة أخرى — رصيد الشركة '+agent", source)
         self.assertIn("treatment==='other_company'?'الشركة':'المندوب'", source)
 
+    def test_logout_waits_for_latest_company_dashboard_snapshot_and_retries_failed_save(self):
+        source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("async function flushServerDashboardSave()", source)
+        flush_start = source.index("async function flushServerDashboardSave()")
+        flush_end = source.index("\nasync function loadServerDashboardData", flush_start)
+        flush = source[flush_start:flush_end]
+        self.assertIn("await serverDashboardSaveChain", flush)
+        self.assertIn("if(!serverDashboardReady)return false;", flush)
+        self.assertIn("queueServerDashboardSave(serverDashboardLastSnapshot)", flush)
+        self.assertIn("if(!saved)", source)
+        self.assertIn("const saved=await flushServerDashboardSave()", source)
+        self.assertLess(
+            source.index("const saved=await flushServerDashboardSave()"),
+            source.index("api/shop/auth/logout")
+        )
+
     def test_legacy_unposted_daily_rows_keep_one_time_migration_compatibility(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("existingEntry&&existingEntry[2]?.moneyPosted!==true?num(existingEntry[1])+delta:delta", source)

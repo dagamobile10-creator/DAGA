@@ -681,19 +681,37 @@ function loadStoreData(storeId){
  ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
  if(restored)persist();
 }
-let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false;
+let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false,serverDashboardLastSaveError=null,serverDashboardLastSnapshot='';
 function queueServerDashboardSave(serialized){
  if(window.DAGA_OWNER_PREVIEW===true||!serverDashboardReady||!window.DAGA_AUTH_USER?.storeId||!window.DAGA_SESSION_TOKEN)return;
+ serverDashboardLastSnapshot=serialized;
  const storeId=window.DAGA_AUTH_USER.storeId,token=window.DAGA_SESSION_TOKEN;
  serverDashboardSaveChain=serverDashboardSaveChain.then(async()=>{
   const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'تعذر حفظ بيانات الشركة على السيرفر');
-  serverDashboardSaveErrorShown=false;
+  serverDashboardLastSaveError=null;serverDashboardSaveErrorShown=false;
  }).catch(error=>{
+  serverDashboardLastSaveError=error;
   console.error('DAGA company dashboard server save failed',error);
   if(!serverDashboardSaveErrorShown){serverDashboardSaveErrorShown=true;alert('التعديل اتحفظ على الجهاز، لكن تعذر حفظه على حساب الشركة. راجع الاتصال وسجّل المحاولة مرة تانية.');}
  });
+}
+async function flushServerDashboardSave(){
+ if(window.DAGA_OWNER_PREVIEW===true)return true;
+ // If the authenticated server snapshot never loaded, local persistence alone is not enough.
+ // Keep the session open rather than falsely treating a device-only save as a durable company save.
+ if(!serverDashboardReady)return false;
+ await serverDashboardSaveChain;
+ if(!serverDashboardLastSaveError)return true;
+ // A logout must not discard the only copy of a recent expense or balance change.
+ // Retry the newest full snapshot once before allowing the session to end.
+ if(serverDashboardLastSnapshot&&window.DAGA_AUTH_USER?.storeId&&window.DAGA_SESSION_TOKEN){
+  serverDashboardLastSaveError=null;
+  queueServerDashboardSave(serverDashboardLastSnapshot);
+  await serverDashboardSaveChain;
+ }
+ return !serverDashboardLastSaveError;
 }
 async function loadServerDashboardData(storeId,token){
  const response=await fetch('/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
@@ -2391,7 +2409,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
 
    const back=document.createElement('button');back.type='button';back.textContent='العودة للوحة مالك التطبيق';back.style.cssText='padding:8px 12px;border:1px solid #9c7939;border-radius:8px;background:#c9a44c;color:#171208;font-weight:700';back.addEventListener('click',()=>location.assign("https://dagamobile10-creator.github.io/DAGA/owner-console.html"));bar.appendChild(back);document.body.insertBefore(bar,document.body.firstChild);
   }
-  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});const center=header.querySelector('.headerCenter');if(center)center.appendChild(b);else header.insertBefore(b,header.lastElementChild);}
+  if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}const saved=await flushServerDashboardSave();if(!saved){b.disabled=false;alert('لسه فيه مشكلة في حفظ آخر تعديل على حساب الشركة. فضلاً تأكد من الاتصال وحاول تسجيل الخروج مرة تانية؛ بياناتك لم يتم تأكيد حفظها على السيرفر.');return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});const center=header.querySelector('.headerCenter');if(center)center.appendChild(b);else header.insertBefore(b,header.lastElementChild);}
   render();
  }catch(error){console.error('DAGA owner company dashboard preview failed:',error);let panel=document.getElementById('ownerPreviewError');if(!panel){panel=document.createElement('div');panel.id='ownerPreviewError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100000;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl;box-shadow:0 8px 30px #0009';document.body.appendChild(panel);}panel.textContent='تعذر تحميل إعدادات داشبورد الشركة: '+String(error&&error.message||error)+' — لم يتم تسجيل خروجك. ارجع لمالك التطبيق وحاول مرة أخرى بعد مراجعة الاتصال.';}
 }
