@@ -946,7 +946,7 @@ function saveNewEntry(i){
   <button class="primary" onclick="chooseCardEntryTreatment('asset')">أصل</button>
   <p class="small">زي إنستا والمحفظة: زيادة البند تخصم من الفلوس الأساسية، ونقصانه يزوّد الفلوس الأساسية.</p>
   <button class="primary" onclick="chooseCardEntryTreatment('other_company')">شركة أخرى</button>
-  <p class="small">زي سوبر بي وممكن: الزيادة تضاف لرصيد المندوب المقابل في عمود الرصيد، والنقص يرجع للفلوس الأساسية.</p>
+  <p class="small">زي سوبر بي وممكن: الزيادة تضاف لرصيد الشركة المقابلة في عمود الرصيد، والنقص يرجع للفلوس الأساسية.</p>
   <button onclick="pendingCreate=null;addEntry(${i})">رجوع</button>`);
   return;
  }
@@ -963,10 +963,10 @@ function chooseCardEntryTreatment(treatment){
  const p=pendingCreate;if(!p)return;
  if(treatment==='asset'){prepareNewEntry(p.i,p.n,p.amount,'asset',null);return;}
  if(treatment==='other_company'){
-  open(`<h2>اسم المندوب</h2><p class="small">اكتب اسم المندوب اللي هيتضاف له الرصيد في عمود الرصيد بنفس قيمة الزيادة.</p><label>اسم المندوب</label><input id="otherCompanyAgent" placeholder="اسم المندوب"><button class="primary" onclick="confirmOtherCompanyAgent()">متابعة</button><button onclick="chooseCardEntryTreatment('other_company')">رجوع</button>`);
+  open(`<h2>اسم الشركة</h2><p class="small">اكتب اسم الشركة اللي هيتضاف لها الرصيد في عمود الرصيد بنفس قيمة الزيادة.</p><label>اسم الشركة</label><input id="otherCompanyName" placeholder="اسم الشركة"><button class="primary" onclick="confirmOtherCompanyName()">متابعة</button><button onclick="chooseCardEntryTreatment('other_company')">رجوع</button>`);
  }
 }
-function confirmOtherCompanyAgent(){const p=pendingCreate;if(!p)return;const agent=document.getElementById('otherCompanyAgent')?.value.trim();if(!agent)return alert('اكتب اسم المندوب');prepareNewEntry(p.i,p.n,p.amount,'other_company',agent);}
+function confirmOtherCompanyName(){const p=pendingCreate;if(!p)return;const companyName=document.getElementById('otherCompanyName')?.value.trim();if(!companyName)return alert('اكتب اسم الشركة');prepareNewEntry(p.i,p.n,p.amount,'other_company',companyName);}
 function chooseCardServiceAgent(agent){const p=pendingCreate;if(!p)return;prepareNewEntry(p.i,p.n,p.amount,'service',agent)}
 function prepareNewEntry(i,n,amount,treatment,agent){
  const money=findMoneyEntry();
@@ -983,8 +983,8 @@ function prepareNewEntry(i,n,amount,treatment,agent){
  if(impact.delta!==0&&!money){pendingCreate=null;return alert('مش لاقي بند «فلوس» داخل عمود الكروت، فمش هقدر أضيف بند مرتبط بأمان. لم يتغير أي رقم.');}
  if(money&&num(money.entry[1])+impact.delta<0){pendingCreate=null;return alert('إضافة البند هتخلي الفلوس الأساسية بالسالب. راجع القيمة.');}
  const duplicateState=pendingCreate&&pendingCreate.i===i&&pendingCreate.n===n?{mergeTarget:pendingCreate.mergeTarget,duplicateMode:pendingCreate.duplicateMode}:{};pendingCreate={i,n,amount,impact,entryMeta,moneyBefore:money?num(money.entry[1]):null,agentBefore:impact.agentName?getCardAgentBalance(impact.agentName).value:null,requestedAt:new Date().toISOString(),...duplicateState};
- const treatmentLabel=treatment==='service'?'رصيد خدمة مرتبط بـ '+agent:treatment==='asset'?'أصل — مرتبط عكسيًا بالفلوس الأساسية':'شركة أخرى — رصيد المندوب '+agent;
- open(`<h2>مراجعة إضافة بند</h2><div class="reconMini"><div>وقت المراجعة <b>${esc(localStamp(pendingCreate.requestedAt))}</b></div><div>العمود <b>${esc(cols[i].name)}</b></div><div>اسم البند <b>${esc(n)}</b></div><div>نوع المعاملة <b>${esc(treatmentLabel)}</b></div><div>المبلغ <b>${fmt(amount)} ج.م</b></div><div>تأثير الفلوس الأساسية <b>${impact.delta>0?'+':''}${fmt(impact.delta)} ج.م</b></div>${impact.agentName?`<div>المندوب ${esc(impact.agentName)} <b>+${fmt(impact.agentDelta)} ج.م</b></div>`:''}${money?`<div>الفلوس قبل <b>${fmt(num(money.entry[1]))} ج.م</b></div><div>الفلوس بعد <b>${fmt(num(money.entry[1])+impact.delta)} ج.م</b></div>`:''}</div><p class="small">${esc(impact.description)} لن يتم الحفظ قبل التأكيد.</p><div class="grid"><button class="primary" onclick="confirmCreateEntry()">تأكيد الإضافة</button><button onclick="pendingCreate=null;addEntry(${i})">رجوع</button></div>`);
+ const treatmentLabel=treatment==='service'?'رصيد خدمة مرتبط بـ '+agent:treatment==='asset'?'أصل — مرتبط عكسيًا بالفلوس الأساسية':'شركة أخرى — رصيد الشركة '+agent;
+ open(`<h2>مراجعة إضافة بند</h2><div class="reconMini"><div>وقت المراجعة <b>${esc(localStamp(pendingCreate.requestedAt))}</b></div><div>العمود <b>${esc(cols[i].name)}</b></div><div>اسم البند <b>${esc(n)}</b></div><div>نوع المعاملة <b>${esc(treatmentLabel)}</b></div><div>المبلغ <b>${fmt(amount)} ج.م</b></div><div>تأثير الفلوس الأساسية <b>${impact.delta>0?'+':''}${fmt(impact.delta)} ج.م</b></div>${impact.agentName?`<div>${treatment==='other_company'?'الشركة':'المندوب'} ${esc(impact.agentName)} <b>+${fmt(impact.agentDelta)} ج.م</b></div>`:''}${money?`<div>الفلوس قبل <b>${fmt(num(money.entry[1]))} ج.م</b></div><div>الفلوس بعد <b>${fmt(num(money.entry[1])+impact.delta)} ج.م</b></div>`:''}</div><p class="small">${esc(impact.description)} لن يتم الحفظ قبل التأكيد.</p><div class="grid"><button class="primary" onclick="confirmCreateEntry()">تأكيد الإضافة</button><button onclick="pendingCreate=null;addEntry(${i})">رجوع</button></div>`);
 }
 function confirmCreateEntry(){
  const p=pendingCreate;if(!p)return;const money=findMoneyEntry();
