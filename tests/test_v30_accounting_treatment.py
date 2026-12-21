@@ -10,7 +10,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         impact_start = source.index("function moneyImpactForManualEdit")
         impact_end = source.index("\nfunction saveEntry", impact_start)
         impact = source[impact_start:impact_end]
-        asset_rule = "if(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset')return {delta:-delta"
+        asset_rule = "if(role==='cards'&&(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset'))return {delta:-delta"
         self.assertIn(asset_rule, impact)
         self.assertLess(impact.index(asset_rule), impact.index("if(role==='cash'||role==='accessory')"))
 
