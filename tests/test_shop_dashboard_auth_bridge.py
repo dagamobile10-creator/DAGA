@@ -196,15 +196,16 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
 
-    def test_live_hero_uses_approved_full_body_mh_and_gold_daga_logo(self):
+    def test_live_hero_embeds_verified_mh_portrait_and_full_daga_lockup(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        hero = live.index('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/owner-login-hero-reference.webp')
-        logo = live.index('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/daga-gold-logo.webp')
+        hero = live.index('src="data:image/webp;base64,UklGRsYXAABXRUJQVlA4ILoXAADwkACdASrwAFMBPulqrVEpJa4uprFskdAdCUWwCxDcFTanrqPbmr8j')
+        logo = live.index('src="data:image/webp;base64,UklGRhIIAABXRUJQVlA4IAYIAACwJwCdASpkAIgAPulmqk6pJaOmLDVcGSAdCWoAyBht1WSs7n3xY21j')
         self.assertLess(hero, logo)
         self.assertIn('class="live-hero-lockup"', live)
         self.assertIn('class="live-hero-character"', live)
         self.assertIn('class="live-hero-logo"', live)
-        self.assertNotIn('class="live-original-hero"', live)
+        self.assertNotIn('raw.githubusercontent.com', live)
+        self.assertNotIn('owner-login-hero-reference.webp', live)
         self.assertNotIn('class="avatar"', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
@@ -218,8 +219,10 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_page_uses_approved_mh_hero_and_logo_and_preserves_live_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/owner-login-hero-reference.webp', live)
-        self.assertIn('https://raw.githubusercontent.com/dagamobile10-creator/DAGA/main/assets/daga-gold-logo.webp', live)
+        self.assertIn('src="data:image/webp;base64,UklGRsYXAABXRUJQVlA4ILoXAADwkACdASrwAFMBPulqrVEpJa4uprFskdAdCUWwCxDcFTanrqPbmr8j', live)
+        self.assertIn('src="data:image/webp;base64,UklGRhIIAABXRUJQVlA4IAYIAACwJwCdASpkAIgAPulmqk6pJaOmLDVcGSAdCWoAyBht1WSs7n3xY21j', live)
+        self.assertNotIn('raw.githubusercontent.com', live)
+        self.assertNotIn('owner-login-hero-reference.webp', live)
         self.assertIn('class="live-hero-lockup"', live)
         self.assertNotIn('class="live-original-hero"', live)
         self.assertNotIn('class="avatar"', live)
