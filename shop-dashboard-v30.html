@@ -950,7 +950,7 @@ function saveNewEntry(i){
   <button onclick="pendingCreate=null;addEntry(${i})">رجوع</button>`);
   return;
  }
- prepareNewEntry(i,n,amount,'asset',null);
+ prepareNewEntry(i,n,amount,isDailyMoneyColumn(i)?'standard':'asset',null);
 }
 function confirmDuplicateManualAdd(mode){
  const p=pendingCreate;if(!p||!Array.isArray(p.duplicateMatches))return;
@@ -970,7 +970,8 @@ function confirmOtherCompanyAgent(){const p=pendingCreate;if(!p)return;const age
 function chooseCardServiceAgent(agent){const p=pendingCreate;if(!p)return;prepareNewEntry(p.i,p.n,p.amount,'service',agent)}
 function prepareNewEntry(i,n,amount,treatment,agent){
  const money=findMoneyEntry();
- const entryMeta={role:treatment==='service'?'card-agent:'+agent:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment,serviceAgent:agent||null,linkedCompany:treatment==='other_company'?(agent||''):null,id:'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2)};
+ const effectiveTreatment=isDailyMoneyColumn(i)?'standard':treatment;
+ const entryMeta={role:effectiveTreatment==='service'?'card-agent:'+agent:effectiveTreatment==='asset'?'asset':effectiveTreatment==='other_company'?'other-company':'custom',treatment:effectiveTreatment,serviceAgent:agent||null,linkedCompany:effectiveTreatment==='other_company'?(agent||''):null,id:'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2)};
  // New cash/accessory entries are already being posted by this confirmation; never classify
  // them as unposted legacy rows during their own preview (which doubled the amount).
  if(isDailyMoneyColumn(i))entryMeta.moneyPosted=true;
@@ -1068,7 +1069,7 @@ function moneyImpactForManualEdit(ci,entryName,delta,existingEntry=null){
  if(delta===0)return {delta:0,agentDelta:0,agentName:null,description:'لا يوجد فرق مالي؛ الاسم فقط سيتغير.'};
  // Explicit asset treatment always wins over the column's legacy daily-row migration rule.
  // Assets are inverse-linked to the primary money balance in every supported column.
- if(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset')return {delta:-delta,agentDelta:0,agentName:null,description:'الأصل مرتبط عكسيًا بالفلوس الأساسية: الزيادة تخصم والنقص أو الحذف يضيف نفس القيمة.'};
+ if(role==='cards'&&(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset'))return {delta:-delta,agentDelta:0,agentName:null,description:'الأصل مرتبط عكسيًا بالفلوس الأساسية: الزيادة تخصم والنقص أو الحذف يضيف نفس القيمة.'};
  if(role==='cards'){
   const f=findMoneyEntry();if(f&&f.entry===existingEntry)return {delta:0,agentDelta:0,agentName:null,directMoneyEdit:true,description:'تعديل مباشر لقيمة الفلوس الأساسية في عمود الكروت. سيتم حفظ الرقم الجديد كما أدخلته، دون أي تسوية تلقائية مع الشركات أو المندوبين.'};
   const savedRole=existingEntry?entryRole(cols[ci],existingEntry):'',treatment=existingEntry?.[2]?.treatment||'';
@@ -2136,35 +2137,47 @@ function getDailyClosePlan(){
  const outsideCols=cols.map((c,i)=>({c,i})).filter(x=>columnRole(x.c)==='expenses');
  const isCashName=n=>['كاش','الكاش','كاش اليوم','سحب كاش','الكاش اليوم'].includes(normAccountingName(n));
  const isAccessoryName=n=>['اكسسوار','الاكسسوار','اكسسوارات','اكسسوارات اليوم'].includes(normAccountingName(n));
- const sumRows=arr=>arr.reduce((sum,x)=>sum+x.c.entries.reduce((a,e)=>a+num(e[1]),0),0);
- const pendingAmount=e=>e[2]?.moneyPosted===true?0:num(e[1]);
- const cashGross=cashCols.reduce((sum,x)=>sum+x.c.entries.reduce((a,e)=>a+pendingAmount(e),0),0),accessoryGross=accessoryCols.reduce((sum,x)=>sum+x.c.entries.reduce((a,e)=>a+pendingAmount(e),0),0),cashRows=[],accessoryRows=[];
+ const sumEntries=groups=>groups.reduce((sum,x)=>sum+x.c.entries.reduce((a,e)=>a+num(e[1]),0),0);
+ const sumPosted=groups=>groups.reduce((sum,x)=>sum+x.c.entries.reduce((a,e)=>a+(e[2]?.moneyPosted===true?num(e[1]):0),0),0);
+ const cashGross=sumEntries(cashCols),accessoryGross=sumEntries(accessoryCols);
+ const cashPostedGross=sumPosted(cashCols),accessoryPostedGross=sumPosted(accessoryCols);
+ const cashRows=[],accessoryRows=[];
  outsideCols.forEach(({c,i})=>c.entries.forEach((e,j)=>{
-  if(isCashName(e[0])&&e[2]?.moneyPosted!==true)cashRows.push({ci:i,ei:j,name:e[0],amount:num(e[1])});
-  if(isAccessoryName(e[0])&&e[2]?.moneyPosted!==true)accessoryRows.push({ci:i,ei:j,name:e[0],amount:num(e[1])});
+  if(isCashName(e[0])&&num(e[1])>0)cashRows.push({ci:i,ei:j,name:e[0],amount:num(e[1]),moneyPosted:e[2]?.moneyPosted===true});
+  if(isAccessoryName(e[0])&&num(e[1])>0)accessoryRows.push({ci:i,ei:j,name:e[0],amount:num(e[1]),moneyPosted:e[2]?.moneyPosted===true});
  }));
  const cashWithdrawals=cashRows.reduce((a,x)=>a+x.amount,0),accessoryWithdrawals=accessoryRows.reduce((a,x)=>a+x.amount,0);
- const cashNet=cashGross-cashWithdrawals,accessoryNet=accessoryGross-accessoryWithdrawals,netToMoney=cashNet+accessoryNet;
- return {moneyBefore,cashCols,accessoryCols,cashGross,accessoryGross,cashRows,accessoryRows,cashWithdrawals,accessoryWithdrawals,cashNet,accessoryNet,netToMoney,reconciliation:getDayReconciliation()};
+ const allocate=(rows,limit)=>{let left=Math.max(0,limit);const allocations=[];for(const row of rows){if(left<=0)break;const settleAmount=Math.min(row.amount,left);if(settleAmount>0)allocations.push({...row,settleAmount});left-=settleAmount;}return {rows:allocations,settled:Math.max(0,limit-left),postedSettled:allocations.reduce((sum,row)=>sum+(row.moneyPosted?row.settleAmount:0),0)};};
+ const cashAllocation=allocate(cashRows,cashGross),accessoryAllocation=allocate(accessoryRows,accessoryGross);
+ const cashSettledWithdrawals=cashAllocation.settled,accessorySettledWithdrawals=accessoryAllocation.settled;
+ const cashNet=Math.max(0,cashGross-cashSettledWithdrawals),accessoryNet=Math.max(0,accessoryGross-accessorySettledWithdrawals);
+ const netToBalance=cashNet+accessoryNet;
+ // Reverse only the daily movements already posted to the primary money row.
+ const moneyDelta=-(cashPostedGross+accessoryPostedGross)+cashAllocation.postedSettled+accessoryAllocation.postedSettled;
+ const balanceCol=columnByRole('balance'),balanceIndex=balanceCol?cols.indexOf(balanceCol):-1;
+ const balanceValue=name=>{const row=balanceCol?.entries.find(e=>normAccountingName(e[0])===normAccountingName(name));return row?num(row[1]):null;};
+ const cashBalanceBefore=balanceValue('كاش'),accessoryBalanceBefore=balanceValue('إكسسوار');
+ const dailyColumnSnapshot=groups=>groups.map(x=>({ci:x.i,entries:x.c.entries.map(e=>({name:e[0],amount:num(e[1]),moneyPosted:e[2]?.moneyPosted===true}))}));
+ return {moneyBefore,cashCols,accessoryCols,cashGross,accessoryGross,cashRows,accessoryRows,cashWithdrawals,accessoryWithdrawals,cashSettledWithdrawals,accessorySettledWithdrawals,cashSettlementRows:cashAllocation.rows,accessorySettlementRows:accessoryAllocation.rows,cashNet,accessoryNet,netToBalance,moneyDelta,balanceIndex,cashBalanceBefore,accessoryBalanceBefore,cashColumnSnapshot:dailyColumnSnapshot(cashCols),accessoryColumnSnapshot:dailyColumnSnapshot(accessoryCols),reconciliation:getDayReconciliation()};
 }
 function closeDay(){
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  if(closedDays.some(x=>x.date===date)){open(`<h2>اليوم مقفول بالفعل</h2><p class="status">إقفال اليوم ده محفوظ. مش هنعيد إضافة أي مبلغ مرة تانية.</p><button class="primary" onclick="closeModal()">تمام</button>`);return}
  const p=getDailyClosePlan();
  if(p.moneyBefore===null){open(`<h2>تعذر تجهيز التسويه</h2><p class="small">مش لاقي بند «فلوس» داخل عمود الكروت. ما اتغيرش أي رقم.</p><button onclick="closeModal()">رجوع</button>`);return}
- const cashDetail=p.cashRows.map(x=>`<div>خارج ${esc(x.name)} — ${esc(cols[x.ci].name)} <b>${fmt(x.amount)} ج.م</b></div>`).join('');
- const accessoryDetail=p.accessoryRows.map(x=>`<div>خارج ${esc(x.name)} — ${esc(cols[x.ci].name)} <b>${fmt(x.amount)} ج.م</b></div>`).join('');
+ const cashDetail=p.cashSettlementRows.map(x=>`<div>خارج ${esc(x.name)} — ${esc(cols[x.ci].name)} <b>تسوية ${fmt(x.settleAmount)} من ${fmt(x.amount)} ج.م</b></div>`).join('');
+ const accessoryDetail=p.accessorySettlementRows.map(x=>`<div>خارج ${esc(x.name)} — ${esc(cols[x.ci].name)} <b>تسوية ${fmt(x.settleAmount)} من ${fmt(x.amount)} ج.م</b></div>`).join('');
  const r=p.reconciliation,diffText=r.diff===0?'متزن':(r.diff>0?'زيادة محتملة':'عجز محتمل');
  open(`<h2>مراجعة «تسوية اليوم»</h2>
- <p class="small">التاريخ والوقت: ${esc(localStamp())}. الحركات الجديدة اتضافت للفلوس فور تسجيلها. هنرحّل هنا فقط أي أرصدة يومية قديمة غير مرحّلة، وبعدها نصفر أعمدة التشغيل.</p>
+ <p class="small">التاريخ والوقت: ${esc(localStamp())}. هنراجع إجمالي كل عمود يومي، ونسوّي الخارج المطابق في حدود المبلغ الموجود، ثم نرحّل المتبقي إلى عمود الرصيد باسم كاش أو إكسسوار من غير تكرار الحركات.</p>
  <div class="reconMini"><div>عمود الرصيد — الإجمالي <b>${fmt(r.capital)} ج.م</b></div><div>كل الأعمدة الأخرى قبل التسويه <b>${fmt(r.otherTotal)} ج.م</b></div><div>الفرق العام (باقي الأعمدة − الرصيد) <b>${r.diff>0?'+':''}${fmt(r.diff)} ج.م — ${diffText}</b></div></div>
- <h3>تسوية الكاش</h3><div class="reconMini"><div>إجمالي عمود/أعمدة الكاش <b>${fmt(p.cashGross)} ج.م</b></div><div>المسجل في الخارج باسم كاش <b>−${fmt(p.cashWithdrawals)} ج.م</b></div><div>صافي الكاش للترحيل <b>${p.cashNet>0?'+':''}${fmt(p.cashNet)} ج.م</b></div></div>
+ <h3>تسوية الكاش</h3><div class="reconMini"><div>إجمالي عمود/أعمدة الكاش <b>${fmt(p.cashGross)} ج.م</b></div><div>المسوّى من الخارج باسم كاش <b>−${fmt(p.cashSettledWithdrawals)} ج.م</b></div><div>صافي الكاش للترحيل <b>${p.cashNet>0?'+':''}${fmt(p.cashNet)} ج.م</b></div></div>
  ${cashDetail?`<details><summary class="small">تفاصيل الخارج باسم كاش</summary><div class="reconMini">${cashDetail}</div></details>`:'<p class="small">مفيش مبالغ مطابقة لاسم «كاش» في أعمدة الخارج.</p>'}
- <h3>تسوية الأكسسوار</h3><div class="reconMini"><div>إجمالي عمود الأكسسوار <b>${fmt(p.accessoryGross)} ج.م</b></div><div>المسجل في الخارج باسم إكسسوار <b>−${fmt(p.accessoryWithdrawals)} ج.م</b></div><div>صافي الأكسسوار للترحيل <b>${p.accessoryNet>0?'+':''}${fmt(p.accessoryNet)} ج.م</b></div></div>
+ <h3>تسوية الأكسسوار</h3><div class="reconMini"><div>إجمالي عمود الأكسسوار <b>${fmt(p.accessoryGross)} ج.م</b></div><div>المسوّى من الخارج باسم إكسسوار <b>−${fmt(p.accessorySettledWithdrawals)} ج.م</b></div><div>صافي الأكسسوار للترحيل <b>${p.accessoryNet>0?'+':''}${fmt(p.accessoryNet)} ج.م</b></div></div>
  ${accessoryDetail?`<details><summary class="small">تفاصيل الخارج باسم إكسسوار</summary><div class="reconMini">${accessoryDetail}</div></details>`:'<p class="small">مفيش مبالغ مطابقة لاسم «إكسسوار» في أعمدة الخارج.</p>'}
- <div class="reconMini"><div>إجمالي صافي الكاش والأكسسوار اللي هيتضاف/يتخصم من الفلوس <b>${p.netToMoney>0?'+':''}${fmt(p.netToMoney)} ج.م</b></div><div>الفلوس الأساسية قبل التسويه <b>${fmt(p.moneyBefore)} ج.م</b></div><div>الفلوس الأساسية بعد التسويه <b>${fmt(p.moneyBefore+p.netToMoney)} ج.م</b></div></div>
- ${p.netToMoney<0?`<p class="status">صافي الكاش والأكسسوار سالب بمقدار ${fmt(Math.abs(p.netToMoney))} جنيه. هيتخصم من الفلوس الأساسية؛ لازم الرصيد يكفي، وراجع السبب قبل التأكيد.</p>`:''}
- <p class="small">بعد التأكيد: هنحفظ صورة كاملة من الحسابات والحركات، ونرحّل فقط أي مبالغ قديمة غير مرحّلة إن وُجدت، ثم نصفر أعمدة الكاش والإكسسوار والسحوبات اليومية المرتبطة. المبالغ المسجلة حاليًا في الفلوس مش هتتضاف مرة تانية. أسماء البنود وتفاصيلها التاريخية تفضل محفوظة.</p>
+ <div class="reconMini"><div>صافي الكاش المرحّل إلى عمود الرصيد باسم «كاش» <b>+${fmt(p.cashNet)} ج.م</b></div><div>صافي الإكسسوار المرحّل إلى عمود الرصيد باسم «إكسسوار» <b>+${fmt(p.accessoryNet)} ج.م</b></div><div>إجمالي الزيادة في عمود الرصيد <b>+${fmt(p.netToBalance)} ج.م</b></div><div>تأثير عكس الحركات على الفلوس الأساسية <b>${p.moneyDelta>0?'+':''}${fmt(p.moneyDelta)} ج.م</b></div><div>الفلوس الأساسية قبل التسوية <b>${fmt(p.moneyBefore)} ج.م</b></div><div>الفلوس الأساسية بعد عكس الحركات <b>${fmt(p.moneyBefore+p.moneyDelta)} ج.م</b></div></div>
+ ${p.moneyBefore+p.moneyDelta<0?`<p class="status">عكس الحركات هيخلي الفلوس الأساسية بالسالب. راجع المبالغ قبل التأكيد.</p>`:''}
+ <p class="small">هنخصم إجمالي كل عمود يومي من الفلوس الأساسية، ونرجّع فقط مبالغ الخارج المطابقة التي تمت تسويتها، ثم نرحّل المتبقي الموجب إلى عمود الرصيد تحت اسم «كاش» أو «إكسسوار». لو الخارج أكبر من مبلغ العمود، هنسوّي المتاح فقط ونسيب الزيادة في الخارج. المبالغ اللي اتسجلت في الفلوس مش هتتضاف مرة تانية.</p>
  <button class="primary" onclick="confirmCloseDay('${date}')">تأكيد التسويه وقفل اليوم</button><button onclick="closeModal()">رجوع بدون تغيير</button>`);
 }
 function confirmCloseDay(date){
@@ -2174,28 +2187,46 @@ function confirmCloseDay(date){
  const p=getDailyClosePlan(),money=findMoneyEntry();
  if(!money||p.moneyBefore===null){alert('مش لاقي بند الفلوس الأساسية. لم يتم قفل اليوم.');return}
  if(num(money.entry[1])!==p.moneyBefore){alert('الفلوس الأساسية اتغيرت بعد المراجعة. افتح «تسوية اليوم» وراجع الأرقام من جديد.');return}
- if(p.moneyBefore+p.netToMoney<0){alert('صافي التسويه هيخلي الفلوس الأساسية بالسالب. لم يتم أي تغيير؛ راجع الخارج والكاش والأكسسوار.');return}
+ if(p.moneyBefore+p.moneyDelta<0){alert('عكس الحركات هيخلي الفلوس الأساسية بالسالب. لم يتم أي تغيير؛ راجع الخارج والكاش والأكسسوار.');return}
+ const balanceCol=p.balanceIndex>=0?cols[p.balanceIndex]:null;
+ if(!balanceCol){alert('مش لاقي عمود الرصيد لترحيل صافي الكاش والإكسسوار. لم يتم قفل اليوم.');return}
+ const currentBalanceValue=name=>{const row=balanceCol.entries.find(e=>normAccountingName(e[0])===normAccountingName(name));return row?num(row[1]):null;};
+ if(currentBalanceValue('كاش')!==p.cashBalanceBefore||currentBalanceValue('إكسسوار')!==p.accessoryBalanceBefore){alert('بند كاش أو إكسسوار في عمود الرصيد اتغير بعد المراجعة. افتح التسوية وراجع من جديد.');return}
+ const verifyRows=rows=>rows.every(x=>{const row=cols[x.ci]?.entries[x.ei];return row&&num(row[1])===x.amount;});
+ const verifyDailyColumns=snapshots=>snapshots.every(x=>{const entries=cols[x.ci]?.entries||[];return entries.length===x.entries.length&&entries.every((e,j)=>e[0]===x.entries[j].name&&num(e[1])===x.entries[j].amount&&(e[2]?.moneyPosted===true)===x.entries[j].moneyPosted);});
+ if(!verifyRows(p.cashRows)||!verifyRows(p.accessoryRows)||!verifyDailyColumns(p.cashColumnSnapshot)||!verifyDailyColumns(p.accessoryColumnSnapshot)){alert('بيانات الكاش أو الإكسسوار أو الخارج اتغيرت بعد المراجعة. افتح التسوية وراجع من جديد.');return}
  const backup={cols:JSON.parse(JSON.stringify(cols)),ledger:JSON.parse(JSON.stringify(ledger)),closedDays:JSON.parse(JSON.stringify(closedDays))},now=new Date();
  const snapshot={date:normalizedDate,closedAt:now.toISOString(),type:'daily-close-v30',
   totalsBefore:Object.fromEntries(cols.map(c=>[c.name,sumCol(c.name)])),
   reconciliation:{capital:p.reconciliation.capital,otherTotal:p.reconciliation.otherTotal,difference:p.reconciliation.diff,classification:p.reconciliation.diff===0?'متزن':(p.reconciliation.diff>0?'زيادة محتملة':'عجز محتمل')},
-  cash:{gross:p.cashGross,withdrawals:p.cashWithdrawals,net:p.cashNet,withdrawalRows:p.cashRows.map(x=>({...x}))},
-  accessory:{gross:p.accessoryGross,withdrawals:p.accessoryWithdrawals,net:p.accessoryNet,withdrawalRows:p.accessoryRows.map(x=>({...x}))},
-  moneyBefore:p.moneyBefore,moneyDelta:p.netToMoney,moneyAfter:p.moneyBefore+p.netToMoney,
+  cash:{gross:p.cashGross,withdrawals:p.cashWithdrawals,settledWithdrawals:p.cashSettledWithdrawals,net:p.cashNet,transferToBalance:p.cashNet,withdrawalRows:p.cashRows.map(x=>({...x})),settledRows:p.cashSettlementRows.map(x=>({...x}))},
+  accessory:{gross:p.accessoryGross,withdrawals:p.accessoryWithdrawals,settledWithdrawals:p.accessorySettledWithdrawals,net:p.accessoryNet,transferToBalance:p.accessoryNet,withdrawalRows:p.accessoryRows.map(x=>({...x})),settledRows:p.accessorySettlementRows.map(x=>({...x}))},
+  balanceTransfers:{cash:p.cashNet,accessory:p.accessoryNet,total:p.netToBalance},
+  moneyBefore:p.moneyBefore,moneyDelta:p.moneyDelta,moneyAfter:p.moneyBefore+p.moneyDelta,
   colsBefore:JSON.parse(JSON.stringify(cols)),ledgerBefore:JSON.parse(JSON.stringify(ledger))};
  try{
-  money.entry[1]=String(p.moneyBefore+p.netToMoney);
-  // Daily cash/accessory amounts have already been posted (or are reconciled above).
-  // Start the next day with empty item lists; the full pre-close rows remain in the close snapshot.
+  money.entry[1]=String(p.moneyBefore+p.moneyDelta);
+  const addBalanceTransfer=(name,amount)=>{
+   if(amount<=0)return;
+   const existing=balanceCol.entries.find(e=>normAccountingName(e[0])===normAccountingName(name));
+   if(existing&&isCompanyLinkedBalanceEntry(balanceCol,existing))throw new Error('اسم '+name+' مستخدم لحساب شركة مرتبط؛ لم يتم دمج رصيد التسوية معه.');
+   if(existing)existing[1]=String(num(existing[1])+amount);
+   else balanceCol.entries.push([name,String(amount),{role:'custom',treatment:'daily_settlement',id:'daily-settlement-'+(name==='كاش'?'cash':'accessory')+'-'+normalizedDate}]);
+  };
+  addBalanceTransfer('كاش',p.cashNet);
+  addBalanceTransfer('إكسسوار',p.accessoryNet);
+  const applySettledRows=rows=>rows.forEach(x=>{const row=cols[x.ci]?.entries[x.ei];if(!row||num(row[1])!==x.amount)throw new Error('daily_settlement_outside_row_changed');row[1]=String(Math.max(0,num(row[1])-x.settleAmount));row[2]={...(row[2]||{}),moneyPosted:true};});
+  applySettledRows(p.cashSettlementRows);
+  applySettledRows(p.accessorySettlementRows);
+  // Start the next day with empty cash/accessory item lists; pre-close rows remain in the snapshot.
   p.cashCols.forEach(({c})=>{c.entries=[]});
   p.accessoryCols.forEach(({c})=>{c.entries=[]});
-  [...p.cashRows,...p.accessoryRows].forEach(x=>{const row=cols[x.ci]?.entries[x.ei];if(row&&num(row[1])===x.amount){row[1]='0';row[2]={...(row[2]||{}),moneyPosted:true}}});
   closedDays.push({...snapshot,totalsAfter:Object.fromEntries(cols.map(c=>[c.name,sumCol(c.name)])),cleared:true});
-  ledger.unshift({id:Date.now()+Math.random(),at:now.toISOString(),action:'تسوية اليوم — V30',details:`إقفال ${normalizedDate}: صافي الكاش ${fmt(p.cashNet)}، صافي الأكسسوار ${fmt(p.accessoryNet)}، ترحيل صافي ${fmt(p.netToMoney)} جنيه للفلوس الأساسية مرة واحدة. تم إفراغ بنود أعمدة الكاش والأكسسوار بالكامل ومبالغ الخارج المطابقة، مع حفظ صورة كاملة قبل التسويه.`,column:'قفل اليوم',moneyDelta:p.netToMoney});
+  ledger.unshift({id:Date.now()+Math.random(),at:now.toISOString(),action:'تسوية اليوم — V30',details:`إقفال ${normalizedDate}: ترحيل ${fmt(p.cashNet)} جنيه باسم كاش و${fmt(p.accessoryNet)} جنيه باسم إكسسوار إلى عمود الرصيد؛ عكس الحركات المسجلة على الفلوس الأساسية ${fmt(p.moneyDelta)} جنيه. تمت تسوية الخارج المطابق في حدود رصيد كل عمود، وحفظ صورة كاملة قبل التسوية.`,column:'قفل اليوم',moneyDelta:p.moneyDelta,balanceCashTransfer:p.cashNet,balanceAccessoryTransfer:p.accessoryNet});
   ledger=ledger.slice(0,2000);
   if(!persist()){cols=backup.cols;ledger=backup.ledger;closedDays=backup.closedDays;render();return}
   closeModal();render();
-  open(`<h2>تم حفظ تسوية اليوم</h2><p class="status">تم حفظ التسويه، وترحيل الصافي مرة واحدة، وإفراغ بنود الكاش والأكسسوار لبدء يوم جديد.</p><div class="reconMini"><div>صافي الكاش <b>${fmt(p.cashNet)} ج.م</b></div><div>صافي الأكسسوار <b>${fmt(p.accessoryNet)} ج.م</b></div><div>إجمالي الترحيل <b>${p.netToMoney>0?'+':''}${fmt(p.netToMoney)} ج.م</b></div><div>الفلوس بعد التسويه <b>${fmt(p.moneyBefore+p.netToMoney)} ج.م</b></div><div>المقارنة العامة قبل التسويه <b>${fmt(p.reconciliation.otherTotal)} مقابل ${fmt(p.reconciliation.capital)} ج.م</b></div></div><p class="small">كل البنود القديمة في أعمدة الكاش والأكسسوار اتشالت من شاشة اليوم الجديد، ونسختها الأصلية محفوظة في سجل إقفال اليوم للمراجعة. الفلوس الأساسية لم تُضف إليها المبالغ مرة ثانية.</p><button class="primary" onclick="closeModal();render()">تمام</button>`);
+  open(`<h2>تم حفظ تسوية اليوم</h2><p class="status">تم حفظ التسوية وترحيل صافي كل عمود إلى عمود الرصيد، وإفراغ أعمدة التشغيل لبدء يوم جديد.</p><div class="reconMini"><div>تم ترحيل كاش إلى الرصيد <b>${fmt(p.cashNet)} ج.م</b></div><div>تم ترحيل إكسسوار إلى الرصيد <b>${fmt(p.accessoryNet)} ج.م</b></div><div>إجمالي ما أُضيف إلى عمود الرصيد <b>+${fmt(p.netToBalance)} ج.م</b></div><div>عكس الحركات على الفلوس الأساسية <b>${p.moneyDelta>0?'+':''}${fmt(p.moneyDelta)} ج.م</b></div><div>الفلوس الأساسية بعد التسوية <b>${fmt(p.moneyBefore+p.moneyDelta)} ج.م</b></div><div>المقارنة العامة قبل التسوية <b>${fmt(p.reconciliation.otherTotal)} مقابل ${fmt(p.reconciliation.capital)} ج.م</b></div></div><p class="small">كل تفاصيل اليوم محفوظة في سجل الإقفال. الخارج الذي زاد عن مبلغ الكاش أو الإكسسوار يظل ظاهرًا في الخارج ولا يُسوّى أكثر من المتاح.</p><button class="primary" onclick="closeModal();render()">تمام</button>`);
  }catch(err){cols=backup.cols;ledger=backup.ledger;closedDays=backup.closedDays;persist();render();console.error(err);alert('حصل خطأ أثناء قفل اليوم، ورجّعنا البيانات للحالة السابقة. لم نعتبر التسويه ناجحة.');}
 }
 async function showTeam(){

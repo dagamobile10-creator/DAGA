@@ -169,6 +169,10 @@ jobs:
           node --check /tmp/company-portal.js
       - name: Check ten-day local dashboard backup and recovery guards
         run: python3 tests/test_dashboard_local_backup.py
+      - name: Run V30 accounting and daily settlement regression tests
+        run: |
+          python3 tests/test_v30_accounting_treatment.py
+          python3 tests/test_v30_daily_settlement.py
       - name: Check original V30 shop dashboard JavaScript syntax
         run: |
           python3 - <<'PY'

@@ -10,7 +10,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         impact_start = source.index("function moneyImpactForManualEdit")
         impact_end = source.index("\nfunction saveEntry", impact_start)
         impact = source[impact_start:impact_end]
-        asset_rule = "if(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset')return {delta:-delta"
+        asset_rule = "if(role==='cards'&&(existingEntry?.[2]?.treatment==='asset'||entryRole(cols[ci],existingEntry)==='asset'))return {delta:-delta"
         self.assertIn(asset_rule, impact)
         self.assertLess(impact.index(asset_rule), impact.index("if(role==='cash'||role==='accessory')"))
 
@@ -28,7 +28,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
     def test_legacy_unposted_daily_rows_keep_one_time_migration_compatibility(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("existingEntry&&existingEntry[2]?.moneyPosted!==true?num(existingEntry[1])+delta:delta", source)
-        self.assertIn("entry[2].moneyPosted!==true", source)
+        self.assertIn("e[2].moneyPosted!==true", source)
 
 
 if __name__ == "__main__":
