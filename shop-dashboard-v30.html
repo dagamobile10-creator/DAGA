@@ -698,7 +698,10 @@ function queueServerDashboardSave(serialized){
  });
 }
 async function flushServerDashboardSave(){
- if(window.DAGA_OWNER_PREVIEW===true||!serverDashboardReady)return true;
+ if(window.DAGA_OWNER_PREVIEW===true)return true;
+ // If the authenticated server snapshot never loaded, local persistence alone is not enough.
+ // Keep the session open rather than falsely treating a device-only save as a durable company save.
+ if(!serverDashboardReady)return false;
  await serverDashboardSaveChain;
  if(!serverDashboardLastSaveError)return true;
  // A logout must not discard the only copy of a recent expense or balance change.
