@@ -210,6 +210,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('class="live-hero-logo"', live)
         self.assertIn('aspect-ratio:5/3', live)
         self.assertIn('grid-template-columns:58% 42%', live)
+        self.assertIn('direction:ltr!important', live)
+        self.assertIn('object-fit:contain', live)
         self.assertNotIn('live-mh-daga-composite.svg', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
