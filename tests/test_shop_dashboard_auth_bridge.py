@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import unittest
 
 
@@ -197,15 +198,16 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_hero_opens_with_mh_portrait_then_logo_above_assistant_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
+        entry = (ROOT / "entry" / "index.html").read_text(encoding="utf-8")
+        poster = re.search(r'<img class="poster" src="(data:image/webp;base64,[^"]+)"', entry)
+        self.assertIsNotNone(poster)
+        self.assertIn(poster.group(1), live)
+        self.assertIn('class="live-original-hero"', live)
+        self.assertNotIn('class="avatar"', live)
         self.assertNotIn('<div class="brand" aria-label="DAGA | ضجه"', live)
-        shell = live[live.index('<div class="shell" id="shell">'):]
-        self.assertLess(shell.index('<div class="stage">'), shell.index('<div class="header">'))
-        self.assertIn('.stage .avatar{order:1;', live)
-        self.assertIn('.stage:before{order:2!important;', live)
-        self.assertEqual(shell.count('class="avatar"'), 1)
-        self.assertIn('id="mic"', shell)
-        self.assertIn('id="start"', shell)
-        self.assertIn("function toggleLive()", shell)
+        self.assertIn('id="mic"', live)
+        self.assertIn('id="start"', live)
+        self.assertIn("function toggleLive()", live)
 
     def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
@@ -217,8 +219,9 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('class="daga-live-brand-hero"', live)
         self.assertNotIn('id="daga-live-brand-hero-style"', live)
-        self.assertEqual(live.count('class="avatar"'), 1)
-        self.assertIn('.stage:before{order:2;content:"";display:block;width:86px;height:86px', live)
+        self.assertNotIn('class="avatar"', live)
+        self.assertIn('class="live-original-hero"', live)
+        self.assertIn('background-image:url(&quot;data:image/webp;base64,', live)
         self.assertIn('id="start"', live)
         self.assertIn('id="mic"', live)
         self.assertIn('function toggleLive()', live)
