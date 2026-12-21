@@ -28,7 +28,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
     def test_legacy_unposted_daily_rows_keep_one_time_migration_compatibility(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("existingEntry&&existingEntry[2]?.moneyPosted!==true?num(existingEntry[1])+delta:delta", source)
-        self.assertIn("entry[2].moneyPosted!==true", source)
+        self.assertIn("e[2].moneyPosted!==true", source)
 
 
 if __name__ == "__main__":
