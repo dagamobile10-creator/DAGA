@@ -188,6 +188,13 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
         self.assertIn("/owner/admin/support-contact", owner)
 
+    def test_dashboard_live_iframe_route_exists_on_github_pages(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        live_route = ROOT / "live" / "index.html"
+        self.assertTrue(live_route.is_file(), "GitHub Pages /live/ route must exist")
+        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
+        self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
+
     def test_live_page_uses_authenticated_company_session_and_selected_store(self):
         live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
