@@ -195,6 +195,12 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('https://dagamobile10-creator.github.io/DAGA/live/?api=staging', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
 
+    def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
+        live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("if(window.top===window&&!window.opener)", live)
+        self.assertIn("window.location.replace('/DAGA/entry/')", live)
+        self.assertNotIn("window.location.replace('/DAGA/company/portal.html')", live)
+
     def test_live_page_uses_single_mh_hero_and_preserves_live_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('class="daga-live-brand-hero"', live)
