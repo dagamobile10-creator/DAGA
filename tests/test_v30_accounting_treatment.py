@@ -28,7 +28,7 @@ class V30AccountingTreatmentTests(unittest.TestCase):
     def test_other_company_card_entry_asks_for_company_name_not_representative(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         start = source.index("function chooseCardEntryTreatment")
-        end = source.index("\\nfunction chooseCardServiceAgent", start)
+        end = source.index("\nfunction chooseCardServiceAgent", start)
         flow = source[start:end]
         self.assertIn("<h2>اسم الشركة</h2>", flow)
         self.assertIn('<label>اسم الشركة</label>', flow)
