@@ -2157,7 +2157,8 @@ function getDailyClosePlan(){
  const balanceCol=columnByRole('balance'),balanceIndex=balanceCol?cols.indexOf(balanceCol):-1;
  const balanceValue=name=>{const row=balanceCol?.entries.find(e=>normAccountingName(e[0])===normAccountingName(name));return row?num(row[1]):null;};
  const cashBalanceBefore=balanceValue('كاش'),accessoryBalanceBefore=balanceValue('إكسسوار');
- return {moneyBefore,cashCols,accessoryCols,cashGross,accessoryGross,cashRows,accessoryRows,cashWithdrawals,accessoryWithdrawals,cashSettledWithdrawals,accessorySettledWithdrawals,cashSettlementRows:cashAllocation.rows,accessorySettlementRows:accessoryAllocation.rows,cashNet,accessoryNet,netToBalance,moneyDelta,balanceIndex,cashBalanceBefore,accessoryBalanceBefore,reconciliation:getDayReconciliation()};
+ const dailyColumnSnapshot=groups=>groups.map(x=>({ci:x.i,entries:x.c.entries.map(e=>({name:e[0],amount:num(e[1]),moneyPosted:e[2]?.moneyPosted===true}))}));
+ return {moneyBefore,cashCols,accessoryCols,cashGross,accessoryGross,cashRows,accessoryRows,cashWithdrawals,accessoryWithdrawals,cashSettledWithdrawals,accessorySettledWithdrawals,cashSettlementRows:cashAllocation.rows,accessorySettlementRows:accessoryAllocation.rows,cashNet,accessoryNet,netToBalance,moneyDelta,balanceIndex,cashBalanceBefore,accessoryBalanceBefore,cashColumnSnapshot:dailyColumnSnapshot(cashCols),accessoryColumnSnapshot:dailyColumnSnapshot(accessoryCols),reconciliation:getDayReconciliation()};
 }
 function closeDay(){
  const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -2170,9 +2171,9 @@ function closeDay(){
  open(`<h2>مراجعة «تسوية اليوم»</h2>
  <p class="small">التاريخ والوقت: ${esc(localStamp())}. هنراجع إجمالي كل عمود يومي، ونسوّي الخارج المطابق في حدود المبلغ الموجود، ثم نرحّل المتبقي إلى عمود الرصيد باسم كاش أو إكسسوار من غير تكرار الحركات.</p>
  <div class="reconMini"><div>عمود الرصيد — الإجمالي <b>${fmt(r.capital)} ج.م</b></div><div>كل الأعمدة الأخرى قبل التسويه <b>${fmt(r.otherTotal)} ج.م</b></div><div>الفرق العام (باقي الأعمدة − الرصيد) <b>${r.diff>0?'+':''}${fmt(r.diff)} ج.م — ${diffText}</b></div></div>
- <h3>تسوية الكاش</h3><div class="reconMini"><div>إجمالي عمود/أعمدة الكاش <b>${fmt(p.cashGross)} ج.م</b></div><div>المسجل في الخارج باسم كاش <b>−${fmt(p.cashWithdrawals)} ج.م</b></div><div>صافي الكاش للترحيل <b>${p.cashNet>0?'+':''}${fmt(p.cashNet)} ج.م</b></div></div>
+ <h3>تسوية الكاش</h3><div class="reconMini"><div>إجمالي عمود/أعمدة الكاش <b>${fmt(p.cashGross)} ج.م</b></div><div>المسوّى من الخارج باسم كاش <b>−${fmt(p.cashSettledWithdrawals)} ج.م</b></div><div>صافي الكاش للترحيل <b>${p.cashNet>0?'+':''}${fmt(p.cashNet)} ج.م</b></div></div>
  ${cashDetail?`<details><summary class="small">تفاصيل الخارج باسم كاش</summary><div class="reconMini">${cashDetail}</div></details>`:'<p class="small">مفيش مبالغ مطابقة لاسم «كاش» في أعمدة الخارج.</p>'}
- <h3>تسوية الأكسسوار</h3><div class="reconMini"><div>إجمالي عمود الأكسسوار <b>${fmt(p.accessoryGross)} ج.م</b></div><div>المسجل في الخارج باسم إكسسوار <b>−${fmt(p.accessoryWithdrawals)} ج.م</b></div><div>صافي الأكسسوار للترحيل <b>${p.accessoryNet>0?'+':''}${fmt(p.accessoryNet)} ج.م</b></div></div>
+ <h3>تسوية الأكسسوار</h3><div class="reconMini"><div>إجمالي عمود الأكسسوار <b>${fmt(p.accessoryGross)} ج.م</b></div><div>المسوّى من الخارج باسم إكسسوار <b>−${fmt(p.accessorySettledWithdrawals)} ج.م</b></div><div>صافي الأكسسوار للترحيل <b>${p.accessoryNet>0?'+':''}${fmt(p.accessoryNet)} ج.م</b></div></div>
  ${accessoryDetail?`<details><summary class="small">تفاصيل الخارج باسم إكسسوار</summary><div class="reconMini">${accessoryDetail}</div></details>`:'<p class="small">مفيش مبالغ مطابقة لاسم «إكسسوار» في أعمدة الخارج.</p>'}
  <div class="reconMini"><div>صافي الكاش المرحّل إلى عمود الرصيد باسم «كاش» <b>+${fmt(p.cashNet)} ج.م</b></div><div>صافي الإكسسوار المرحّل إلى عمود الرصيد باسم «إكسسوار» <b>+${fmt(p.accessoryNet)} ج.م</b></div><div>إجمالي الزيادة في عمود الرصيد <b>+${fmt(p.netToBalance)} ج.م</b></div><div>تأثير عكس الحركات على الفلوس الأساسية <b>${p.moneyDelta>0?'+':''}${fmt(p.moneyDelta)} ج.م</b></div><div>الفلوس الأساسية قبل التسوية <b>${fmt(p.moneyBefore)} ج.م</b></div><div>الفلوس الأساسية بعد عكس الحركات <b>${fmt(p.moneyBefore+p.moneyDelta)} ج.م</b></div></div>
  ${p.moneyBefore+p.moneyDelta<0?`<p class="status">عكس الحركات هيخلي الفلوس الأساسية بالسالب. راجع المبالغ قبل التأكيد.</p>`:''}
@@ -2191,8 +2192,9 @@ function confirmCloseDay(date){
  if(!balanceCol){alert('مش لاقي عمود الرصيد لترحيل صافي الكاش والإكسسوار. لم يتم قفل اليوم.');return}
  const currentBalanceValue=name=>{const row=balanceCol.entries.find(e=>normAccountingName(e[0])===normAccountingName(name));return row?num(row[1]):null;};
  if(currentBalanceValue('كاش')!==p.cashBalanceBefore||currentBalanceValue('إكسسوار')!==p.accessoryBalanceBefore){alert('بند كاش أو إكسسوار في عمود الرصيد اتغير بعد المراجعة. افتح التسوية وراجع من جديد.');return}
- const verifyAllocatedRows=rows=>rows.every(x=>{const row=cols[x.ci]?.entries[x.ei];return row&&num(row[1])===x.amount;});
- if(!verifyAllocatedRows(p.cashSettlementRows)||!verifyAllocatedRows(p.accessorySettlementRows)){alert('مبالغ الخارج اتغيرت بعد المراجعة. افتح التسوية وراجع من جديد.');return}
+ const verifyRows=rows=>rows.every(x=>{const row=cols[x.ci]?.entries[x.ei];return row&&num(row[1])===x.amount;});
+ const verifyDailyColumns=snapshots=>snapshots.every(x=>{const entries=cols[x.ci]?.entries||[];return entries.length===x.entries.length&&entries.every((e,j)=>e[0]===x.entries[j].name&&num(e[1])===x.entries[j].amount&&(e[2]?.moneyPosted===true)===x.entries[j].moneyPosted);});
+ if(!verifyRows(p.cashRows)||!verifyRows(p.accessoryRows)||!verifyDailyColumns(p.cashColumnSnapshot)||!verifyDailyColumns(p.accessoryColumnSnapshot)){alert('بيانات الكاش أو الإكسسوار أو الخارج اتغيرت بعد المراجعة. افتح التسوية وراجع من جديد.');return}
  const backup={cols:JSON.parse(JSON.stringify(cols)),ledger:JSON.parse(JSON.stringify(ledger)),closedDays:JSON.parse(JSON.stringify(closedDays))},now=new Date();
  const snapshot={date:normalizedDate,closedAt:now.toISOString(),type:'daily-close-v30',
   totalsBefore:Object.fromEntries(cols.map(c=>[c.name,sumCol(c.name)])),
