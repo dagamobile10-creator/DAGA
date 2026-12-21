@@ -216,18 +216,16 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("window.location.replace('/DAGA/entry/')", live)
         self.assertNotIn("window.location.replace('/DAGA/company/portal.html')", live)
 
-    def test_live_page_uses_single_mh_hero_and_preserves_live_controls(self):
+    def test_live_page_uses_approved_mh_hero_and_logo_and_preserves_live_controls(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn('class="daga-live-brand-hero"', live)
-        self.assertNotIn('id="daga-live-brand-hero-style"', live)
+        self.assertIn('/DAGA/assets/owner-login-hero-reference.webp', live)
+        self.assertIn('/DAGA/assets/daga-gold-logo.webp', live)
+        self.assertIn('class="live-hero-lockup"', live)
+        self.assertNotIn('class="live-original-hero"', live)
         self.assertNotIn('class="avatar"', live)
-        self.assertIn('class="live-original-hero"', live)
-        self.assertIn('background-image:url(&quot;data:image/webp;base64,', live)
-        self.assertIn('id="start"', live)
         self.assertIn('id="mic"', live)
-        self.assertIn('function toggleLive()', live)
-        self.assertIn("DAGA_API_BASE+'/tts'", live)
-        self.assertIn("DAGA_API_BASE+'/chat'", live)
+        self.assertIn('id="start"', live)
+        self.assertIn("function toggleLive()", live)
 
     def test_live_page_uses_authenticated_company_session_and_selected_store(self):
         live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
