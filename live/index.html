@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/DAGA/auth/auth.css?v=shared-login-base-20261222">
-<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=exact-login-shared-20261222">
+<link rel="stylesheet" href="/DAGA/auth/auth.css?v=live-exact-842ca674">
+<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=live-exact-842ca674">
 <title>ضجه — Live Voice</title>
 <style id="live-auth-hero-fullbleed">
 /* Reuse the exact sign-in hero art, but remove every enclosing card/frame in LIVE. */
@@ -90,54 +90,32 @@ header .brand,.brand{font-size:19px!important}
 </style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:none!important;display:none!important}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><script id="daga-live-direct-entry-guard">if(window.top===window&&!window.opener){window.location.replace('/DAGA/entry/');}</script>
 
 
-<style id="live-hero-viewport-width-fix">
-/* LIVE hero uses the full login viewport width, not the 540px content-card width. */
-html body .auth-shell.live-homepage-identity{
- width:100vw!important;max-width:none!important;min-width:100vw!important;
- margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+<style id="live-login-hero-identical">
+/* LIVE and login share the same exact artwork, crop and viewport geometry.
+   No separate LIVE scaling or framing. */
+html,body,#shell,.shell,.auth-shell.live-homepage-identity,
+.auth-shell.live-homepage-identity>.auth-hero{
+  zoom:1!important;transform:none!important;scale:1!important;
 }
-</style>
-
-<style id="live-shared-login-hero-lock">
-/* Correct the remaining 20% height mismatch visible in LIVE: retain the
-   login artwork and background scale, but compensate for LIVE's reduced
-   hero viewport so the rendered hero matches the login hero height. */
-html body .auth-shell.live-homepage-identity{
+html body #shell>.auth-shell.live-homepage-identity{
   display:block!important;box-sizing:border-box!important;
   width:100vw!important;max-width:none!important;min-width:100vw!important;
-  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  overflow:visible!important;background:transparent!important;
+  min-height:0!important;height:auto!important;margin:0 0 0 calc(50% - 50vw)!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  overflow:visible!important;background:transparent!important;box-shadow:none!important;
 }
-html body .auth-shell.live-homepage-identity>.auth-hero{
-  display:block!important;box-sizing:border-box!important;width:100%!important;
-  height:100vw!important;max-height:700px!important;min-height:0!important;
-  flex:0 0 auto!important;margin:0!important;padding:0!important;
+html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
+  display:block!important;position:relative!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;
+  height:clamp(340px,80vw,560px)!important;min-height:0!important;max-height:560px!important;
+  margin:0!important;padding:0!important;flex:none!important;
   border:0!important;border-radius:0!important;overflow:hidden!important;
   background-repeat:no-repeat!important;background-size:116% auto!important;
   background-position:center -18px!important;
 }
-</style>
-<style id="live-exact-login-hero-geometry">
-/* Use the exact final hero geometry from auth/auth.css + daga-home-identity.css.
-   Do not independently enlarge LIVE: the approved login hero is 80vw high. */
-html body #shell{width:100%!important;max-width:none!important;overflow:visible!important}
-html body #shell>.auth-shell.live-homepage-identity{
-  display:block!important;box-sizing:border-box!important;
-  width:100vw!important;max-width:none!important;min-width:100vw!important;
-  margin:0 0 0 calc(50% - 50vw)!important;
-  padding:0!important;border:0!important;border-radius:0!important;
-  min-height:0!important;height:auto!important;overflow:visible!important;
-  background:transparent!important;box-shadow:none!important;
-}
-html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
-  display:block!important;box-sizing:border-box!important;
-  width:100%!important;max-width:100%!important;
-  height:clamp(340px,80vw,560px)!important;
-  min-height:0!important;max-height:560px!important;
-  flex:0 0 auto!important;margin:0!important;padding:0!important;
-  border:0!important;border-radius:0!important;overflow:hidden!important;
-  background-size:116% auto!important;background-position:center -18px!important;
-  background-repeat:no-repeat!important;
+html body #shell>.auth-shell.live-homepage-identity>.auth-hero>.auth-hero-art,
+html body #shell>.auth-shell.live-homepage-identity>.auth-hero>.auth-brand{
+  display:none!important;visibility:hidden!important;
 }
 @media(max-width:420px){
  html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
