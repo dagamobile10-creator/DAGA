@@ -252,13 +252,12 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertNotIn("LiveAvatarSession", self.client)
         self.assertNotIn("window.__dagaAvatarSpeak", self.client)
 
-    def test_v30_keeps_mh_image_static_while_retaining_voice_controls(self):
-        self.assertIn('src="/DAGA/assets/mh-owner-portrait.webp"', self.client)
-        self.assertIn('src="/DAGA/assets/daga-mark-reference.webp"', self.client)
-        self.assertIn('class="live-hero-lockup"', self.client)
-        self.assertIn('class="live-hero-character"', self.client)
-        self.assertIn('class="live-hero-logo"', self.client)
-        self.assertIn('grid-template-columns:58% 42%', self.client)
+    def test_v30_keeps_original_homepage_identity_art_static_while_retaining_voice_controls(self):
+        self.assertIn('href="/DAGA/assets/daga-entry-identity.css"', self.client)
+        self.assertIn('class="auth-shell live-homepage-identity"', self.client)
+        self.assertIn('class="auth-hero"', self.client)
+        self.assertNotIn('class="live-hero-character"', self.client)
+        self.assertNotIn('class="live-hero-logo"', self.client)
         self.assertNotIn('class="live-original-hero"', self.client)
         self.assertNotIn('<div class="avatar">', self.client)
         self.assertIn("SpeechRecognition", self.client)
