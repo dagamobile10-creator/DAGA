@@ -89,19 +89,19 @@ header .brand,.brand{font-size:19px!important}
 
 
 <style id="live-signin-hero-exact-match">
-/* Match the approved company-login hero artwork and framing in LIVE DAGA. */
+/* Reuse the exact baked login hero artwork, sizing and crop from daga-home-identity.css. */
 html body .auth-shell.live-homepage-identity>#live-signin-hero{
  display:block!important;position:relative!important;box-sizing:border-box!important;
- width:100%!important;height:100vw!important;max-height:700px!important;min-height:0!important;
+ width:100%!important;height:80vw!important;max-height:560px!important;min-height:0!important;
  margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
- outline:0!important;box-shadow:none!important;background:#030303!important;background-image:none!important;
-}
-html body #live-signin-hero>.live-login-hero-art{
- display:block!important;width:100%!important;height:100%!important;max-width:none!important;
- object-fit:cover!important;object-position:center 16%!important;margin:0!important;padding:0!important;
+ outline:0!important;box-shadow:none!important;
+ background-color:#030303!important;background-repeat:no-repeat!important;
+ background-size:116% auto!important;background-position:center -18px!important;
 }
 @media(max-width:420px){
- html body .auth-shell.live-homepage-identity>#live-signin-hero{height:100vw!important;max-height:700px!important}
+ html body .auth-shell.live-homepage-identity>#live-signin-hero{
+  height:80vw!important;max-height:560px!important;background-size:116% auto!important;background-position:center -16px!important;
+ }
 }
 </style>
 </head>
@@ -115,7 +115,7 @@ html body #live-signin-hero>.live-login-hero-art{
 <div style="color:var(--muted);font-size:11px;line-height:1.6;margin-top:6px">استخدم البريد الإلكتروني وكلمة المرور المسجلين لحساب مالك الشركة. هيتم تحميل اشتراك الشركة ورصيد LIVE تلقائيًا.</div></div>
 <div class="shell" id="shell">
 <div class="auth-shell live-homepage-identity">
-  <section id="live-signin-hero" class="auth-hero" aria-label="هوية ضجّة مثل واجهة تسجيل الدخول"><img class="live-login-hero-art" src="/DAGA/assets/owner-login-poster.webp" alt="شخصية MH وشعار ضجّة DAGA"></section>
+  <section id="live-signin-hero" class="auth-hero" aria-label="هوية ضجّة بنفس صورة وتكوين واجهة تسجيل الدخول"></section>
 </div>
 
 <div class="header"><h1>المساعد الشخصي</h1><div class="status"><span class="dot"></span><span id="status">جاهز</span></div></div>
