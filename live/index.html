@@ -117,6 +117,35 @@ html body .auth-shell.live-homepage-identity>.auth-hero{
   background-position:center -18px!important;
 }
 </style>
+<style id="live-exact-login-hero-geometry">
+/* Use the exact final hero geometry from auth/auth.css + daga-home-identity.css.
+   Do not independently enlarge LIVE: the approved login hero is 80vw high. */
+html body #shell{width:100%!important;max-width:none!important;overflow:visible!important}
+html body #shell>.auth-shell.live-homepage-identity{
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:none!important;min-width:100vw!important;
+  margin:0 0 0 calc(50% - 50vw)!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  min-height:0!important;height:auto!important;overflow:visible!important;
+  background:transparent!important;box-shadow:none!important;
+}
+html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;
+  height:clamp(340px,80vw,560px)!important;
+  min-height:0!important;max-height:560px!important;
+  flex:0 0 auto!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;overflow:hidden!important;
+  background-size:116% auto!important;background-position:center -18px!important;
+  background-repeat:no-repeat!important;
+}
+@media(max-width:420px){
+ html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
+  height:80vw!important;max-height:560px!important;
+  background-size:116% auto!important;background-position:center -16px!important;
+ }
+}
+</style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
 <div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
