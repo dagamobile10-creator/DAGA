@@ -2,18 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222">
+<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=9277bb0">
 <title>ضجه — Live Voice</title>
-<style id="live-auth-hero-fullbleed">
-/* Reuse the exact sign-in hero art, but remove every enclosing card/frame in LIVE. */
+<style id="live-login-shell-match">
+/* Match the login hero shell; leave the shared login hero artwork, height and crop to daga-home-identity.css. */
 html,body{width:100%!important;max-width:none!important;min-height:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important;background:#070706!important}
 .app{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 28px!important;min-height:100svh!important}
 .shell{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}
-.auth-shell.live-homepage-identity{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;isolation:auto!important}
+.auth-shell.live-homepage-identity{display:block!important;box-sizing:border-box!important;width:min(calc(100vw - 20px),540px)!important;max-width:540px!important;min-height:0!important;height:auto!important;margin:10px auto 0!important;padding:0!important;position:relative!important;overflow:hidden!important;border:6px solid #e9bd5b!important;border-radius:36px!important;background:#030303!important;box-shadow:0 0 12px #f4c85b,0 0 30px rgba(255,194,57,.72),0 0 52px rgba(225,172,54,.34),inset 0 0 18px rgba(255,226,147,.24)!important;isolation:isolate!important}
 .auth-shell.live-homepage-identity:before,.auth-shell.live-homepage-identity:after{display:none!important;content:none!important}
-.auth-shell.live-homepage-identity>.auth-hero{display:block!important;width:100%!important;height:80vw!important;max-height:560px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;background-color:#030303!important;background-repeat:no-repeat!important;background-size:116% auto!important;background-position:center -18px!important}
+.auth-shell.live-homepage-identity>.auth-hero{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;flex:0 0 auto!important;overflow:hidden!important;border:0!important;outline:0!important;border-radius:30px 30px 0 0!important;clip-path:inset(0 round 30px 30px 0 0)!important;background-clip:padding-box!important}
 .header{border-radius:0!important}
-@media(max-width:420px){.auth-shell.live-homepage-identity>.auth-hero{height:80vw!important;max-height:560px!important;background-size:116% auto!important;background-position:center -16px!important}}
 </style>
 <style>
 :root{--bg:#070706;--line:#282723;--gold:#d2a653;--gold2:#f0c96e;--text:#f7f3e9;--muted:#a6a198;--green:#5fd38b;--red:#e56e6e}
@@ -84,24 +83,11 @@ header .brand,.brand{font-size:19px!important}
 
 
 /* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
-@media(max-width:700px){html{zoom:.82}}
+/* No page zoom: LIVE and login render the shared hero at the same scale. */
 </style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:none!important;display:none!important}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><script id="daga-live-direct-entry-guard">if(window.top===window&&!window.opener){window.location.replace('/DAGA/entry/');}</script>
 
 
-<style id="live-signin-hero-exact-match">
-/* Exact mobile hero dimensions and crop from auth/auth.css: show MH through the wristwatch. */
-html body .auth-shell.live-homepage-identity>#live-signin-hero{
- display:block!important;width:100%!important;height:78vw!important;max-height:340px!important;min-height:0!important;
- margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
- background-size:106% auto!important;background-position:center top!important;background-repeat:no-repeat!important;
-}
-@media(min-width:421px){
- html body .auth-shell.live-homepage-identity>#live-signin-hero{height:clamp(300px,78vw,420px)!important;max-height:420px!important}
-}
-@media(max-width:420px){
- html body .auth-shell.live-homepage-identity>#live-signin-hero{height:78vw!important;max-height:340px!important;background-size:106% auto!important;background-position:center top!important}
-}
-</style>
+
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
 <div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
@@ -113,7 +99,7 @@ html body .auth-shell.live-homepage-identity>#live-signin-hero{
 <div style="color:var(--muted);font-size:11px;line-height:1.6;margin-top:6px">استخدم البريد الإلكتروني وكلمة المرور المسجلين لحساب مالك الشركة. هيتم تحميل اشتراك الشركة ورصيد LIVE تلقائيًا.</div></div>
 <div class="shell" id="shell">
 <div class="auth-shell live-homepage-identity">
-  <section id="live-signin-hero" class="auth-hero" aria-label="هوية ضجّة بنفس مقاس وتكوين واجهة تسجيل الدخول"></section>
+  <section id="live-signin-hero" class="auth-hero" aria-label="هوية ضجّة"><img class="auth-hero-art" src="/DAGA/assets/mh-owner-portrait.webp" alt="شخصية MH بملابس ضجّة"><div class="auth-brand" aria-label="ضجّة DAGA"><img src="/DAGA/assets/daga-mark.webp" alt=""><strong>ضجّة</strong><span>DAGA</span></div></section>
 </div>
 
 <div class="header"><h1>المساعد الشخصي</h1><div class="status"><span class="dot"></span><span id="status">جاهز</span></div></div>
