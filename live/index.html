@@ -88,6 +88,13 @@ header .brand,.brand{font-size:19px!important}
 </style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:none!important;display:none!important}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><script id="daga-live-direct-entry-guard">if(window.top===window&&!window.opener){window.location.replace('/DAGA/entry/');}</script>
 
 
+<style id="live-hero-viewport-width-fix">
+/* LIVE hero uses the full login viewport width, not the 540px content-card width. */
+html body .auth-shell.live-homepage-identity{
+ width:100vw!important;max-width:none!important;min-width:100vw!important;
+ margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+}
+</style>
 <style id="live-signin-hero-exact-match">
 /* Reuse the exact baked login hero artwork, sizing and crop from daga-home-identity.css. */
 html body .auth-shell.live-homepage-identity>#live-signin-hero{
