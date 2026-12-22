@@ -253,7 +253,10 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertNotIn("window.__dagaAvatarSpeak", self.client)
 
     def test_v30_keeps_original_homepage_identity_art_static_while_retaining_voice_controls(self):
-        self.assertIn('href="/DAGA/assets/daga-entry-identity.css"', self.client)
+        self.assertIn('href="/DAGA/assets/daga-home-identity.css?v=9277bb0"', self.client)
+        self.assertIn('id="live-auth-hero-fullbleed"', self.client)
+        self.assertIn('width:100%!important;max-width:none!important', self.client)
+        self.assertIn('border-radius:0!important', self.client)
         self.assertIn('class="auth-shell live-homepage-identity"', self.client)
         self.assertIn('class="auth-hero"', self.client)
         self.assertNotIn('class="live-hero-character"', self.client)
