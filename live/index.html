@@ -96,18 +96,19 @@ html body .auth-shell.live-homepage-identity{
 }
 </style>
 <style id="live-signin-hero-exact-match">
-/* Reuse the exact baked login hero artwork, sizing and crop from daga-home-identity.css. */
+/* Use the exact approved login poster asset. Show only its hero portion in LIVE,
+   preserving the original character, wristwatch, DAGA logo, proportions and framing. */
 html body .auth-shell.live-homepage-identity>#live-signin-hero{
  display:block!important;position:relative!important;box-sizing:border-box!important;
- width:100%!important;height:100vw!important;max-height:700px!important;min-height:0!important;
+ width:100%!important;height:80vw!important;max-height:560px!important;min-height:0!important;
  margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
- outline:0!important;box-shadow:none!important;
- background-color:#030303!important;background-repeat:no-repeat!important;
- background-size:116% auto!important;background-position:center -18px!important;
+ outline:0!important;box-shadow:none!important;background-color:#030303!important;
+ background-image:url("/DAGA/assets/owner-login-poster.webp")!important;
+ background-repeat:no-repeat!important;background-size:100% auto!important;background-position:center top!important;
 }
 @media(max-width:420px){
  html body .auth-shell.live-homepage-identity>#live-signin-hero{
-  height:100vw!important;max-height:700px!important;background-size:116% auto!important;background-position:center -16px!important;
+  height:80vw!important;max-height:560px!important;background-size:100% auto!important;background-position:center top!important;
  }
 }
 </style>
