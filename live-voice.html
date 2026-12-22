@@ -82,24 +82,23 @@ header .brand,.brand{font-size:19px!important}
 
 
 <style id="daga-live-login-identity">
-/* Critical override: daga-home-identity.css hides the real login portrait and paints the home-page hero as a background.
-   Restore the owner-login portrait element and let its intrinsic ratio determine the hero height. */
+/* LIVE DAGA: give the full owner portrait its own tall frame; all chat and controls flow below it. */
 html body .shell.auth-shell#shell > .auth-hero{
   display:block!important;box-sizing:border-box!important;position:relative!important;
-  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
-  flex:none!important;align-self:stretch!important;margin:0!important;padding:0!important;
-  overflow:visible!important;isolation:isolate!important;
+  width:100%!important;height:min(170vw,1200px)!important;min-height:0!important;max-height:1200px!important;
+  flex:0 0 auto!important;align-self:stretch!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;isolation:isolate!important;
   border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
   background:#030303!important;background-image:none!important;line-height:0!important;
 }
 html body .shell.auth-shell#shell > .auth-hero:before,
-html body .shell.auth-shell#shell > .auth-hero:after{display:none!important;content:none!important}
+html body .shell.auth-shell#shell > .auth-hero:after{display:none!important;content:none!important;background:none!important}
 html body .shell.auth-shell#shell > .auth-hero > img.auth-hero-art{
   display:block!important;visibility:visible!important;opacity:1!important;
-  position:relative!important;inset:auto!important;z-index:1!important;
-  width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
+  position:absolute!important;inset:0!important;z-index:1!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   max-width:100%!important;max-height:none!important;
-  object-fit:contain!important;object-position:center top!important;
+  object-fit:contain!important;object-position:center center!important;
   transform:none!important;margin:0!important;padding:0!important;
 }
 html body .shell.auth-shell#shell > .auth-hero > .auth-brand{
