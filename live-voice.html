@@ -81,6 +81,87 @@ header .brand,.brand{font-size:19px!important}
 
 
 
+<style id="daga-live-login-identity">
+/* LIVE only: reuse the exact login hero artwork and brand assets.
+   Keep the shared login styles untouched; reveal MH down through the wristwatch. */
+html body .auth-shell .auth-hero{
+  position:relative!important;
+  width:100%!important;
+  height:clamp(340px,85vw,580px)!important;
+  max-height:580px!important;
+  min-height:0!important;
+  flex:0 0 auto!important;
+  overflow:hidden!important;
+  background-color:#030303!important;
+  background-size:116% auto!important;
+  background-position:center -16px!important;
+  background-repeat:no-repeat!important;
+}
+html body .auth-shell .auth-hero>.auth-hero-art{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:absolute!important;
+  z-index:1!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center 16%!important;
+  pointer-events:none!important;
+}
+html body .auth-shell .auth-hero>.auth-brand{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:absolute!important;
+  z-index:8!important;
+  top:clamp(12px,3vw,20px)!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:9px!important;
+  width:max-content!important;
+  max-width:calc(100% - 28px)!important;
+  padding:7px 13px!important;
+  border:1px solid rgba(241,213,143,.62)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(8,8,7,.82),rgba(25,19,9,.72))!important;
+  box-shadow:0 3px 16px rgba(0,0,0,.48),0 0 12px rgba(207,159,62,.16)!important;
+  color:#f1d58f!important;
+  direction:rtl!important;
+  line-height:1!important;
+  text-align:center!important;
+  pointer-events:none!important;
+  white-space:nowrap!important;
+}
+html body .auth-shell .auth-hero>.auth-brand img{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:clamp(34px,8vw,46px)!important;
+  height:clamp(34px,8vw,46px)!important;
+  object-fit:contain!important;
+  flex:0 0 auto!important;
+}
+html body .auth-shell .auth-hero>.auth-brand strong,
+html body .auth-shell .auth-hero>.auth-brand span{
+  display:block!important;
+  color:#f1d58f!important;
+  font-weight:900!important;
+  line-height:1!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    height:85vw!important;
+    max-height:580px!important;
+    background-position:center -16px!important;
+  }
+}
+</style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
 <div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
