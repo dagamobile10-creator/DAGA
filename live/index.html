@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="/DAGA/auth/auth.css?v=shared-login-base-20261222">
 <link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=exact-login-shared-20261222">
 <title>ضجه — Live Voice</title>
 <style id="live-auth-hero-fullbleed">
@@ -97,6 +98,29 @@ html body .auth-shell.live-homepage-identity{
 }
 </style>
 
+<style id="live-shared-login-hero-lock">
+/* LIVE uses the exact same login base CSS + identity artwork. Keep the hero box
+   at the same viewport width and height as the sign-in pages; no LIVE crop. */
+html body .auth-shell.live-homepage-identity{
+  width:100vw!important;max-width:none!important;min-width:100vw!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  overflow:visible!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  height:clamp(340px,80vw,560px)!important;max-height:560px!important;
+  min-height:0!important;flex:0 0 auto!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;overflow:hidden!important;
+  background-repeat:no-repeat!important;background-size:116% auto!important;
+  background-position:center -18px!important;
+}
+@media(max-width:420px){
+ html body .auth-shell.live-homepage-identity>.auth-hero{
+  height:80vw!important;max-height:560px!important;
+  background-size:116% auto!important;background-position:center -16px!important;
+ }
+}
+</style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
 <div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
