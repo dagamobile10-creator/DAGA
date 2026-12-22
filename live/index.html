@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222">
+<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222-final">
 <title>ضجه — Live Voice</title>
 <style id="live-auth-hero-fullbleed">
 /* Reuse the exact sign-in hero art, but remove every enclosing card/frame in LIVE. */
@@ -97,12 +97,19 @@ html body .auth-shell.live-homepage-identity{
 }
 </style>
 <style id="live-signin-hero-exact-match">
-/* Exact login-screen geometry: hero height follows its own rendered width,
-   not the browser viewport (which differs between standalone LIVE and login). */
+/* Match the sign-in page's .auth-hero box dimensions exactly.
+   Login CSS: width:100%; height:80vw; max-height:560px; background-size:116% auto; top aligned. */
+html,body{overflow-x:hidden!important}
+html body .auth-shell.live-homepage-identity{
+ display:block!important;box-sizing:border-box!important;
+ width:100vw!important;min-width:100vw!important;max-width:none!important;
+ margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;
+ padding:0!important;border:0!important;overflow:visible!important;
+}
 html body .auth-shell.live-homepage-identity>#live-signin-hero{
  display:block!important;position:relative!important;box-sizing:border-box!important;
- width:100%!important;height:auto!important;aspect-ratio:1.25 / 1!important;
- max-height:none!important;min-height:0!important;flex:0 0 auto!important;
+ width:100%!important;height:80vw!important;min-height:0!important;
+ max-height:560px!important;aspect-ratio:auto!important;flex:0 0 auto!important;
  margin:0!important;padding:0!important;overflow:hidden!important;
  border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
  background-color:#030303!important;background-repeat:no-repeat!important;
@@ -110,7 +117,8 @@ html body .auth-shell.live-homepage-identity>#live-signin-hero{
 }
 @media(max-width:420px){
  html body .auth-shell.live-homepage-identity>#live-signin-hero{
-  aspect-ratio:1.25 / 1!important;background-size:116% auto!important;background-position:center -16px!important;
+  height:80vw!important;max-height:560px!important;
+  background-size:116% auto!important;background-position:center -16px!important;
  }
 }
 </style>
