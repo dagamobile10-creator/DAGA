@@ -199,7 +199,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertTrue(fresh_live_route.is_file(), "Fresh cache-busting LIVE route must exist")
         self.assertEqual(fresh_live_route.read_text(encoding="utf-8"), live_route.read_text(encoding="utf-8"))
         self.assertIn('class="auth-shell live-homepage-identity"', fresh_live_route.read_text(encoding="utf-8"))
-        self.assertIn('href="/DAGA/assets/daga-entry-identity.css"', fresh_live_route.read_text(encoding="utf-8"))
+        self.assertIn('href="/DAGA/assets/daga-home-identity.css?v=9277bb0"', fresh_live_route.read_text(encoding="utf-8"))
 
     def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
@@ -209,7 +209,10 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_page_reuses_exact_homepage_hero_artwork(self):
         live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/DAGA/assets/daga-entry-identity.css"', live)
+        self.assertIn('href="/DAGA/assets/daga-home-identity.css?v=9277bb0"', live)
+        self.assertIn('id="live-auth-hero-fullbleed"', live)
+        self.assertIn('width:100%!important;max-width:none!important', live)
+        self.assertIn('border-radius:0!important', live)
         self.assertIn('class="auth-shell live-homepage-identity"', live)
         self.assertIn('class="auth-hero"', live)
         self.assertNotIn('class="live-hero-character"', live)
