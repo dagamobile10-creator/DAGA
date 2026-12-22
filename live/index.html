@@ -84,7 +84,8 @@ header .brand,.brand{font-size:19px!important}
 
 
 /* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
-@media(max-width:700px){html{zoom:.82}}
+/* Removed the legacy 0.82 page zoom: it was shrinking the LIVE hero to 82% of the login hero and cropping MH before the wristwatch. Keep the shared login viewport scale. */
+@media(max-width:700px){html{zoom:1!important}}
 </style><style id="daga-approved-brand-assets">.stage .avatar img{object-fit:contain!important;object-position:center!important;background:#050505!important}.stage:before{content:none!important;display:none!important}.stage{padding-top:22px!important}</style><style id="daga-exact-mh-portrait">.stage .avatar img{content:normal!important;object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important}</style><script id="daga-live-direct-entry-guard">if(window.top===window&&!window.opener){window.location.replace('/DAGA/entry/');}</script>
 
 
