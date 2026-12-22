@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=9277bb0">
+<link rel="stylesheet" href="/DAGA/auth/auth.css">
 <title>ضجه — Live Voice</title>
 <style id="live-login-shell-match">
 /* Match the login hero shell; leave the shared login hero artwork, height and crop to daga-home-identity.css. */
@@ -23,6 +23,50 @@ html body .auth-shell.live-homepage-identity>.auth-hero{
 @media(min-width:421px){
  html body .auth-shell.live-homepage-identity>.auth-hero{height:80vw!important;max-height:560px!important}
 }
+
+/* LIVE DAGA — use the exact login-page portrait and brand assets, not the entry/home composite artwork. */
+html body .auth-shell.live-homepage-identity{
+ width:min(100vw,540px)!important;max-width:540px!important;margin:0 auto!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero{
+ position:relative!important;display:block!important;width:100%!important;height:80vw!important;
+ min-height:0!important;max-height:560px!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;clip-path:none!important;
+ background-color:#030303!important;
+ background-image:radial-gradient(ellipse at 24% 70%,rgba(222,156,31,.22),transparent 54%),linear-gradient(135deg,#0c0904,#030303 70%)!important;
+ background-size:cover!important;background-position:center!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero>.auth-hero-art{
+ display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;
+ z-index:1!important;left:0!important;right:auto!important;bottom:0!important;top:0!important;
+ width:72%!important;height:100%!important;max-width:none!important;object-fit:contain!important;
+ object-position:left bottom!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero>.auth-brand{
+ display:flex!important;visibility:visible!important;opacity:1!important;position:absolute!important;
+ z-index:8!important;top:9%!important;right:5%!important;left:auto!important;bottom:auto!important;
+ transform:none!important;width:30%!important;max-width:30%!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;
+ white-space:nowrap!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero>.auth-brand img{
+ display:block!important;visibility:visible!important;opacity:1!important;width:clamp(76px,22vw,142px)!important;
+ height:clamp(76px,22vw,142px)!important;object-fit:contain!important;flex:0 0 auto!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero>.auth-brand strong{
+ display:block!important;color:#ffe18a!important;font-size:clamp(23px,6vw,39px)!important;
+ font-weight:900!important;text-shadow:0 0 12px rgba(255,196,64,.65)!important;
+}
+html body .auth-shell.live-homepage-identity>.auth-hero>.auth-brand span{
+ display:block!important;color:#f3d078!important;font-size:clamp(17px,4.2vw,27px)!important;
+ font-weight:900!important;letter-spacing:2px!important;text-shadow:0 0 10px rgba(255,196,64,.45)!important;
+}
+@media(min-width:421px){
+ html body .auth-shell.live-homepage-identity>.auth-hero{height:min(80vw,560px)!important}
+}
+
 </style>
 <style>
 :root{--bg:#070706;--line:#282723;--gold:#d2a653;--gold2:#f0c96e;--text:#f7f3e9;--muted:#a6a198;--green:#5fd38b;--red:#e56e6e}
