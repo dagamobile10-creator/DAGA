@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="/DAGA/auth/auth.css?v=live-exact-842ca674">
-<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=live-exact-842ca674">
+<link rel="stylesheet" href="/DAGA/auth/auth.css?v=hero-match-0e27051">
+<link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=hero-match-0e27051">
 <title>ضجه — Live Voice</title>
 <style id="live-auth-hero-fullbleed">
 /* Reuse the exact sign-in hero art, but remove every enclosing card/frame in LIVE. */
@@ -458,39 +458,29 @@ function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis
 </script>
 
 <style id="live-hero-final-override">
-/* LIVE uses the same real hero layers as the owner-login screen.
-   Keep the exact portrait image and brand mark as foreground elements. */
+/* Exact same approved hero artwork, crop and dimensions used by auth/owner.html.
+   The artwork is the shared background in daga-home-identity.css. */
 html body #shell>.auth-shell.live-homepage-identity{
- display:block!important;box-sizing:border-box!important;
- width:100vw!important;max-width:none!important;min-width:100vw!important;
- height:auto!important;min-height:0!important;
- margin:0 0 0 calc(50% - 50vw)!important;padding:0!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- overflow:visible!important;background:transparent!important;
+ display:block!important;box-sizing:border-box!important;width:100vw!important;
+ max-width:none!important;min-width:100vw!important;height:auto!important;min-height:0!important;
+ margin:0 0 0 calc(50% - 50vw)!important;padding:0!important;border:0!important;
+ border-radius:0!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;
 }
 html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
  display:block!important;position:relative!important;box-sizing:border-box!important;
- width:100%!important;max-width:100%!important;
- height:clamp(300px,78vw,420px)!important;max-height:420px!important;
- min-height:0!important;flex:none!important;margin:0!important;padding:0!important;
- overflow:hidden!important;border:0!important;border-radius:0!important;
- background-color:#030303!important;background-image:none!important;
+ width:100%!important;max-width:100%!important;height:clamp(340px,80vw,560px)!important;
+ max-height:560px!important;min-height:0!important;flex:none!important;margin:0!important;padding:0!important;
+ overflow:hidden!important;border:0!important;border-radius:0!important;background-color:#030303!important;
+ background-repeat:no-repeat!important;background-size:116% auto!important;background-position:center -18px!important;
 }
-html body #shell>.auth-shell.live-homepage-identity>.auth-hero>.auth-hero-art{
- display:block!important;visibility:visible!important;opacity:1!important;
- position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
- max-width:none!important;object-fit:cover!important;object-position:center 16%!important;
- z-index:1!important;
-}
+html body #shell>.auth-shell.live-homepage-identity>.auth-hero>.auth-hero-art,
 html body #shell>.auth-shell.live-homepage-identity>.auth-hero>.auth-brand{
- display:flex!important;visibility:visible!important;opacity:1!important;
- position:absolute!important;z-index:8!important;
- top:clamp(12px,3vw,20px)!important;left:50%!important;right:auto!important;
- transform:translateX(-50%)!important;
+ display:none!important;visibility:hidden!important;
 }
 @media(max-width:420px){
  html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
-  height:78vw!important;max-height:340px!important;
+  height:80vw!important;max-height:560px!important;background-size:116% auto!important;
+  background-position:center -16px!important;
  }
 }
 </style>
