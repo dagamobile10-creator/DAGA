@@ -82,14 +82,54 @@ header .brand,.brand{font-size:19px!important}
 
 
 <style id="daga-live-login-identity">
-/* Match owner-login hero dimensions and portrait crop; keep all LIVE content below it. */
-html body .auth-shell .auth-hero{width:100%!important;max-width:100%!important;height:clamp(340px,62svh,520px)!important;max-height:520px!important;min-height:0!important;flex:0 0 auto!important;position:relative!important;overflow:hidden!important;isolation:isolate!important;background:radial-gradient(ellipse at 50% 65%,rgba(222,156,31,.24),transparent 52%),linear-gradient(135deg,#0c0904,#030303 70%)!important;border:0!important;outline:0!important;border-radius:0!important;clip-path:none!important;box-shadow:none!important}
-html body .auth-shell .auth-hero>.auth-hero-art{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;z-index:1!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important;object-position:center 16%!important;transform:scale(1.14)!important;transform-origin:center 42%!important;pointer-events:none!important}
-html body .auth-shell .auth-hero>.auth-brand{position:absolute!important;z-index:8!important;top:clamp(12px,3vw,20px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:max-content!important;max-width:calc(100% - 28px)!important;padding:7px 13px!important;border:1px solid rgba(241,213,143,.62)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(8,8,7,.82),rgba(25,19,9,.72))!important;box-shadow:0 3px 16px rgba(0,0,0,.48),0 0 12px rgba(207,159,62,.16)!important;color:#f1d58f!important;direction:rtl!important;line-height:1!important;text-align:center!important;pointer-events:none!important;white-space:nowrap!important}
-html body .auth-shell .auth-brand img{width:clamp(34px,8vw,46px)!important;height:clamp(34px,8vw,46px)!important;object-fit:contain!important;flex:0 0 auto!important}
-html body .auth-shell .auth-brand strong{display:block!important;color:#fff1c8!important;font-family:Cairo,Tahoma,Arial,sans-serif!important;font-size:clamp(19px,4.8vw,26px)!important;font-weight:900!important;text-shadow:0 1px 8px #000,0 0 10px rgba(241,213,143,.28)!important}
-html body .auth-shell .auth-brand span{display:block!important;color:#f1d58f!important;font-family:Arial,sans-serif!important;font-size:clamp(10px,2.4vw,13px)!important;font-weight:800!important;letter-spacing:2px!important;text-shadow:0 1px 6px #000!important}
-@media(max-width:420px){html body .auth-shell .auth-hero{height:71vw!important;max-height:310px!important;border-radius:0!important;clip-path:none!important}}
+/* Show the complete approved login portrait: never crop the head, arms, or wristwatch. */
+html body .auth-shell .auth-hero{
+  display:block!important;position:relative!important;
+  width:100%!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  flex:none!important;overflow:hidden!important;isolation:isolate!important;
+  padding:0!important;margin:0!important;
+  background:#050403!important;border:0!important;outline:0!important;
+  border-radius:0!important;clip-path:none!important;box-shadow:none!important;
+}
+html body .auth-shell .auth-hero>.auth-hero-art{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;inset:auto!important;
+  width:100%!important;height:auto!important;
+  min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:none!important;
+  object-fit:contain!important;object-position:center top!important;
+  transform:none!important;transform-origin:center center!important;
+  margin:0 auto!important;pointer-events:none!important;
+}
+html body .auth-shell .auth-hero>.auth-brand{
+  position:absolute!important;z-index:8!important;
+  top:clamp(12px,3vw,20px)!important;left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;display:flex!important;
+  visibility:visible!important;opacity:1!important;
+  flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:9px!important;width:max-content!important;max-width:calc(100% - 28px)!important;
+  padding:7px 13px!important;border:1px solid rgba(241,213,143,.62)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(8,8,7,.82),rgba(25,19,9,.72))!important;
+  box-shadow:0 3px 16px rgba(0,0,0,.48),0 0 12px rgba(207,159,62,.16)!important;
+  color:#f1d58f!important;direction:rtl!important;line-height:1!important;
+  text-align:center!important;pointer-events:none!important;white-space:nowrap!important;
+}
+html body .auth-shell .auth-brand img{
+  width:clamp(34px,8vw,46px)!important;height:clamp(34px,8vw,46px)!important;
+  object-fit:contain!important;flex:0 0 auto!important;
+}
+html body .auth-shell .auth-brand strong{
+  display:block!important;color:#fff1c8!important;font-family:Cairo,Tahoma,Arial,sans-serif!important;
+  font-size:clamp(19px,4.8vw,26px)!important;font-weight:900!important;
+  text-shadow:0 1px 8px #000,0 0 10px rgba(241,213,143,.28)!important;
+}
+html body .auth-shell .auth-brand span{
+  display:block!important;color:#f1d58f!important;font-family:Arial,sans-serif!important;
+  font-size:clamp(10px,2.4vw,13px)!important;font-weight:800!important;
+  letter-spacing:2px!important;text-shadow:0 1px 6px #000!important;
+}
 </style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">#dagaAuthPanel{display:none!important}html,body{margin:0!important}#daga-global-navigation{display:none!important}</style>
