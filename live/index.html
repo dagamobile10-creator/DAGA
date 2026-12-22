@@ -6,9 +6,11 @@
 <link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=owner-hero-rootfix-3f678f4">
 <title>ضجه — Live Voice</title>
 <style id="live-auth-hero-fullbleed">
-
-/* Match the owner-login shell and hero geometry. Shared CSS supplies the
-   approved composite artwork (MH + DAGA logo) and hides duplicate foreground layers. */
+/* LIVE DAGA: lock the exact login-page hero scale and full portrait framing. */
+html,body,#shell,.shell,.auth-shell.live-homepage-identity,
+.auth-shell.live-homepage-identity>.auth-hero{
+ zoom:1!important;transform:none!important;scale:1!important;
+}
 html,body{width:100%!important;max-width:none!important;min-height:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important;background:#070706!important}
 .app{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 28px!important;min-height:100svh!important}
 .shell{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important}
@@ -25,7 +27,10 @@ html body #shell>.auth-shell.live-homepage-identity{
 html body #shell>.auth-shell.live-homepage-identity:before,
 html body #shell>.auth-shell.live-homepage-identity:after{display:none!important;content:none!important}
 html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
- width:100%!important;max-width:100%!important;overflow:hidden!important;
+ display:block!important;box-sizing:border-box!important;
+ width:100%!important;max-width:100%!important;
+ height:min(100vw,560px)!important;min-height:340px!important;max-height:560px!important;
+ margin:0!important;padding:0!important;flex:none!important;overflow:hidden!important;
  border:0!important;outline:0!important;clip-path:inset(0 round 30px 30px 0 0)!important;
  border-radius:30px 30px 0 0!important;background-clip:padding-box!important;
 }
@@ -34,9 +39,11 @@ html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
   width:calc(100vw - 20px)!important;margin:10px auto 18px!important;
   border-width:6px!important;border-radius:36px!important;
  }
- html body #shell>.auth-shell.live-homepage-identity>.auth-hero{border-radius:30px 30px 0 0!important}
+ html body #shell>.auth-shell.live-homepage-identity>.auth-hero{
+  height:min(100vw,560px)!important;max-height:560px!important;
+  border-radius:30px 30px 0 0!important;
+ }
 }
-
 </style>
 <style>
 :root{--bg:#070706;--line:#282723;--gold:#d2a653;--gold2:#f0c96e;--text:#f7f3e9;--muted:#a6a198;--green:#5fd38b;--red:#e56e6e}
