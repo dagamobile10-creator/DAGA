@@ -113,3 +113,28 @@ html body .auth-shell .field input{background:linear-gradient(110deg,#090908,#17
 html body .auth-shell .btn-primary{background:linear-gradient(110deg,#f8e2a8,#d4a344 54%,#f2d487)!important;color:#181106!important;border:1px solid #f3d68d!important;box-shadow:0 0 15px rgba(222,174,65,.32),inset 0 1px 0 #fff4cf!important}
 html body .auth-shell .btn-secondary{background:linear-gradient(145deg,#211a0e,#0b0a08)!important;border:1px solid #806536!important;color:#f3dfb3!important;box-shadow:inset 0 0 12px rgba(188,141,51,.06)!important}
 @media(max-width:600px){html body .auth-shell .auth-content{border-radius:23px!important;padding:18px 15px max(25px,env(safe-area-inset-bottom))!important}}
+
+/* LIVE DAGA — exact top crop of the ENTRY role-selection poster.
+   The embedded WebP is byte-identical to entry/index.html .poster.
+   Match entry scale (100% width), reveal MH through the crossed arms/watch,
+   and remove the previous 116% zoom / short crop. */
+html body .auth-shell .auth-hero{
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:clamp(420px,105vw,620px)!important;
+  max-height:620px!important;
+  min-height:0!important;
+  flex:0 0 auto!important;
+  overflow:hidden!important;
+  background-repeat:no-repeat!important;
+  background-size:100% auto!important;
+  background-position:center top!important;
+}
+@media(max-width:420px){
+  html body .auth-shell .auth-hero{
+    height:105vw!important;
+    max-height:620px!important;
+    background-size:100% auto!important;
+    background-position:center top!important;
+  }
+}
