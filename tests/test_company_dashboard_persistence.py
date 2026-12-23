@@ -51,7 +51,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
     def test_layout_merge_preserves_financial_values_when_entry_ids_change(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)")
-        end = dashboard.index("\\nasync function loadCompanyLayoutLabels", start)
+        end = dashboard.index("\nasync function loadCompanyLayoutLabels", start)
         loader = dashboard[start:end]
         self.assertIn("normalizeDashboardMatchName(x[2]?.adminLabel||x[0])===entryName", loader)
         self.assertIn("return [entry.name,prior?prior[1]:'0',meta]", loader)
