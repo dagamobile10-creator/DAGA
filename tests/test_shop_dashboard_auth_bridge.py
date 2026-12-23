@@ -212,7 +212,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn('id="live-signin-hero"', live)
         self.assertIn('class="auth-shell live-homepage-identity"', live)
         self.assertIn('class="auth-hero"', live)
-        self.assertIn('background-size:112% auto!important;background-position:62% -32px!important', live)
+        self.assertIn('background-size:116% auto!important;background-position:center -18px!important', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
         self.assertIn("function toggleLive()", live)
