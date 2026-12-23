@@ -614,17 +614,30 @@ function isCompanyLinkedBalanceEntry(col,entry){
   !!String(meta.linkedCompany||meta.serviceAgent||meta.companyId||meta.linkedCompanyId||'').trim()||
   !!canonicalServiceAgent(entry[0]);
 }
+function normalizeDashboardMatchName(value){
+ return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+}
 async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
  try{
   const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');
   if(!d.layout||!Array.isArray(d.layout.columns)||!d.layout.columns.length)return;
-  const previous=cols.slice();
+  const previous=cols.slice(),usedColumns=new Set();
   const next=d.layout.columns.filter(x=>x&&x.enabled!==false).map((column,index)=>{
-   const old=previous.find(x=>String(x.id||'')===String(column.id))||previous.find(x=>String(x.key||'')===String(column.key));
+   const columnName=normalizeDashboardMatchName(column.name||column.adminLabel);
+   let old=previous.find(x=>!usedColumns.has(x)&&String(x.id||'')===String(column.id));
+   if(!old)old=previous.find(x=>!usedColumns.has(x)&&String(x.key||'')===String(column.key));
+   if(!old)old=previous.find(x=>!usedColumns.has(x)&&String(x.role||'')===String(column.role||'')&&normalizeDashboardMatchName(x.adminLabel||x.name)===columnName);
+   if(!old&&previous.length===d.layout.columns.length){const candidate=previous[index];if(candidate&&!usedColumns.has(candidate)&&String(candidate.role||'')===String(column.role||''))old=candidate;}
+   if(old)usedColumns.add(old);
    const oldEntries=old&&Array.isArray(old.entries)?old.entries:[];
+   const usedEntries=new Set();
    const entries=(column.entries||[]).filter(x=>x&&x.enabled!==false).map((entry,j)=>{
-    const prior=oldEntries.find(x=>String(x[2]?.id||'')===String(entry.id))||oldEntries.find(x=>String(x[2]?.stableKey||'')===String(entry.key));
+    const entryName=normalizeDashboardMatchName(entry.name);
+    let prior=oldEntries.find(x=>!usedEntries.has(x)&&String(x[2]?.id||'')===String(entry.id));
+    if(!prior)prior=oldEntries.find(x=>!usedEntries.has(x)&&String(x[2]?.stableKey||'')===String(entry.key));
+    if(!prior)prior=oldEntries.find(x=>!usedEntries.has(x)&&normalizeDashboardMatchName(x[2]?.adminLabel||x[0])===entryName);
+    if(prior)usedEntries.add(prior);
     const meta=Object.assign({},prior&&prior[2]&&typeof prior[2]==='object'?prior[2]:{});
     Object.assign(meta,{id:entry.id,stableKey:entry.key,adminLabel:entry.name,role:entry.treatment==='asset'?'asset':entry.treatment==='other_company'?'other-company':entry.treatment==='service'?'card-agent:'+String(entry.linkedCompany||''):meta.role||'custom',treatment:entry.treatment,linkedCompany:entry.linkedCompany||''});
     return [entry.name,prior?prior[1]:'0',meta];

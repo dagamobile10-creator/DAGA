@@ -232,7 +232,7 @@ class VoiceIdentityGateTests(unittest.TestCase):
 class LiveClientSessionForwardingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
 
     def test_session_bridge_uses_session_storage_and_bearer_header(self):
@@ -257,7 +257,7 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertIn('id="live-auth-hero-fullbleed"', self.client)
         self.assertIn('id="live-signin-hero-exact-match"', self.client)
         self.assertIn('height:78vw!important;max-height:340px!important', self.client)
-        self.assertIn('background-size:106% auto!important;background-position:center top!important', self.client)
+        self.assertIn('background-size:116% auto!important;background-position:center -18px!important', self.client)
         self.assertIn('width:100%!important;max-width:none!important', self.client)
         self.assertIn('border-radius:0!important', self.client)
         self.assertIn('class="auth-shell live-homepage-identity"', self.client)
@@ -288,7 +288,7 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
 class LiveDagaLoginFlowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         cls.auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
 
@@ -335,7 +335,7 @@ class AuthenticatedMemoryIsolationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        cls.client = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        cls.client = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
 
     def test_authenticated_memory_uses_server_account_id_not_client_user_id(self):
         route = self.worker[self.worker.index('if (url.pathname === "/memory"'):self.worker.index('if (url.pathname === "/liveavatar/avatars"')]
