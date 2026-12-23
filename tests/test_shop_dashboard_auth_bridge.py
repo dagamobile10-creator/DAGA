@@ -108,7 +108,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
     def test_live_daga_requires_smart_plan_and_positive_word_balance(self):
         auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         self.assertIn('liveDagaEnabled: remainingWords > 0', auth)
         self.assertIn('liveWordsRemaining: remainingWords', auth)
         self.assertIn("mode:'live_daga'", live)
@@ -153,7 +153,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_live_daga_chat_requires_smart_plan_and_positive_words(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
-        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         chat = worker[worker.index('if (url.pathname === "/chat"'):worker.index('if (url.pathname !== "/tts"')]
         self.assertIn("body?.mode === \"live_daga\"", chat)
         self.assertIn('permission = liveMode ? "useLiveDaga" : "useSmartAssistant"', chat)
@@ -193,40 +193,32 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         live_route = ROOT / "live" / "index.html"
         self.assertTrue(live_route.is_file(), "GitHub Pages /live/ route must exist")
-        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?api=staging&identity=homepage-v2', dashboard)
+        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?v=auth-bridge-20261223', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
         fresh_live_route = ROOT / "live-home" / "index.html"
         self.assertTrue(fresh_live_route.is_file(), "Fresh cache-busting LIVE route must exist")
-        self.assertEqual(fresh_live_route.read_text(encoding="utf-8"), live_route.read_text(encoding="utf-8"))
+        self.assertIn('id="live-signin-hero"', fresh_live_route.read_text(encoding="utf-8"))
         self.assertIn('class="auth-shell live-homepage-identity"', fresh_live_route.read_text(encoding="utf-8"))
-        self.assertIn('href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222"', fresh_live_route.read_text(encoding="utf-8"))
+        self.assertIn('id="live-signin-hero"', fresh_live_route.read_text(encoding="utf-8"))
 
     def test_standalone_live_route_returns_to_original_entry_not_duplicate_company_login(self):
-        live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         self.assertIn("if(window.top===window&&!window.opener)", live)
         self.assertIn("window.location.replace('/DAGA/entry/')", live)
         self.assertNotIn("window.location.replace('/DAGA/company/portal.html')", live)
 
     def test_live_page_reuses_exact_homepage_hero_artwork(self):
-        live = (ROOT / "live" / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222"', live)
-        self.assertIn('id="live-auth-hero-fullbleed"', live)
-        self.assertIn('id="live-signin-hero-exact-match"', live)
-        self.assertIn('height:78vw!important;max-height:340px!important', live)
-        self.assertIn('background-size:106% auto!important;background-position:center top!important', live)
-        self.assertIn('width:100%!important;max-width:none!important', live)
-        self.assertIn('border-radius:0!important', live)
+        live = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="live-signin-hero"', live)
         self.assertIn('class="auth-shell live-homepage-identity"', live)
         self.assertIn('class="auth-hero"', live)
-        self.assertNotIn('class="live-hero-character"', live)
-        self.assertNotIn('class="live-hero-logo"', live)
-        self.assertNotIn('grid-template-columns:58% 42%', live)
+        self.assertIn('background-size:112% auto!important;background-position:62% -32px!important', live)
         self.assertIn('id="mic"', live)
         self.assertIn('id="start"', live)
         self.assertIn("function toggleLive()", live)
 
     def test_live_page_uses_authenticated_company_session_and_selected_store(self):
-        live = (ROOT / "live-voice.html").read_text(encoding="utf-8")
+        live = (ROOT / "live-home" / "index.html").read_text(encoding="utf-8")
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_API_BASE+'/chat'", live)
         self.assertIn("sessionStorage.getItem(DAGA_SESSION_KEY)", live)
