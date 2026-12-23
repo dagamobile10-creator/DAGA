@@ -116,7 +116,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("live_daga_quota_insufficient", worker)
         self.assertIn("LIVE DAGA generated text characters", worker)
         self.assertIn('const voiceIdentityRequired = true;', worker)
-        self.assertIn("liveDagaEligible=company.smartAssistantEnabled===true&&Number(company.liveWordsRemaining||0)>0&&company.liveDagaEnabled===true", live)
+        self.assertIn("liveDagaEligible=company.liveDagaEnabled===true&&remaining>0", live)
     def test_company_subscription_enables_kallim_daga(self):
         auth = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
