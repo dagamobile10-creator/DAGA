@@ -257,7 +257,7 @@ class LiveClientSessionForwardingTests(unittest.TestCase):
         self.assertIn('id="live-auth-hero-fullbleed"', self.client)
         self.assertIn('id="live-signin-hero-exact-match"', self.client)
         self.assertIn('height:78vw!important;max-height:340px!important', self.client)
-        self.assertIn('background-size:106% auto!important;background-position:center top!important', self.client)
+        self.assertIn('background-size:116% auto!important;background-position:center -18px!important', self.client)
         self.assertIn('width:100%!important;max-width:none!important', self.client)
         self.assertIn('border-radius:0!important', self.client)
         self.assertIn('class="auth-shell live-homepage-identity"', self.client)
