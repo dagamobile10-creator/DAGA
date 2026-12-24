@@ -642,8 +642,17 @@ async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
     Object.assign(meta,{id:entry.id,stableKey:entry.key,adminLabel:entry.name,role:entry.treatment==='asset'?'asset':entry.treatment==='other_company'?'other-company':entry.treatment==='service'?'card-agent:'+String(entry.linkedCompany||''):meta.role||'custom',treatment:entry.treatment,linkedCompany:entry.linkedCompany||''});
     return [entry.name,prior?prior[1]:'0',meta];
    });
+   // The layout endpoint stores the configured labels/order, not the live ledger.
+   // Keep every live entry that is absent from that configuration (for example,
+   // an item added directly from the company dashboard) with its original value
+   // and metadata instead of silently dropping it on the next login.
+   oldEntries.forEach(entry=>{
+    if(!usedEntries.has(entry)){usedEntries.add(entry);entries.push(entry);}
+   });
    return {id:column.id,key:column.key,name:column.name,adminLabel:column.name,role:column.role||old?.role||'custom',entries};
   });
+  // Likewise retain live columns that are not represented in the owner layout.
+  previous.forEach(column=>{if(!usedColumns.has(column))next.push(column);});
   if(next.length){cols=next;ensureStableIdentities();render();persist();}
  }catch(err){console.warn('company_dashboard_layout_unavailable',String(err&&err.message||err));}
 }
