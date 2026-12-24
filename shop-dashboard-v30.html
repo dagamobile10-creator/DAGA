@@ -769,6 +769,7 @@ async function loadServerDashboardData(storeId,token){
  }else if(data.snapshot){
   console.warn('DAGA owner preview ignored an invalid/empty company snapshot; retained local/default columns.');
  }
+ serverDashboardLastSnapshot=JSON.stringify({cols,ledger,closedDays});
  serverDashboardReady=true;
 }
 function persist(){
@@ -875,7 +876,17 @@ async function saveDashboardColumnLayout(){
   return {id:columnId,key:String(col.key||columnId),name:String(col.adminLabel||col.name||'').trim(),role:String(col.role||'custom'),enabled:true,entries};
  });
  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':user.storeId},body:JSON.stringify({storeId:user.storeId,columns}),cache:'no-store',credentials:'omit'});
- const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ ترتيب الأعمدة');return data;
+ const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ ترتيب الأعمدة');
+ if(data.ok!==true||data.storeId!==user.storeId||!Array.isArray(data.layout?.columns)||data.layout.columns.length!==columns.length)throw new Error('السيرفر لم يؤكد حفظ تخطيط الأعمدة');
+ const verify=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout?storeId='+encodeURIComponent(user.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':user.storeId},cache:'no-store',credentials:'omit'});
+ const saved=await verify.json().catch(()=>({}));
+ if(!verify.ok||saved.storeId!==user.storeId||!Array.isArray(saved.layout?.columns)||saved.layout.columns.length!==columns.length)throw new Error(saved.error||'تعذر التحقق من تخطيط الأعمدة بعد الحفظ');
+ for(let i=0;i<columns.length;i++){
+  const expected=columns[i],actual=saved.layout.columns[i];
+  if(String(actual.id)!==String(expected.id)||String(actual.name)!==String(expected.name)||String(actual.role)!==String(expected.role)||(actual.entries||[]).length!==(expected.entries||[]).length)throw new Error('تخطيط الأعمدة المحفوظ لا يطابق التعديل الأخير');
+  for(let j=0;j<expected.entries.length;j++)if(String(actual.entries[j]?.id)!==String(expected.entries[j].id)||String(actual.entries[j]?.name)!==String(expected.entries[j].name))throw new Error('بعض بنود الأعمدة لم تُحفظ كما هي');
+ }
+ return data;
 }
 async function moveDashboardColumn(index,direction){
  const target=index+direction;
