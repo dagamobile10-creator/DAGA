@@ -2083,16 +2083,13 @@ function executeLiveDelete(){
   if(p.agentDelta){const applied=applyCardAgentDelta(p.agentName,p.agentDelta,'حذف '+p.name);if(!applied.ok)throw new Error(applied.message);}
   if(p.impactDelta!==0)money.entry[1]=String(num(money.entry[1])+p.impactDelta);
   const removed=cols[p.ci].entries.splice(p.index,1)[0];
-  addfunction normAccountingName(v){
- return String(v||'').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-}
-Value:null,moneyDelta:p.impactDelta});
+  addLedger('حذف بند بعد مراجعة LIVE',`${removed[0]} — ${fmt(num(removed[1]))} جنيه من ${cols[p.ci].name}; تأثير الفلوس ${p.impactDelta>0?'+':''}${fmt(p.impactDelta)} جنيه.`,{column:cols[p.ci].name,entryName:removed[0],oldValue:num(removed[1]),newValue:null,moneyDelta:p.impactDelta});
   if(!persist())throw new Error('live_delete_persist_failed');
   render();dagaLivePendingDelete=null;dagaLivePendingOrder=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';return true;
  }catch(error){cols=backup.cols;ledger=backup.ledger;closedDays=backup.closedDays;persist();render();dagaLivePendingDelete=null;return false;}
 }
 function normAccountingName(v){
- return String(v||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ return String(v||'').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 }
 function canonicalServiceAgent(name){
  const n=normAccountingName(name);
