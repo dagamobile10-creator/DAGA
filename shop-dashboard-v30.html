@@ -2034,9 +2034,9 @@ function answerLiveAccountingQuestion(raw){
  let entry=namedEntry;
  if(isDelete&&!entry)return 'مش لاقي اسم البند اللي تقصده في عمود '+label+'. قلّي اسم البند عشان أحسب أثره من بيانات الداشبورد الفعلية.';
  if(!entry){
-  const treatment=role==='cards'&&/اصل|اصول/u.test(q)?'asset':role==='cards'&&/شركة اخرى|شركه اخرى|شركة تانيه/u.test(q)?'other_company':'standard';
+  const treatment=role==='cards'&&/اصل|اصول/u.test(q)?'asset':(role==='cards'||role==='balance')&&/شركة اخرى|شركه اخرى|شركة تانيه/u.test(q)?'other_company':'standard';
   const companyName=(q.match(/(?:شركة اخرى|شركه اخرى|شركة تانيه)\s+([\u0600-\u06FF]+)/u)||[])[1]||null;
-  entry=[String(companyName||'بند افتراضي'),String(isDelete?-amount:amount),{role:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment,linkedCompany:companyName||null}];
+  entry=[String(companyName||'بند افتراضي'),String(isDelete?-amount:amount),{role:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment:treatment==='other_company'?'other_company':treatment,linkedCompany:companyName||null}];
  }
  const impact=moneyImpactForManualEdit(target.ci,entry[0],delta,entry);
  if(impact.directMoneyEdit)return 'لو بتغيّر بند الفلوس الأساسية نفسه، ده تعديل مباشر للقيمة، ومش بنضيف أو نخصم فرق تلقائي من نفس البند. مفيش أي تغيير اتسجل.';
