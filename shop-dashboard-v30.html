@@ -1111,7 +1111,7 @@ function confirmCreateEntry(){
  }
  const meta={...(p.entryMeta||{}),id:p.entryMeta?.id||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2)};if(!meta.role)meta.role=columnRole(cols[p.i])==='cards'&&serviceAgentForCardEntry(p.n)?'card-agent:'+serviceAgentForCardEntry(p.n):columnRole(cols[p.i])==='balance'&&canonicalServiceAgent(p.n)?'agent:'+canonicalServiceAgent(p.n):'custom';const created=[p.n,String(p.amount),meta];if(isDailyMoneyColumn(p.i)||columnRole(cols[p.i])==='expenses')created[2]={...created[2],moneyPosted:true};if(Number.isInteger(p.mergeTarget)){const target=cols[p.i].entries[p.mergeTarget];if(!target){alert('البند الموجود اتغير. راجع الإضافة من جديد.');return;}target[1]=String(num(target[1])+p.amount);}else cols[p.i].entries.push(created);
  addLedger('إضافة بند بعد مراجعة',p.n+' — '+fmt(p.amount)+' جنيه في '+cols[p.i].name+'؛ تأثير الفلوس '+fmt(p.impact.delta)+' جنيه'+(p.impact.agentName?'؛ رصيد '+p.impact.agentName+' زاد '+fmt(p.impact.agentDelta)+' جنيه':'')+(p.crossColumnSettlement?'؛ تسوية خصم '+fmt(p.crossColumnSettlement.amount)+' من '+cols[p.crossColumnSettlement.columnIndex].name:''),{column:cols[p.i].name,entryName:p.n,oldValue:null,newValue:p.amount,moneyDelta:p.impact.delta,settlementColumn:p.crossColumnSettlement?cols[p.crossColumnSettlement.columnIndex].name:null,settlementAmount:p.crossColumnSettlement?.amount||0,agentName:p.impact.agentName||null,agentDelta:p.impact.agentDelta||0});
- pendingCreate=null;persist();closeModal();render();open('<h2>تمت الإضافة</h2><p class="status">تم حفظ البند بعد التأكيد.</p><button class="primary" onclick="closeModal()">تمام</button>');
+ pendingCreate=null;dagaLastLiveCardCreateSaved=persist();closeModal();render();if(!dagaLiveExecutingCardCreate)open('<h2>تمت الإضافة</h2><p class="status">تم حفظ البند بعد التأكيد.</p><button class="primary" onclick="closeModal()">تمام</button>');
 }
 function removeEntry(i){if(!cols[i].entries.length)return alert('مفيش بنود في العمود');open(`<h2>اختار البند للحذف</h2><p class="small">من عمود ${esc(cols[i].name)}. الحذف سيتسجل في سجل الحركات.</p>${cols[i].entries.map((e,j)=>`<button class="removeRow" onclick="confirmDelete(${i},${j})"><span>${esc((e[2]&&e[2].adminLabel)||e[0])}</span><b>${fmt(num(e[1]))} ج.م</b></button>`).join('')}`)}
 function confirmDelete(i,j){
@@ -1946,7 +1946,7 @@ function closeLiveDagaPanel(){
  if(panel){panel.classList.remove('open','docked');panel.setAttribute('aria-hidden','true');}
  document.body.style.overflow='';
  dagaLiveWindow=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
- dagaLivePendingOrder=null;dagaLivePendingClarification=null;dagaLivePendingDelete=null;dagaLiveLastPreview='';dagaLiveActiveOrder=null;
+ dagaLivePendingOrder=null;dagaLivePendingClarification=null;dagaLivePendingDelete=null;dagaLivePendingCardCreate=null;dagaLiveLastPreview='';dagaLiveActiveOrder=null;
  // Discard any unconfirmed LIVE-only command/clarification. It must never leak into
  // the separate "كلم ضجة" modal after LIVE is closed.
  pendingOrder=null;pendingClarification=null;
@@ -1991,7 +1991,7 @@ function liveOrderCancellation(text){
  return /^(لا|لاا|الغ|الغاء|مش موافق|مش عايز|مش عاوز|بلاش|وقف|استنى|استني|cancel|no)(\s+(يا\s*)?(صاحبي|حبيبي|عم))?$/.test(n);
 }
 function hasPendingLiveOrder(){
- return !!(dagaLiveOrderPending||dagaLivePendingOrder||dagaLivePendingDelete);
+ return !!(dagaLiveOrderPending||dagaLivePendingOrder||dagaLivePendingDelete||dagaLivePendingCardCreate);
 }
 function describeLiveOrder(p){
  const money=findMoneyEntry(),current=money?num(money.entry[1]):0;
@@ -2024,18 +2024,55 @@ window.addEventListener('message',function(event){
  if(!event.data||event.data.type!=='DAGA_LIVE_ORDER_REQUEST')return;
  const id=event.data.id,text=String(event.data.text||'').trim();
  if(typeof id!=='string'||!text)return;
+ if(dagaLivePendingCardCreate&&dagaLivePendingCardCreate.stage!=='confirm'){
+  const q=dagaLivePendingCardCreate,n=normAccountingName(text);
+  if(liveOrderCancellation(text)){
+   dagaLivePendingCardCreate=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
+   sendLiveOrderReply(event.source,id,'تم إلغاء إضافة بند الكروت. لم يتغير أي رصيد.',true);return;
+  }
+  if(q.stage==='treatment'){
+   if(/(^| )(اصل|اصول)( |$)/.test(n)){
+    const ok=prepareLiveCardCreate('asset',null);
+    sendLiveOrderReply(event.source,id,ok?liveCardCreatePreview():'مش قادر أجهّز الإضافة بأمان. راجع وجود بند الفلوس الأساسية في عمود الكروت. لم يتغير أي رصيد.',true);return;
+   }
+   if(/شركه|شركة|اخرى|تانيه|تاني|غيرها/.test(n)){
+    q.stage='companyName';
+    sendLiveOrderReply(event.source,id,'تمام، شركة أخرى. قولّي اسم الشركة اللي هيتسجل باسمها المبلغ في عمود الرصيد.',true);return;
+   }
+   sendLiveOrderReply(event.source,id,'لازم أحدد نوع البند الأول: أصل ولا شركة أخرى؟ لسه ما سجلتش أي حاجة.',true);return;
+  }
+  if(q.stage==='companyName'){
+   const companyName=String(text).replace(/(?:اسم الشركة|اسم شركه|الشركة اسمها|الشركه اسمها|شركة أخرى|شركة تانية|اسمها)/giu,' ').replace(/\s+/g,' ').trim();
+   if(!companyName||/^(اصل|اصول|شركه|شركة|اخرى|تانيه)$/u.test(companyName)){
+    sendLiveOrderReply(event.source,id,'محتاج اسم الشركة نفسها عشان أربط الرصيد باسمها. لم يتم تسجيل أي تغيير.',true);return;
+   }
+   const ok=prepareLiveCardCreate('other_company',companyName);
+   sendLiveOrderReply(event.source,id,ok?liveCardCreatePreview():'مش قادر أجهّز الإضافة بأمان. راجع بيانات الداشبورد. لم يتغير أي رصيد.',true);return;
+  }
+ }
  if(!dagaLivePendingClarification&&hasPendingLiveOrder()&&liveOrderConfirmation(text)){
    dagaLiveOrderPending=true;
   const before=ledger[0]?.id,confirmedOrder=dagaLivePendingOrder;
   let succeeded=false;
   try{
-   if(dagaLivePendingDelete)succeeded=executeLiveDelete();
+   if(dagaLivePendingCardCreate&&dagaLivePendingCardCreate.stage==='confirm'){
+    const q=dagaLivePendingCardCreate,backup={cols:JSON.parse(JSON.stringify(cols)),ledger:JSON.parse(JSON.stringify(ledger)),closedDays:JSON.parse(JSON.stringify(closedDays))};
+    pendingCreate=q.prepared;dagaLiveExecutingCardCreate=true;dagaLastLiveCardCreateSaved=false;
+    confirmCreateEntry();
+    succeeded=dagaLastLiveCardCreateSaved===true&&cols[q.i]?.entries?.some(e=>e[2]?.id===q.prepared.entryMeta?.id);
+    if(!succeeded){cols=backup.cols;ledger=backup.ledger;closedDays=backup.closedDays;render();persist();}
+    dagaLiveExecutingCardCreate=false;
+   }else if(dagaLivePendingDelete)succeeded=executeLiveDelete();
    else{withLiveOrderContext(()=>executeOrder());succeeded=ledger[0]?.id!==before&&!dagaLivePendingOrder&&dagaLastOrderSaved===true;}
   }catch(error){console.error('LIVE DAGA order execution failed',error);}
 
   dagaLiveOrderPending=false;
   if(succeeded){
    const completedOrder=confirmedOrder;
+   if(dagaLivePendingCardCreate&&dagaLivePendingCardCreate.stage==='confirm'){
+    const card=dagaLivePendingCardCreate;dagaLivePendingCardCreate=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
+    sendLiveOrderReply(event.source,id,'تمت إضافة '+card.n+' في عمود الكروت بقيمة '+fmt(card.amount)+' جنيه، وتصنيفه '+(card.treatment==='asset'?'أصل':'شركة أخرى باسم '+card.companyName)+'. تم حفظ التغيير في الداشبورد.',true);sendLiveDashboardSnapshot();return;
+   }
    let reply='تم تسجيل العملية فعلًا في الداشبورد: '+dagaLiveOrderSummary;
    if(completedOrder?.mode==='balanceOutsideReconcile'){
     const leftBalance=completedOrder.balanceBefore-completedOrder.transfer,leftOutside=completedOrder.outsideBefore-completedOrder.transfer;
@@ -2052,7 +2089,7 @@ window.addEventListener('message',function(event){
  }
  if(!dagaLivePendingClarification&&hasPendingLiveOrder()&&liveOrderCancellation(text)){
    dagaLiveOrderPending=true;
-  dagaLivePendingOrder=null;dagaLivePendingClarification=null;dagaLivePendingDelete=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
+  dagaLivePendingCardCreate=null;dagaLivePendingOrder=null;dagaLivePendingClarification=null;dagaLivePendingDelete=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
   sendLiveOrderReply(event.source,id,'تم إلغاء الخطوة دي. مفيش أي تغيير اتسجل. لسه في أوردر '+(dagaLiveActiveOrder?.name||'الحساب الحالي')+'.',true);return;
  }
  if(dagaLivePendingClarification){
@@ -2132,6 +2169,13 @@ window.addEventListener('message',function(event){
   withLiveOrderContext(()=>{const command=document.getElementById('cmd');if(command){command.value=text;review();}});
   sendLiveOrderReply(event.source,id,dagaLiveLastPreview||'مش قادر أطلع إجمالي واضح من البيانات الحالية.',true);return;
  }
+ const cardAdd=parseLiveCardAddIntent(text);
+ if(cardAdd){
+  if(cardAdd.error){sendLiveOrderReply(event.source,id,cardAdd.error,true);return;}
+  dagaLivePendingCardCreate={...cardAdd,stage:'treatment'};
+  dagaLiveOrderPending=false;
+  sendLiveOrderReply(event.source,id,'فهمت: إضافة '+cardAdd.name+' في عمود الكروت بمبلغ '+fmt(cardAdd.amount)+' جنيه. قبل التسجيل: البند ده أصل ولا شركة أخرى؟',true);return;
+ }
  const parsed=parseOrder(text);
  if(!parsed){sendLiveOrderReply(event.source,id,'',false);return;}
  withLiveOrderContext(()=>{const command=document.getElementById('cmd');if(command){command.value=text;review();}});
@@ -2144,6 +2188,54 @@ window.addEventListener('message',function(event){
 });
 
 let dagaLivePendingOrder=null,dagaLivePendingClarification=null,dagaLivePendingDelete=null,dagaLiveLastPreview='',dagaLiveActiveOrder=null;
+let dagaLivePendingCardCreate=null,dagaLiveExecutingCardCreate=false,dagaLastLiveCardCreateSaved=false;
+function parseLiveCardAddIntent(raw){
+ const original=String(raw||'').trim();
+ const norm=original.toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[،,]/g,' ').replace(/[؟?!]/g,' ').replace(/\s+/g,' ').trim();
+ if(!/(?:عمود الكروت|الكروت|كروت)/u.test(norm)||!/(?:ضيف|اضيف|اضف|اكتب|سجل|حط|زود|دخل|ادخل|ارفع)/u.test(norm))return null;
+ const cardsIndex=cols.findIndex(c=>columnRole(c)==='cards');
+ if(cardsIndex<0)return {error:'مش لاقي عمود الكروت في الداشبورد الحالي. لم يتم تسجيل أي تغيير.'};
+ let amount=NaN,amountToken='';
+ const numeric=[...norm.matchAll(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/g)];
+ if(numeric.length){amount=Number(numeric[numeric.length-1][1]);amountToken=numeric[numeric.length-1][1];}
+ else{
+  const words=[
+   [/خمسة\s*الاف|خمس\s*الاف|خمسه\s*الاف|خمسة\s*آلاف|خمس\s*آلاف/u,5000],
+   [/اربعة\s*الاف|اربعه\s*الاف|أربعة\s*آلاف/u,4000],
+   [/ثلاثة\s*الاف|تلات\s*الاف|تلاته\s*الاف|ثلاث\s*آلاف/u,3000],
+   [/الفين|ألفين|ألفان/u,2000],[/الف|ألف/u,1000],
+   [/خمسمية|خمسمائه|خمسمائة/u,500],[/ربعمية|اربعمية|أربعمية/u,400],
+   [/تلتمية|تلاتمية|ثلاثمية/u,300],[/ميتين|مئتين/u,200],[/مية|مئة|مائه/u,100]
+  ];
+  const found=words.find(x=>x[0].test(norm));if(found)amount=found[1];
+ }
+ if(!Number.isFinite(amount)||amount<=0)return {error:'سمعت إنك عايز تضيف بند في عمود الكروت، لكن المبلغ مش واضح. قل الاسم والمبلغ بالجنيه.'};
+ let name=norm.replace(/(?:عمود الكروت|في الكروت|للكروت|الكروت|في عمود|بمبلغ|مبلغ|قيمه|قيمة|جنيهات|جنيه|ضيف|اضيف|اضف|اكتب|سجل|حط|زود|دخل|ادخل|ارفع|بند|باسم|بقيمة)/gu,' ');
+ name=name.replace(/(?:^|\s)\d+(?:\.\d{1,2})?(?=\s|$)/gu,' ').replace(/\s+/g,' ').trim();
+ if(!name)return {error:'المبلغ واضح، لكن اسم البند مش واضح. قول الاسم والمبلغ في عمود الكروت.'};
+ const existing=cols[cardsIndex].entries.find(e=>normAccountingName(e[0])===normAccountingName(name));
+ if(existing)return {error:'البند '+name+' موجود بالفعل في عمود الكروت. مش هضيف نسخة مكررة؛ اطلب تعديل البند الموجود لو ده قصدك.'};
+ return {i:cardsIndex,name,amount};
+}
+function prepareLiveCardCreate(treatment,companyName){
+ const q=dagaLivePendingCardCreate;if(!q)return false;
+ try{
+  pendingCreate={i:q.i,n:q.name,amount:q.amount,requestedAt:new Date().toISOString()};
+  prepareNewEntry(q.i,q.name,q.amount,treatment,companyName||null);
+  const prepared=pendingCreate;
+  closeModal();
+  if(!prepared||!prepared.impact||!prepared.entryMeta){pendingCreate=null;return false;}
+  dagaLivePendingCardCreate={...q,stage:'confirm',treatment,companyName:companyName||null,prepared};
+  pendingCreate=null;dagaLiveOrderPending=true;
+  dagaLiveOrderSummary='إضافة '+q.name+' في عمود الكروت';
+  return true;
+ }catch(error){pendingCreate=null;closeModal();console.error('LIVE DAGA card preparation failed',error);return false;}
+}
+function liveCardCreatePreview(){
+ const q=dagaLivePendingCardCreate,p=q&&q.prepared;if(!p)return 'تعذر تجهيز معاينة آمنة. لم يتم تسجيل أي تغيير.';
+ const money=findMoneyEntry(),after=money?num(money.entry[1])+p.impact.delta:null;
+ return 'معاينة إضافة '+q.name+' في عمود الكروت بمبلغ '+fmt(q.amount)+' جنيه. النوع: '+(q.treatment==='asset'?'أصل':'شركة أخرى')+'. تأثير الفلوس الأساسية: '+(p.impact.delta>0?'+':'')+fmt(p.impact.delta)+' جنيه'+(money?'؛ الفلوس الأساسية من '+fmt(num(money.entry[1]))+' إلى '+fmt(after)+' جنيه':'')+(p.impact.agentName?'؛ رصيد '+p.impact.agentName+' في عمود الرصيد يتغير '+(p.impact.agentDelta>0?'+':'')+fmt(p.impact.agentDelta)+' جنيه':'')+'. '+String(p.impact.description||'')+' لم يتم الحفظ بعد. لو المعاينة صحيحة قول «أيوه نفّذ»، أو قول «إلغاء».';
+}
 function withLiveOrderContext(fn){
  const oldCmd=document.getElementById('cmd'),oldPreview=document.getElementById('orderPreview');
  const oldCmdId=oldCmd?.id,oldPreviewId=oldPreview?.id;
