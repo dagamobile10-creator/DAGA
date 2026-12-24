@@ -998,6 +998,27 @@ function updateRecon(){
 }
 function addEntry(i){open(`<h2>إضافة بند جديد</h2><p class="small">هيُضاف البند إلى عمود <b>${esc(cols[i].name)}</b>.</p><label>الاسم / البيان</label><input id="n" placeholder="اسم البند"><label>المبلغ بالجنيه</label><input id="a" inputmode="decimal" placeholder="مثال: 6000"><button class="primary" onclick="saveNewEntry(${i})">متابعة</button>`)}
 let pendingCreate=null;
+function findCrossColumnEntry(targetRole,name){
+ const wanted=normalizeDashboardMatchName(name);
+ if(!wanted)return null;
+ for(let ci=0;ci<cols.length;ci++){
+  if(columnRole(cols[ci])!==targetRole)continue;
+  for(let ei=0;ei<cols[ci].entries.length;ei++){
+   const entry=cols[ci].entries[ei];
+   if(normalizeDashboardMatchName((entry[2]&&entry[2].adminLabel)||entry[0])===wanted)return {columnIndex:ci,entryIndex:ei,entry};
+  }
+ }
+ return null;
+}
+function chooseCrossColumnSettlement(mode){
+ const p=pendingCreate;if(!p||!p.crossColumnMatch)return;
+ if(!['settle','independent'].includes(mode))return;
+ const match=p.crossColumnMatch,available=num(match.entry[1]);
+ if(mode==='settle'&&p.amount>available)return alert('المبلغ أكبر من الموجود في البند المقابل. اختار إضافة مستقلة أو راجع المبلغ.');
+ const settlement=mode==='settle'?{...match,amount:p.amount,before:available}:null;
+ pendingCreate={i:p.i,n:p.n,amount:p.amount,requestedAt:p.requestedAt,crossColumnSettlement:settlement};
+ prepareNewEntry(p.i,p.n,p.amount,'standard',null);
+}
 function saveNewEntry(i){
  const n=document.getElementById('n').value.trim(),a=document.getElementById('a').value.trim();
  if(!n||a===''||num(a)<0)return alert('اكتب الاسم ومبلغًا صحيحًا');
@@ -1014,6 +1035,17 @@ function saveNewEntry(i){
     pendingCreate={i,n,amount,requestedAt:new Date().toISOString(),duplicateMatches:chosen.map(x=>x.j)};
     const similarLabel=exact.length?'الاسم مطابق بالفعل':'فيه اسم مشابه في نفس العمود';
     open(`<h2>${similarLabel}</h2><p class="small">الاسم المطلوب <b>${esc(n)}</b>. الاسم/الأسماء الموجودة: <b>${chosen.map(x=>esc(String(x.e[0]))).join('، ')}</b>. اختار بند مستقل أو دمج مع الموجود بعد مراجعة الاسم.</p><button class="primary" onclick="confirmDuplicateManualAdd('separate')">إضافة مستقلة بالاسم الكامل</button><button onclick="confirmDuplicateManualAdd('merge')">دمج مع الموجود</button><button onclick="pendingCreate=null;closeModal()">إلغاء</button>`);return;
+  }
+ }
+ const oppositeRole=role==='expenses'?'balance':role==='balance'?'expenses':null;
+ if(oppositeRole){
+  const match=findCrossColumnEntry(oppositeRole,n);
+  if(match){
+   pendingCreate={i,n,amount,requestedAt:new Date().toISOString(),crossColumnMatch:match};
+   const sourceLabel=role==='expenses'?'عمود الرصيد':'عمود الخارج';
+   const targetLabel=role==='expenses'?'الخارج':'الرصيد';
+   open(`<h2>تسوية بند موجود</h2><p class="small">لقيت بند <b>${esc(n)}</b> في ${sourceLabel} بقيمة <b>${fmt(num(match.entry[1]))} ج.م</b>. المبلغ الجديد <b>${fmt(amount)} ج.م</b> في ${esc(cols[i].name)}.</p><button class="primary" onclick="chooseCrossColumnSettlement('settle')">تسوية من ${targetLabel} — خصم ${fmt(amount)} جنيه من البند المقابل</button><button onclick="chooseCrossColumnSettlement('independent')">إضافة مستقلة بدون خصم من العمود الآخر</button><button onclick="pendingCreate=null;closeModal()">إلغاء</button>`);
+   return;
   }
  }
  if(role==='cards'&&!(money&&normAccountingName(money.entry[0])===normAccountingName(n))&&!/^(الفلوس|فلوس|الفلوس الاساسيه|الفلوس الموجوده|فلوس المحل|فلوس الخزنه|فلوس الدرج|النقديه|النقد|فلوس الكروت)$/.test(normAccountingName(n))){
@@ -1058,7 +1090,7 @@ function prepareNewEntry(i,n,amount,treatment,agent){
  }
  if(impact.delta!==0&&!money){pendingCreate=null;return alert('مش لاقي بند «فلوس» داخل عمود الكروت، فمش هقدر أضيف بند مرتبط بأمان. لم يتغير أي رقم.');}
  if(money&&num(money.entry[1])+impact.delta<0){pendingCreate=null;return alert('إضافة البند هتخلي الفلوس الأساسية بالسالب. راجع القيمة.');}
- const duplicateState=pendingCreate&&pendingCreate.i===i&&pendingCreate.n===n?{mergeTarget:pendingCreate.mergeTarget,duplicateMode:pendingCreate.duplicateMode}:{};pendingCreate={i,n,amount,impact,entryMeta,moneyBefore:money?num(money.entry[1]):null,agentBefore:impact.agentName?getCardAgentBalance(impact.agentName).value:null,requestedAt:new Date().toISOString(),...duplicateState};
+ const duplicateState=pendingCreate&&pendingCreate.i===i&&pendingCreate.n===n?{mergeTarget:pendingCreate.mergeTarget,duplicateMode:pendingCreate.duplicateMode,crossColumnSettlement:pendingCreate.crossColumnSettlement}:{};pendingCreate={i,n,amount,impact,entryMeta,moneyBefore:money?num(money.entry[1]):null,agentBefore:impact.agentName?getCardAgentBalance(impact.agentName).value:null,requestedAt:new Date().toISOString(),...duplicateState};
  const treatmentLabel=treatment==='service'?'رصيد خدمة مرتبط بـ '+agent:treatment==='asset'?'أصل — مرتبط عكسيًا بالفلوس الأساسية':'شركة أخرى — رصيد الشركة '+agent;
  open(`<h2>مراجعة إضافة بند</h2><div class="reconMini"><div>وقت المراجعة <b>${esc(localStamp(pendingCreate.requestedAt))}</b></div><div>العمود <b>${esc(cols[i].name)}</b></div><div>اسم البند <b>${esc(n)}</b></div><div>نوع المعاملة <b>${esc(treatmentLabel)}</b></div><div>المبلغ <b>${fmt(amount)} ج.م</b></div><div>تأثير الفلوس الأساسية <b>${impact.delta>0?'+':''}${fmt(impact.delta)} ج.م</b></div>${impact.agentName?`<div>${treatment==='other_company'?'الشركة':'المندوب'} ${esc(impact.agentName)} <b>+${fmt(impact.agentDelta)} ج.م</b></div>`:''}${money?`<div>الفلوس قبل <b>${fmt(num(money.entry[1]))} ج.م</b></div><div>الفلوس بعد <b>${fmt(num(money.entry[1])+impact.delta)} ج.م</b></div>`:''}</div><p class="small">${esc(impact.description)} لن يتم الحفظ قبل التأكيد.</p><div class="grid"><button class="primary" onclick="confirmCreateEntry()">تأكيد الإضافة</button><button onclick="pendingCreate=null;addEntry(${i})">رجوع</button></div>`);
 }
@@ -1066,10 +1098,19 @@ function confirmCreateEntry(){
  const p=pendingCreate;if(!p)return;const money=findMoneyEntry();
  if(p.impact.delta!==0&&(!money||num(money.entry[1])!==p.moneyBefore)){pendingCreate=null;alert('الفلوس الأساسية اتغيرت من وقت المراجعة. راجع الإضافة من جديد.');render();return}
  if(p.impact.agentDelta&&getCardAgentBalance(p.impact.agentName).value!==p.agentBefore){pendingCreate=null;alert('رصيد المندوب اتغير من وقت المراجعة. راجع الإضافة من جديد.');render();return}
+ if(p.crossColumnSettlement){
+  const targetColumn=cols[p.crossColumnSettlement.columnIndex],targetEntry=targetColumn&&targetColumn.entries[p.crossColumnSettlement.entryIndex];
+  if(!targetEntry||num(targetEntry[1])!==p.crossColumnSettlement.before){pendingCreate=null;alert('البند المقابل اتغير من وقت المراجعة. راجع التسوية من جديد.');render();return}
+  if(p.crossColumnSettlement.amount>num(targetEntry[1])){pendingCreate=null;alert('الرصيد المقابل لم يعد كافيًا للتسوية. لم يتم تنفيذ الخصم.');render();return}
+ }
  if(p.impact.agentDelta){const a=applyCardAgentDelta(p.impact.agentName,p.impact.agentDelta,p.impact.agentLabel);if(!a.ok){alert(a.message);return}}
  if(p.impact.delta!==0)money.entry[1]=String(num(money.entry[1])+p.impact.delta);
+ if(p.crossColumnSettlement){
+  const target=cols[p.crossColumnSettlement.columnIndex].entries[p.crossColumnSettlement.entryIndex];
+  target[1]=String(num(target[1])-p.crossColumnSettlement.amount);
+ }
  const meta={...(p.entryMeta||{}),id:p.entryMeta?.id||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2)};if(!meta.role)meta.role=columnRole(cols[p.i])==='cards'&&serviceAgentForCardEntry(p.n)?'card-agent:'+serviceAgentForCardEntry(p.n):columnRole(cols[p.i])==='balance'&&canonicalServiceAgent(p.n)?'agent:'+canonicalServiceAgent(p.n):'custom';const created=[p.n,String(p.amount),meta];if(isDailyMoneyColumn(p.i)||columnRole(cols[p.i])==='expenses')created[2]={...created[2],moneyPosted:true};if(Number.isInteger(p.mergeTarget)){const target=cols[p.i].entries[p.mergeTarget];if(!target){alert('البند الموجود اتغير. راجع الإضافة من جديد.');return;}target[1]=String(num(target[1])+p.amount);}else cols[p.i].entries.push(created);
- addLedger('إضافة بند بعد مراجعة',p.n+' — '+fmt(p.amount)+' جنيه في '+cols[p.i].name+'؛ تأثير الفلوس '+fmt(p.impact.delta)+' جنيه'+(p.impact.agentName?'؛ رصيد '+p.impact.agentName+' زاد '+fmt(p.impact.agentDelta)+' جنيه':''),{column:cols[p.i].name,entryName:p.n,oldValue:null,newValue:p.amount,moneyDelta:p.impact.delta,agentName:p.impact.agentName||null,agentDelta:p.impact.agentDelta||0});
+ addLedger('إضافة بند بعد مراجعة',p.n+' — '+fmt(p.amount)+' جنيه في '+cols[p.i].name+'؛ تأثير الفلوس '+fmt(p.impact.delta)+' جنيه'+(p.impact.agentName?'؛ رصيد '+p.impact.agentName+' زاد '+fmt(p.impact.agentDelta)+' جنيه':'')+(p.crossColumnSettlement?'؛ تسوية خصم '+fmt(p.crossColumnSettlement.amount)+' من '+cols[p.crossColumnSettlement.columnIndex].name:''),{column:cols[p.i].name,entryName:p.n,oldValue:null,newValue:p.amount,moneyDelta:p.impact.delta,settlementColumn:p.crossColumnSettlement?cols[p.crossColumnSettlement.columnIndex].name:null,settlementAmount:p.crossColumnSettlement?.amount||0,agentName:p.impact.agentName||null,agentDelta:p.impact.agentDelta||0});
  pendingCreate=null;persist();closeModal();render();open('<h2>تمت الإضافة</h2><p class="status">تم حفظ البند بعد التأكيد.</p><button class="primary" onclick="closeModal()">تمام</button>');
 }
 function removeEntry(i){if(!cols[i].entries.length)return alert('مفيش بنود في العمود');open(`<h2>اختار البند للحذف</h2><p class="small">من عمود ${esc(cols[i].name)}. الحذف سيتسجل في سجل الحركات.</p>${cols[i].entries.map((e,j)=>`<button class="removeRow" onclick="confirmDelete(${i},${j})"><span>${esc((e[2]&&e[2].adminLabel)||e[0])}</span><b>${fmt(num(e[1]))} ج.م</b></button>`).join('')}`)}
