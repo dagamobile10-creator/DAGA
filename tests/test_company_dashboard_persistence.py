@@ -93,6 +93,15 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn("return [entry.name,prior?prior[1]:'0',meta]", loader)
         self.assertIn("normalizeDashboardMatchName(x.adminLabel||x.name)===columnName", loader)
 
+    def test_layout_merge_preserves_unconfigured_live_items_and_columns(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)")
+        end = dashboard.index("\\nasync function loadCompanyLayoutLabels", start)
+        loader = dashboard[start:end]
+        self.assertIn("if(!usedEntries.has(entry)){usedEntries.add(entry);entries.push(entry);}", loader)
+        self.assertIn("previous.forEach(column=>{if(!usedColumns.has(column))next.push(column);});", loader)
+        self.assertIn("not silently dropping it on the next login", loader)
+
 
 if __name__ == "__main__":
     unittest.main()
