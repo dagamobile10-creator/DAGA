@@ -4,12 +4,14 @@ from pathlib import Path
 live = (Path(__file__).resolve().parents[1] / "live-home" / "index.html").read_text(encoding="utf-8")
 dashboard = (Path(__file__).resolve().parents[1] / "shop-dashboard-v30.html").read_text(encoding="utf-8")
 checks = {
-    "LIVE DAGA treats saved card treatment as source of truth": "مصدر الحقيقة هو نوع البند المحفوظ" in live,
-    "asset increase/decrease semantics are explicit": "نوعه أصل" in live and "أعد نفس القيمة إلى الفلوس الأساسية" in live,
-    "other-company settlement is separate from assets": "نوعه شركة أخرى" in live and "لا تخلط تسوية الشركة الأخرى بتسوية الأصول" in live,
+    "LIVE DAGA treats saved treatment metadata as source of truth": "حقلا treatment وrole المحفوظان" in live,
+    "asset increase/decrease semantics are explicit": "treatment=asset" in live and "لا تسأل هل الفلوس دخلت أو خرجت" in live and "أعد نفس القيمة إلى الفلوس الأساسية" in live,
+    "other-company settlement is separate from assets": "treatment=other_company" in live and "هل المندوب بعت؟" in live and "لا تخلط تسوية الشركة الأخرى بتسوية الأصول" in live,
     "ordinary entries do not assume automatic settlement": "البند العادي لا تفترض له تسوية تلقائية" in live,
     "stale service-name mapping is absent": "صفوف الخدمات داخل عمود الكروت" not in live and "ممكن تتبع مندوب ممكن" not in live,
     "preview impacts remain the execution source": "increaseImpact" in live and "decreaseImpact" in live,
+    "snapshot passes saved treatment and linked-company metadata": "treatment:e.treatment||null" in live and "linkedCompany:e.linkedCompany||e.linkedCompanyId||null" in live,
+    "assistant explicitly matches the requested card item and its treatment": "طابق اسم البند مع entries في العمود الصحيح" in live and "linkedCompany" in live,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
     "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
     "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
