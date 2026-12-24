@@ -93,7 +93,13 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn("return [entry.name,prior?prior[1]:'0',meta]", loader)
         self.assertIn("normalizeDashboardMatchName(x.adminLabel||x.name)===columnName", loader)
 
-    def test_live_outside_add_validates_duplicate_rows_by_exact_saved_index(self):\n        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")\n        self.assertIn("existingRows:matching.map(r=>({ci:r.ci,index:r.ei,name:r.name,amount:r.amount}))", dashboard)\n        exact_check = "Number.isInteger(r.index)?r.index:(cols[r.ci]?.entries.findIndex(e=>normAccountingName(e[0])===normAccountingName(r.name))??-1)"\n        self.assertEqual(dashboard.count(exact_check), 2)\n        self.assertIn("currentRows.some(x=>x.idx<0||num(cols[x.r.ci].entries[x.idx][1])!==x.r.amount)", dashboard)\n    def test_daily_settlement_supports_multiple_shifts_and_actor_history(self):
+    def test_live_outside_add_validates_duplicate_rows_by_exact_saved_index(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("existingRows:matching.map(r=>({ci:r.ci,index:r.ei,name:r.name,amount:r.amount}))", dashboard)
+        exact_check = "Number.isInteger(r.index)?r.index:(cols[r.ci]?.entries.findIndex(e=>normAccountingName(e[0])===normAccountingName(r.name))??-1)"
+        self.assertEqual(dashboard.count(exact_check), 2)
+        self.assertIn("currentRows.some(x=>x.idx<0||num(cols[x.r.ci].entries[x.idx][1])!==x.r.amount)", dashboard)
+    def test_daily_settlement_supports_multiple_shifts_and_actor_history(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("function settlementsForDate(date)", dashboard)
         self.assertIn("settlementsForDate(normalizedDate).length+1", dashboard)
