@@ -1993,6 +1993,65 @@ function liveOrderCancellation(text){
 function hasPendingLiveOrder(){
  return !!(dagaLiveOrderPending||dagaLivePendingOrder||dagaLivePendingDelete||dagaLivePendingCardCreate);
 }
+function answerLiveAccountingQuestion(raw){
+ const original=String(raw||''),q=normAccountingName(original).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+ const asksHypothetical=/(لو|اذا|إذ|افترض|فرضنا|طب لو|يعني لو)/u.test(q);
+ const asksEffect=/(ايه|ماذا|ايه اللي|هيتاثر|يتاثر|هيحصل|يحصل|النتيجه|تاثير|تأثير|الفلوس الاساسيه|الرصيد الاساسي)/u.test(q);
+ if(!asksHypothetical||!asksEffect)return null;
+ const isDelete=/(احذف|حذف|حذفت|اشيل|شيل|شلت|امسح|مسحت|الغ|الغيت|اتحذف|حذفنا)/u.test(q);
+ const isAdd=/(اضيف|اضافه|اضفت|ضفت|ضيف|اضف|زود|زودت|ارفع|رفعت|سجل|دخل|ادخل|حط|حطيت)/u.test(q);
+ const isEdit=/(عدل|تعديل|عدلت|غير|غيرت|نقص|انقص|زودت|خفض|قلل)/u.test(q);
+ if(!isDelete&&!isAdd&&!isEdit)return null;
+ const roleAliases={cards:['الكروت','كروت','عمود الكروت'],balance:['الرصيد','عمود الرصيد'],expenses:['الخارج','خارج','المصروفات','المصروف','عمود الخارج'],cash:['الكاش','الكاش','عمود الكاش'],accessory:['الاكسسوار','اكسسوار','الاكسسوارات','عمود الاكسسوارات']};
+ let target=null;
+ const explicit=cols.map((c,ci)=>({c,ci,label:normAccountingName(c.adminLabel||c.name)})).filter(x=>x.label&&q.includes(x.label)).sort((a,b)=>b.label.length-a.label.length);
+ if(explicit.length)target=explicit[0];
+ if(!target){
+  const candidates=[];
+  for(const [role,aliases] of Object.entries(roleAliases))if(aliases.some(a=>q.includes(normAccountingName(a)))){
+   const x=cols.map((c,ci)=>({c,ci})).find(x=>columnRole(x.c)===role);if(x)candidates.push(x);
+  }
+  if(candidates.length===1)target=candidates[0];
+ }
+ if(!target)return 'أقدر أحسبهالك، بس حدّدلي العمود المقصود بالاسم زي ما هو ظاهر في الداشبورد: الكروت ولا الرصيد ولا الخارج ولا الكاش ولا الإكسسوارات؟ مش هغيّر أي بيانات.';
+ const amountMatches=[...q.matchAll(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/g)];
+ let amount=amountMatches.length?Number(amountMatches[amountMatches.length-1][1]):NaN;
+ if(!Number.isFinite(amount)){
+  const words=[[/سبعه الاف|سبع الاف|سبعة الاف|سبعة آلاف/u,7000],[/سته الاف|ست الاف|ستة الاف|ستة آلاف/u,6000],[/خمسه الاف|خمس الاف|خمسة الاف|خمسة آلاف/u,5000],[/اربعه الاف|اربعة الاف|أربعة آلاف/u,4000],[/تلات الاف|ثلاث الاف|ثلاثة الاف/u,3000],[/الفين|ألفين/u,2000],[/الف|ألف/u,1000],[/خمسمية|خمسمائه|خمسمائة/u,500],[/مية|مئة|مائه/u,100]];
+  const found=words.find(x=>x[0].test(q));if(found)amount=found[1];
+ }
+ const role=columnRole(target.c),label=target.c.adminLabel||target.c.name;
+ const namedEntry=target.c.entries.map(e=>({e,n:normAccountingName(e[2]?.adminLabel||e[0])})).filter(x=>x.n&&q.includes(x.n)).sort((a,b)=>b.n.length-a.n.length)[0]?.e||null;
+ const money=findMoneyEntry(),before=money?num(money.entry[1]):null;
+ if(!Number.isFinite(amount)&&namedEntry)amount=num(namedEntry[1]);
+ if(isDelete&&!namedEntry){
+  const formula=role==='expenses'?'حذف بند من الخارج يعكس أثره: الفلوس الأساسية هتزيد بنفس قيمة البند المحذوف.':role==='balance'?'حذف بند عادي من الرصيد يخصم قيمته من الفلوس الأساسية؛ أما بند شركة مرتبط فله قاعدة مختلفة حسب الربط.':role==='cards'?'حذف أصل من الكروت يزوّد الفلوس الأساسية، أما بند شركة مرتبط فيعتمد على حساب الشركة المرتبط.':role==='cash'||role==='accessory'?'أثر الحذف بيتحسب من حالة ترحيل الحركة اليومية عشان مايتحسبش المبلغ مرتين.':'الأثر بيتحدد حسب نوع العمود وربطه المحاسبي.';
+  return 'أيوه، ده سؤال عن أثر الحذف مش أمر تنفيذ. '+formula+(Number.isFinite(amount)?' لو قيمة البند '+fmt(amount)+' جنيه، فالنتيجة المتوقعة '+(role==='expenses'?'زيادة':'تغيّر')+' الفلوس الأساسية بنفس قيمة الأثر.':' قيمة التأثير بتساوي قيمة البند نفسه.')+(before!==null?' الفلوس الأساسية حاليًا '+fmt(before)+' جنيه.':'')+' دي إجابة تفسيرية فقط؛ مفيش أي تعديل اتسجل.';
+ }
+ if(!Number.isFinite(amount)||amount<=0)return 'فاهم إنك بتسأل عن تأثير '+(isDelete?'الحذف':isAdd?'الإضافة':'التعديل')+' في عمود '+label+'. عشان أطلع رقم دقيق، قلّي قيمة البند، أو اسم البند الموجود لو بتسأل عن حذف أو تعديل. مفيش أي تغيير هيتنفذ.';
+ const isDecrease=/(نقص|انقص|قلل|خفض|شلت|خصم)/u.test(q);
+ let delta=isDelete||(!isAdd&&isDecrease)?-amount:amount;
+ let entry=namedEntry;
+ if(isDelete&&!entry)return 'مش لاقي اسم البند اللي تقصده في عمود '+label+'. قلّي اسم البند عشان أحسب أثره من بيانات الداشبورد الفعلية.';
+ if(!entry){
+  const treatment=role==='cards'&&/اصل|اصول/u.test(q)?'asset':(role==='cards'||role==='balance')&&/شركة اخرى|شركه اخرى|شركة تانيه/u.test(q)?'other_company':'standard';
+  const companyName=(q.match(/(?:شركة اخرى|شركه اخرى|شركة تانيه)\s+([\u0600-\u06FF]+)/u)||[])[1]||null;
+  entry=[String(companyName||'بند افتراضي'),String(isDelete?-amount:amount),{role:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment:treatment==='other_company'?'other_company':treatment,linkedCompany:companyName||null}];
+ }
+ const impact=moneyImpactForManualEdit(target.ci,entry[0],delta,entry);
+ if(impact.directMoneyEdit)return 'لو بتغيّر بند الفلوس الأساسية نفسه، ده تعديل مباشر للقيمة، ومش بنضيف أو نخصم فرق تلقائي من نفس البند. مفيش أي تغيير اتسجل.';
+ const after=before===null?null:before+impact.delta;
+ let action=isDelete?'حذف':isAdd?'إضافة':'تعديل';
+ let reply='لو '+action+'ت '+(namedEntry?'البند '+String(namedEntry[2]?.adminLabel||namedEntry[0]):'بندًا عاديًا')+' في عمود '+label+' بقيمة '+fmt(amount)+' جنيه، ';
+ if(impact.delta>0)reply+='الفلوس الأساسية هتزيد '+fmt(impact.delta)+' جنيه';
+ else if(impact.delta<0)reply+='الفلوس الأساسية هتقل '+fmt(Math.abs(impact.delta))+' جنيه';
+ else reply+='الفلوس الأساسية مش هتتغير';
+ if(before!==null&&after!==null)reply+='، وهتبقى من '+fmt(before)+' إلى '+fmt(after)+' جنيه';
+ if(impact.agentName)reply+='، ورصيد '+impact.agentName+' هيتغير '+(impact.agentDelta>0?'بالزيادة ':'')+fmt(impact.agentDelta)+' جنيه';
+ reply+='. السبب: '+String(impact.description||'التأثير بيتحدد حسب قاعدة العمود.');
+ if(role==='balance'&&!namedEntry&&!/شركة|شركه/u.test(q))reply+=' ملحوظة: ده على أساس إن البند عادي؛ لو شركة أخرى مرتبطة، ضجّة لازم تحدد ربط الشركة لأن رصيدها لا يغيّر الفلوس الأساسية بنفس قاعدة البند العادي.';
+ return reply+' دي إجابة تحليلية فقط؛ لم يتم تنفيذ أي إضافة أو حذف أو تعديل.';
+}
 function describeLiveOrder(p){
  const money=findMoneyEntry(),current=money?num(money.entry[1]):0;
  if(p.mode==='outsideAdd')return 'هسجل '+fmt(p.amount)+' جنيه باسم '+p.name+' في عمود الخارج. الفلوس الأساسية هتقل '+fmt(p.amount)+' جنيه، من '+fmt(current)+' إلى '+fmt(current-p.amount)+' جنيه.';
@@ -2164,7 +2223,7 @@ window.addEventListener('message',function(event){
   const reply='حساب '+person+': الرصيد '+fmt(balanceTotal)+' جنيه، والخارج '+fmt(outsideTotal)+' جنيه. الصافي '+fmt(Math.abs(net))+' جنيه '+(net>0?'عليه':net<0?'له':'ومتساوي')+'. دي قراءة فقط. قول «اعرض التسوية» عشان أجهزها للمراجعة.';
   sendLiveOrderReply(event.source,id,reply,true);return;
  }
- const columnQuestion=/(كام|مجموع|اجمالي|إجمالي|قد ايه|قد إيه|حساب|الموجود|عليه كام|رصيده كام)/u.test(text)&&/(خارج|الرصيد|كاش|اكسسوار|الاكسسوار|الكروت|الفلوس)/u.test(text)&&!/(اكتب|تكتب|عايزك|سجل|ضيف|اضيف|زود|ارفع|حط|نفذ|نفّذ)/u.test(text);
+ const accountingAnswer=answerLiveAccountingQuestion(text);\n if(accountingAnswer){sendLiveOrderReply(event.source,id,accountingAnswer,true);return;}\n const columnQuestion=/(كام|مجموع|اجمالي|إجمالي|قد ايه|قد إيه|حساب|الموجود|عليه كام|رصيده كام)/u.test(text)&&/(خارج|الرصيد|كاش|اكسسوار|الاكسسوار|الكروت|الفلوس)/u.test(text)&&!/(اكتب|تكتب|عايزك|سجل|ضيف|اضيف|زود|ارفع|حط|نفذ|نفّذ)/u.test(text);
  if(columnQuestion){
   withLiveOrderContext(()=>{const command=document.getElementById('cmd');if(command){command.value=text;review();}});
   sendLiveOrderReply(event.source,id,dagaLiveLastPreview||'مش قادر أطلع إجمالي واضح من البيانات الحالية.',true);return;
