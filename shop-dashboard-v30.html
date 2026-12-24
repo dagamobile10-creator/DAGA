@@ -1356,13 +1356,20 @@ function parseOrder(t){
  }
  return {ambiguous:'فهمت اسم الشخص والمبلغ، لكن محتاج أتأكد: الفلوس دخلت للشركة ولا خرجت منها؟'};
 }
+function describeNamedRows(rows){
+ return (rows||[]).map(r=>'<div class="small">'+esc(r.column||cols[r.ci]?.adminLabel||cols[r.ci]?.name||'عمود غير معروف')+' — '+esc(r.name)+': <b>'+fmt(r.amount)+' جنيه</b></div>').join('');
+}
+function collectNamedAccountRows(name,role){
+ const key=normAccountingName(name);
+ return cols.flatMap((c,ci)=>columnRole(c)===role?(c.entries||[]).map((e,index)=>({ci,index,name:String(e[0]||''),column:String(c.adminLabel||c.name||''),amount:num(e[1])})).filter(r=>normAccountingName(r.name)===key):[]);
+}
 function prepareBalanceAddWithOutside(order,out){
- const outsideRows=cols.flatMap((c,ci)=>columnRole(c)==='expenses'?(c.entries||[]).map((e,index)=>({ci,index,name:String(e[0]||''),amount:num(e[1])})).filter(r=>normAccountingName(r.name)===normAccountingName(order.name)):[]);
+ const outsideRows=collectNamedAccountRows(order.name,'expenses');
  const outsideTotal=outsideRows.reduce((sum,r)=>sum+r.amount,0);
  if(!order.serviceAgent&&order.amount>0&&outsideTotal>0){
   pendingOrder=null;pendingClarification={type:'balanceAddOutsideSettlement',order,outsideRows,outsideTotal,balanceBefore:order.currentBalance||0};
   const settlement=Math.min(order.amount,outsideTotal),balanceAfter=(order.currentBalance||0)+order.amount-settlement;
-  out.innerHTML=`<div class="reconMini"><div>الشخص <b>${esc(order.name)}</b></div><div>المبلغ المطلوب إضافته للرصيد <b>${fmt(order.amount)} جنيه</b></div><div>إجمالي الخارج المستحق عليه حاليًا <b>${fmt(outsideTotal)} جنيه</b></div><div>الرصيد الحالي باسمه <b>${fmt(order.currentBalance||0)} جنيه</b></div><div>لو سوّينا الخارج <b>هيتبقى ${fmt(order.amount-settlement)} جنيه من الإضافة الجديدة</b></div><div>الرصيد بعد التسوية <b>${fmt(balanceAfter)} جنيه</b></div></div><p class="small">لقيت مبالغ باسم ${esc(order.name)} في أعمدة الخارج. تحب أخصم المستحق من المبلغ الجديد، وأشطب الجزء اللي اتسوّى من الخارج، وأرجّع قيمته للفلوس الأساسية؟ ولا أضيف المبلغ كاملًا في الرصيد وأسيب الخارج زي ما هو؟ مفيش أي حركة اتسجلت لسه.</p><button class="primary" onclick="answerClarificationFromText('أيوه سوّي واخصم الخارج')">أيوه، سوّي واخصم الخارج</button><button onclick="answerClarificationFromText('لا، اكتب المبلغ كامل وسيب الخارج')">لأ، اكتب المبلغ كامل وسيب الخارج</button><button onclick="answerClarificationFromText('إلغاء')">إلغاء</button>`;
+  out.innerHTML=`<div class="reconMini"><div>الشخص <b>${esc(order.name)}</b></div><div>المبلغ المطلوب إضافته للرصيد <b>${fmt(order.amount)} جنيه</b></div><div>الرصيد الحالي باسمه <b>${fmt(order.currentBalance||0)} جنيه</b></div><div>تفاصيل كل ظهور للاسم في أعمدة الخارج</div>${describeNamedRows(outsideRows)}<div>إجمالي الخارج في كل الأعمدة <b>${fmt(outsideTotal)} جنيه</b></div><div>لو اخترت التسوية، هيتخصم من المبلغ الجديد <b>${fmt(settlement)} جنيه</b></div><div>المتبقي يضاف للرصيد <b>${fmt(order.amount-settlement)} جنيه</b></div><div>الرصيد النهائي بعد التسوية <b>${fmt(balanceAfter)} جنيه</b></div></div><p class="small">لقيت نفس الاسم في أكتر من سجل. اختار: تسوية المبلغ المتاح من الخارج مقابل الإضافة الجديدة، أو إضافة المبلغ كاملًا كحركة مستقلة مع ترك كل مبالغ الخارج كما هي. مفيش أي حركة اتسجلت لسه.</p><button class="primary" onclick="answerClarificationFromText('أيوه سوّي واخصم الخارج')">تسوية الخارج من المبلغ الجديد</button><button onclick="answerClarificationFromText('لا، اكتب المبلغ كامل وسيب الخارج')">إضافة مستقلة وترك الخارج كما هو</button><button onclick="answerClarificationFromText('إلغاء')">إلغاء</button>`;
   return;
  }
  pendingOrder=order;
@@ -1527,11 +1534,11 @@ function review(){
    const serviceAgent=canonicalServiceAgent(p.name),moneyDelta=serviceAgent?0:p.amount,money=findMoneyEntry();
    if(moneyDelta!==0&&!money){out.innerHTML='<p class="status">مش لاقي بند الفلوس الأساسية؛ لم يتم تجهيز العملية.</p>';return;}
    if(money&&num(money.entry[1])+moneyDelta<0){out.innerHTML='<p class="status">إضافة الرصيد هتخلي الفلوس الأساسية بالسالب. راجع المبلغ.</p>';return;}
-   const namedBalanceRows=(cols[balanceIndex]?.entries||[]).filter(e=>normAccountingName(e[0])===normAccountingName(p.name));
-   const currentBalance=serviceAgent?getServiceAgentBalance(serviceAgent).value:namedBalanceRows.reduce((sum,e)=>sum+num(e[1]),0);
+   const namedBalanceRows=collectNamedAccountRows(p.name,'balance');
+   const currentBalance=serviceAgent?getServiceAgentBalance(serviceAgent).value:namedBalanceRows.reduce((sum,e)=>sum+e.amount,0);
    if(serviceAgent?currentBalance>0:namedBalanceRows.length>0){
     pendingOrder=null;pendingClarification={type:'balanceAddChoice',name:p.name,amount:p.amount,currentBalance,serviceAgent,balanceIndex,moneyBefore:money?num(money.entry[1]):null};
-    out.innerHTML=`<div class="reconMini"><div>الاسم <b>${esc(p.name)}</b></div><div>الرصيد الحالي قبل الأمر <b>${fmt(currentBalance)} جنيه</b></div><div>المبلغ المطلوب إضافته <b>${fmt(p.amount)} جنيه</b></div></div><p class="small">الاسم موجود بالفعل. تحب تسجل المبلغ كبند مستقل بنفس الاسم، ولا تدمجه على الرصيد الموجود؟</p><button class="primary" onclick="answerClarificationFromText('بند مستقل')">إضافة مستقلة</button><button onclick="answerClarificationFromText('ادمج على الموجود')">دمج مع الموجود</button><button onclick="answerClarificationFromText('إلغاء')">إلغاء</button>`;return;
+    out.innerHTML=`<div class="reconMini"><div>الاسم <b>${esc(p.name)}</b></div><div>تفاصيل كل ظهور للاسم في عمود الرصيد</div>${describeNamedRows(namedBalanceRows)}<div>إجمالي الرصيد الحالي <b>${fmt(currentBalance)} جنيه</b></div><div>المبلغ المطلوب إضافته <b>${fmt(p.amount)} جنيه</b></div></div><p class="small">الاسم موجود بالفعل في الرصيد. تختار إضافة بند مستقل، ولا دمج المبلغ على الرصيد الحالي؟ بعد اختيارك هراجع كمان كل ظهور للاسم في أعمدة الخارج وأسألك عن التسوية لو فيه مبالغ مقابلة.</p><button class="primary" onclick="answerClarificationFromText('بند مستقل')">إضافة مستقلة</button><button onclick="answerClarificationFromText('ادمج على الموجود')">دمج على الموجود</button><button onclick="answerClarificationFromText('إلغاء')">إلغاء</button>`;return;
    }
    const balanceOrder={...p,mode:'balanceAdd',balanceIndex,cardsIndex,serviceAgent,moneyDelta,moneyBefore:money?num(money.entry[1]):null,currentBalance};
    prepareBalanceAddWithOutside(balanceOrder,out);return;
