@@ -134,7 +134,7 @@ html body .auth-shell.live-homepage-identity>#live-signin-hero{
 let live=false,muted=false,rec=null,replying=false,singleMode=false,speechToken=0,liveDagaEligible=false;
 const shell=document.getElementById('shell'),start=document.getElementById('start'),mic=document.getElementById('mic'),status=document.getElementById('status'),state=document.getElementById('dagaAuthState'),you=document.getElementById('you'),daga=document.getElementById('daga'),audio=null;
 shell.style.display='none';
-function requireLiveDaga(){if(liveDagaEligible)return true;status.textContent='LIVE DAGA غير متاح';state.textContent='لازم تسجّل دخول بحساب الشركة ويكون عندك رصيد حروف أكبر من صفر.';return false;}
+function requireLiveDaga(){if(liveDagaEligible)return true;status.textContent='LIVE DAGA غير متاح';state.textContent='لازم تسجّل دخول بحساب الشره ويكون عندك رصيد حروف أكبر من صفر.';return false;}
 
 function toggleLive(){if(!live&&!requireLiveDaga())return;live=!live;shell.classList.toggle('live',live);start.classList.toggle('stop',live);start.textContent=live?'إنهاء Live':'ابدأ Live';
 if(live){muted=false;mic.textContent='🎙️';status.textContent='Live شغال';startListening()}else{stopListening();stopVoice();status.textContent='جاهز';state.textContent='اضغط «ابدأ Live» للتحدث'}}
@@ -270,10 +270,10 @@ const rules=[
 [/(?:أنا بحب|انا بحب|بحب دايمًا|بحب دايما)\s+(.{3,180})/u,'likes'],
 [/(?:أنا بفضّل|انا بفضل|أنا أفضل|انا افضل|أفضل إن|افضل ان)\s+(.{3,180})/u,'preferences'],
 [/(?:افتكر|افتكر دايمًا|خليك فاكر|احفظ عندك|سجّل عندك|سجل عندك)\s+(.{3,220})/u,'remember'],
-[/(?:شغلي هو|أنا شغال في|انا شغال في|عندي شركة)\s+(.{3,180})/u,'work']
+[/(?:شغلي هو|أنا شغال في|انا شغال في|عندي شره)\s+(.{3,180})/u,'work']
 ];
 for(const [re,key] of rules){const m=text.match(re);if(m){profile[key]=String(m[1]).trim().slice(0,220);profile.updatedAt=new Date().toISOString();}}
-if(/ضجه|DAGA|المحل|الداشبورد|لايف|LIVE/i.test(text)){profile.project='مشروع ضجه: مساعد ذكاء اصطناعي مصري يفهم السياق، يفتكر تصحيحات المستخدم وطريقته، ويساعد في إدارة شركة إكسسوارات موبايل. الاسم يُكتب ضجه بالهاء، والواجهة Premium لا تتغير.';}
+if(/ضجه|DAGA|المحل|الداشبورد|لايف|LIVE/i.test(text)){profile.project='مشروع ضجه: مساعد ذكاء اصطناعي مصري يفهم السياق، يفتكر تصحيحات المستخدم وطريقته، ويساعد في إدارة شره إكسسوارات موبايل. الاسم يُكتب ضجه بالهاء، والواجهة Premium لا تتغير.';}
 try{localStorage.setItem(DAGA_PROFILE_KEY,JSON.stringify(profile))}catch(e){console.warn('DAGA long memory unavailable',e)}
 }
 function saveDagaMemory(items){
@@ -352,21 +352,21 @@ body:JSON.stringify({
  text:spokenText,
  history:workingHistory.slice(-6).map(item=>({role:item.role,content:String(item.content||'').slice(-500)})),
  memory:longMemory,
- businessContext:"مساعد ذكي بالمصري لمحل إكسسوارات موبايل. الداشبورد V30 هو مصدر الحقيقة، وممنوع تغيير قواعده أو استنتاج المحاسبة من اسم البند. عند إضافة بند جديد في عمود الكروت اسأل فقط: أصل أم شركة أخرى؟ الأصل treatment=asset: زيادة بند الأصل تخصم نفس القيمة من الفلوس الأساسية، وتقليل الأصل أو حذفه يعيد نفس القيمة للفلوس الأساسية. الشركة الأخرى treatment=other_company أو role=other-company أو linkedCompany محدد: زيادة بند الشركة في الكروت تنشئ أو تزيد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ، والفلوس الأساسية لا تتغير إطلاقًا. في المعاينة اذكر أثر كل حساب وما لن يتغير. إذا كان treatment محفوظًا استخدمه ولا تعِد السؤال. عند التعديل أو النقص أو الحذف، اتبع أثر المعاملة الفعلي المرسل من الداشبورد (increaseImpact/decreaseImpact) ولا تعمم قاعدة الزيادة. لا تخلط الشركات الأخرى مع خدمات فوري أو ممكن أو سوبر بي إلا إذا أكدت metadata الربط. لا تخترع treatment أو linkedCompany عند غيابها؛ اسأل سؤالًا واحدًا لو الغموض يغيّر النتيجة. لقطة الداشبورد للقراءة فقط، والتنفيذ لا يتم إلا من مسار الداشبورد الأصلي بعد معاينة وتأكيد صريح. لا تدّع تنفيذًا أو حفظًا لم يحدث. بيانات الداشبورد الحالية: "+JSON.stringify(compactLiveDashboardSnapshot(spokenText))
+ businessContext:"مساعد ذكي بالمصري لمحل إكسسوارات موبايل. الداشبورد V30 هو مصدر الحقيقة، وممنوع تغيير قواعده أو استنتاج المحاسبة من اسم البند. عند إضافة بند جديد في عمود الكروت اسأل فقط: أصل أم شره أخرى؟ الأصل treatment=asset: زيادة بند الأصل تخصم نفس القيمة من الفلوس الأساسية، وتقليل الأصل أو حذفه يعيد نفس القيمة للفلوس الأساسية. الشره الأخرى treatment=other_company أو role=other-company أو linkedCompany محدد: زيادة بند الشره في الكروت تنشئ أو تزيد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ، والفلوس الأساسية لا تتغير إطلاقًا. في المعاينة اذكر أثر كل حساب وما لن يتغير. إذا كان treatment محفوظًا استخدمه ولا تعِد السؤال. عند التعديل أو النقص أو الحذف، اتبع أثر المعاملة الفعلي المرسل من الداشبورد (increaseImpact/decreaseImpact) ولا تعمم قاعدة الزيادة. لا تخلط الشركات الأخرى مع خدمات فوري أو ممكن أو سوبر بي إلا إذا أكدت metadata الربط. لا تخترع treatment أو linkedCompany عند غيابها؛ اسأل سؤالًا واحدًا لو الغموض يغيّر النتيجة. لقطة الداشبورد للقراءة فقط، والتنفيذ لا يتم إلا من مسار الداشبورد الأصلي بعد معاينة وتأكيد صريح. لا تدّع تنفيذًا أو حفظًا لم يحدث. بيانات الداشبورد الحالية: "+JSON.stringify(compactLiveDashboardSnapshot(spokenText))
 })
 });
 const data=await r.json().catch(()=>({}));
 if(!r.ok||!data.reply){
  const code=String(data.error||data.detail||'chat_request_failed');
  const safeMessages={
-  authenticated_account_required:'جلسة الشركة مش واصلة للايف أو انتهت. ارجع للوحة الشركة وسجّل دخولك، وبعدها افتح اللايف من جديد.',
-  authenticated_voice_not_configured:'ربط جلسة الشركة بخدمة الصوت غير مكتمل على السيرفر.',
-  company_voice_permission_denied:'حسابك مش واخد صلاحية استخدام لايف ضجّة.',
-  live_daga_quota_insufficient:'رصيد حروف لايف ضجّة غير كافٍ حسب سجل الشركة.',
+  authenticated_account_required:'جلسة الشره مش واصلة للايف أو انتهت. ارجع للوحة الشره وسجّل دخولك، وبعدها افتح اللايف من جديد.',
+  authenticated_voice_not_configured:'ربط جلسة الشره بخدمة الصوت غير مكتمل على السيرفر.',
+  company_voice_permission_denied:'حسابك مش واخد صلاحية استخدام لايف ضجّه.',
+  live_daga_quota_insufficient:'رصيد حروف لايف ضجّه غير كافٍ حسب سجل الشره.',
   'No chat provider configured':'مزود الذكاء الاصطناعي غير مفعّل على السيرفر.',
   'All configured chat providers failed':'إعداد مزود الذكاء الاصطناعي موجود، لكن كل محاولات الرد فشلت. ده عطل اتصال بالمزوّد، مش نقص حروف.'
  };
- throw new Error(safeMessages[code]||('تعذر الرد من خدمة ضجّة: '+code));
+ throw new Error(safeMessages[code]||('تعذر الرد من خدمة ضجّه: '+code));
 }
 if(!live&&!singleMode){replying=false;return}
 const cleanReply=cleanAssistantReply(data.reply);
@@ -422,17 +422,17 @@ function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis
   if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
   return data;
  }
- function messageFor(error){const map={company_login_not_configured:'تسجيل الدخول مش متجهز على الخادم.',company_account_password_setup_required:'الحساب محتاج إنشاء كلمة مرور من بوابة الشركة أولًا.',invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',rate_limited:'محاولات كتير؛ استنى شوية وجرب تاني.',authenticated_account_required:'الجلسة انتهت أو محتاجة تسجيل دخول.'};return map[error]||('تعذر إكمال العملية: '+error)}
+ function messageFor(error){const map={company_login_not_configured:'تسجيل الدخول مش متجهز على الخادم.',company_account_password_setup_required:'الحساب محتاج إنشاء كلمة مرور من بوابة الشره أولًا.',invalid_credentials:'البريد الإلكتروني أو كلمة المرور غير صحيحة.',rate_limited:'محاولات كتير؛ استنى شوية وجرب تاني.',authenticated_account_required:'الجلسة انتهت أو محتاجة تسجيل دخول.'};return map[error]||('تعذر إكمال العملية: '+error)}
  function busy(button,fn){button.disabled=true;return fn().catch(e=>{state.textContent=messageFor(e.message);state.style.color='var(--red)' }).finally(()=>button.disabled=false)}
- async function refreshIdentity(options={}){const quiet=options.quiet===true;if(!quiet){liveDagaEligible=false;shell.style.display='none';}let token='';try{token=sessionStorage.getItem('daga_account_session_v1')||''}catch(e){}if(!token){state.textContent='سجّل دخول بحساب الشركة لتفعيل LIVE DAGA';state.style.color='var(--muted)';logout.style.display='none';$('dagaLetterBalance').style.display='none';return}try{const data=await authApi('/api/shop/auth/me',undefined,'GET',true);const companyId=sessionStorage.getItem('daga_company_id_v1')||'';const companies=data.companies||[];const company=companies.find(c=>c.id===companyId)||companies[0];if(!company?.id)throw new Error('company_not_found');sessionStorage.setItem('daga_company_id_v1',company.id);const remaining=Math.max(0,Math.floor(Number(company.liveWordsRemaining)||0));$('dagaLetterBalance').textContent='رصيد حروف ضجّة: '+remaining.toLocaleString('en-US')+' حرف';$('dagaLetterBalance').style.display='block';liveDagaEligible=company.liveDagaEnabled===true&&remaining>0&&(company.role==='store_owner'||company.permissions?.useLiveDaga===true);if(!quiet)shell.style.display=liveDagaEligible?'':'none';else if(!liveDagaEligible){if(live){live=false;stopListening();start.classList.remove('stop');start.textContent='ابدأ Live';status.textContent='انتهى LIVE';}shell.style.display='';}state.textContent=liveDagaEligible?('تم ربط الشركة — رصيد LIVE DAGA المتاح '+remaining+' حرف'):company.liveDagaEnabled!==true?'حساب الشركة غير مفعّل لاستخدام LIVE DAGA.':'رصيد الحروف صفر؛ اشحن رصيد LIVE DAGA لتشغيل المساعد.';state.style.color=liveDagaEligible?'var(--green)':'var(--red)';logout.style.display='inline-block';$('dagaAuthFields').style.display='none';send.style.display='none'}catch(e){if(!quiet){try{sessionStorage.removeItem('daga_account_session_v1');sessionStorage.removeItem('daga_company_id_v1')}catch(_){}state.textContent='الجلسة غير صالحة؛ سجّل الدخول من جديد';state.style.color='var(--red)';logout.style.display='none';}else{state.textContent='تعذر تحديث رصيد الحروف مؤقتًا؛ اللايف مستمر.';} $('dagaLetterBalance').textContent='رصيد حروف ضجّة: تعذر تحميل الرصيد';$('dagaLetterBalance').style.display='block'}}
+ async function refreshIdentity(options={}){const quiet=options.quiet===true;if(!quiet){liveDagaEligible=false;shell.style.display='none';}let token='';try{token=sessionStorage.getItem('daga_account_session_v1')||''}catch(e){}if(!token){state.textContent='سجّل دخول بحساب الشره لتفعيل LIVE DAGA';state.style.color='var(--muted)';logout.style.display='none';$('dagaLetterBalance').style.display='none';return}try{const data=await authApi('/api/shop/auth/me',undefined,'GET',true);const companyId=sessionStorage.getItem('daga_company_id_v1')||'';const companies=data.companies||[];const company=companies.find(c=>c.id===companyId)||companies[0];if(!company?.id)throw new Error('company_not_found');sessionStorage.setItem('daga_company_id_v1',company.id);const remaining=Math.max(0,Math.floor(Number(company.liveWordsRemaining)||0));$('dagaLetterBalance').textContent='رصيد حروف ضجّه: '+remaining.toLocaleString('en-US')+' حرف';$('dagaLetterBalance').style.display='block';liveDagaEligible=company.liveDagaEnabled===true&&remaining>0&&(company.role==='store_owner'||company.permissions?.useLiveDaga===true);if(!quiet)shell.style.display=liveDagaEligible?'':'none';else if(!liveDagaEligible){if(live){live=false;stopListening();start.classList.remove('stop');start.textContent='ابدأ Live';status.textContent='انتهى LIVE';}shell.style.display='';}state.textContent=liveDagaEligible?('تم ربط الشره — رصيد LIVE DAGA المتاح '+remaining+' حرف'):company.liveDagaEnabled!==true?'حساب الشره غير مفعّل لاستخدام LIVE DAGA.':'رصيد الحروف صفر؛ اشحن رصيد LIVE DAGA لتشغيل المساعد.';state.style.color=liveDagaEligible?'var(--green)':'var(--red)';logout.style.display='inline-block';$('dagaAuthFields').style.display='none';send.style.display='none'}catch(e){if(!quiet){try{sessionStorage.removeItem('daga_account_session_v1');sessionStorage.removeItem('daga_company_id_v1')}catch(_){}state.textContent='الجلسة غير صالحة؛ سجّل الدخول من جديد';state.style.color='var(--red)';logout.style.display='none';}else{state.textContent='تعذر تحديث رصيد الحروف مؤقتًا؛ اللايف مستمر.';} $('dagaLetterBalance').textContent='رصيد حروف ضجّه: تعذر تحميل الرصيد';$('dagaLetterBalance').style.display='block'}}
  window.__dagaRefreshQuota=()=>refreshIdentity({quiet:true});
  if(window.parent!==window||window.opener){
   const stagingOrigin=window.location.origin;
   window.addEventListener('message',async event=>{
    const data=event.data;
    if(event.origin!==stagingOrigin||event.source!==(window.parent&&window.parent!==window?window.parent:window.opener)||!data||data.type!=='DAGA_AUTH'||typeof data.token!=='string'||data.token.length<20||data.token.length>4096||typeof data.companyId!=='string')return;
-   try{sessionStorage.setItem('daga_account_session_v1',data.token);sessionStorage.setItem('daga_company_id_v1',data.companyId);}catch(_){state.textContent='تعذر حفظ جلسة الشركة على هذا المتصفح';state.style.color='var(--red)';return;}
-   state.textContent='تم استلام جلسة الشركة؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();
+   try{sessionStorage.setItem('daga_account_session_v1',data.token);sessionStorage.setItem('daga_company_id_v1',data.companyId);}catch(_){state.textContent='تعذر حفظ جلسة الشره على هذا المتصفح';state.style.color='var(--red)';return;}
+   state.textContent='تم استلام جلسة الشره؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();
   });
   window.addEventListener('load',()=>{try{const host=window.parent&&window.parent!==window?window.parent:window.opener;if(host)host.postMessage('DAGA_LIVE_READY',window.location.origin)}catch(_){}});
  }

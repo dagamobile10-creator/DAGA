@@ -22,11 +22,11 @@ form.addEventListener("submit",async e=>{
   if(!auth.sessionToken)throw new Error("الخادم لم يُرجع جلسة دخول صالحة.");
   const meResponse=await fetch(API+"/api/shop/auth/me",{method:"GET",headers:{Authorization:"Bearer "+auth.sessionToken},cache:"no-store",credentials:"omit"});
   const me=await meResponse.json().catch(()=>({}));
-  if(!meResponse.ok)throw new Error(me.error||"تعذر تحميل بيانات الشركة.");
+  if(!meResponse.ok)throw new Error(me.error||"تعذر تحميل بيانات الشره.");
   const companies=me.companies||me.shops||[];
-  if(!companies.length)throw new Error("الحساب لا توجد له شركة معتمدة مرتبطة به.");
+  if(!companies.length)throw new Error("الحساب لا توجد له شره معتمدة مرتبطة به.");
   const company=companies.find(c=>c.role==="store_owner")||companies[0];
-  if(company.role!=="store_owner")throw new Error("الحساب ليس مالك شركة معتمدًا.");
+  if(company.role!=="store_owner")throw new Error("الحساب ليس مالك شره معتمدًا.");
   sessionStorage.setItem("DAGA_COMPANY_PORTAL_BRIDGE",JSON.stringify({token:auth.sessionToken,createdAt:Date.now()}));
   location.replace("/DAGA/company/portal.html?from=login&v=1215");
  }catch(error){show(error.message||"حصل خطأ أثناء تسجيل الدخول.");button.disabled=false;button.querySelector("span").textContent="تسجيل الدخول";}
