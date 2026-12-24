@@ -50,7 +50,9 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         flush = source[flush_start:flush_end]
         self.assertIn("await serverDashboardSaveChain", flush)
         self.assertIn("if(!serverDashboardReady)return false;", flush)
-        self.assertIn("queueServerDashboardSave(serverDashboardLastSnapshot)", flush)
+        self.assertIn("body:JSON.stringify({storeId,snapshot:expected})", flush)
+        self.assertIn("remote=await readServerDashboardSnapshot(storeId,token)", flush)
+        self.assertIn("if(!dashboardSnapshotMatches(expected,remote.snapshot))", flush)
         self.assertIn("if(!saved)", source)
         self.assertIn("const saved=await flushServerDashboardSave()", source)
         self.assertLess(

@@ -61,6 +61,13 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn("const saved=await verify.json()", saver)
         self.assertIn("تخطيط الأعمدة المحفوظ لا يطابق التعديل الأخير", saver)
 
+    def test_dashboard_fails_closed_when_server_snapshot_load_fails(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("if(serverDashboardReady!==true)throw new Error", dashboard)
+        self.assertIn("لم يتم السماح بتعديلات محلية غير محفوظة", dashboard)
+        self.assertNotIn("keeping the authenticated dashboard open", dashboard)
+        self.assertIn("تم إيقاف فتح الداشبورد لحماية بياناتك", dashboard)
+
     def test_server_snapshot_api_checks_company_membership_and_persists(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         self.assertIn('url.pathname === "/api/company/dashboard-data"', worker)
