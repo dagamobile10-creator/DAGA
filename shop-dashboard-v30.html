@@ -1882,12 +1882,23 @@ function sendLiveDashboardSnapshot(){
  try{dagaLiveWindow.postMessage({type:'DAGA_DASHBOARD_SNAPSHOT',snapshot},'https://dagamobile10-creator.github.io');}catch(_){}
 }
 function liveOrderConfirmation(text){
- const n=normAccountingName(text);
- return /^(ايوه|اه|تمام|ماشي|موافق|اكد|اعتمد|خلاص|اتفضل|اوكي|ok|okay|yes|نفذ|نفذها)(\\s+(يا\\s*)?(صاحبي|حبيبي|عم|يلا|نفذ|نفذها|اعتمد|تمام|خلاص|اتفضل|ماشي|موافق|كمل|توكل))*$/.test(n);
+ const n=normAccountingName(text).replace(/\s+/g,' ').trim();
+ if(!n)return false;
+ const words=n.split(' ');
+ const affirmative=new Set(['ايوه','اه','ايوة','ايوا','تمام','ماشي','موافق','اكد','اعتمد','خلاص','اتفضل','اوكي','ok','okay','yes']);
+ const action=new Set(['نفذ','نفذها','اعمل','اعملها','سجل','سجلها','كمل','اعتمد','اكد','توكل']);
+ const filler=new Set(['يا','صاحبي','حبيبي','عم','يلا','تمام','خلاص','اتفضل','دلوقتي','بقى','العملية','الاوردر','الطلب','دي','ده','علي','بركة','الله']);
+ if(!affirmative.has(words[0]))return false;
+ if(words.length===1)return true;
+ const rest=words.slice(1);
+ return rest.some(word=>action.has(word))&&rest.every(word=>action.has(word)||filler.has(word));
 }
 function liveOrderCancellation(text){
- const n=normAccountingName(text);
- return /^(لا|لاا|الغ|الغاء|مش موافق|مش عايز|مش عاوز|بلاش|وقف|استنى|استني|cancel|no)(\\s+(يا\\s*)?(صاحبي|حبيبي|عم))?$/.test(n);
+ const n=normAccountingName(text).replace(/\s+/g,' ').trim();
+ return /^(لا|لاا|الغ|الغاء|مش موافق|مش عايز|مش عاوز|بلاش|وقف|استنى|استني|cancel|no)(\s+(يا\s*)?(صاحبي|حبيبي|عم))?$/.test(n);
+}
+function hasPendingLiveOrder(){
+ return !!(dagaLiveOrderPending||dagaLivePendingOrder||dagaLivePendingDelete);
 }
 function describeLiveOrder(p){
  const money=findMoneyEntry(),current=money?num(money.entry[1]):0;
@@ -1920,7 +1931,8 @@ window.addEventListener('message',function(event){
  if(!event.data||event.data.type!=='DAGA_LIVE_ORDER_REQUEST')return;
  const id=event.data.id,text=String(event.data.text||'').trim();
  if(typeof id!=='string'||!text)return;
- if(dagaLiveOrderPending&&liveOrderConfirmation(text)){
+ if(!dagaLivePendingClarification&&hasPendingLiveOrder()&&liveOrderConfirmation(text)){
+   dagaLiveOrderPending=true;
   const before=ledger[0]?.id,confirmedOrder=dagaLivePendingOrder;
   let succeeded=false;
   try{
@@ -1945,7 +1957,8 @@ window.addEventListener('message',function(event){
   }
   return;
  }
- if(dagaLiveOrderPending&&liveOrderCancellation(text)){
+ if(!dagaLivePendingClarification&&hasPendingLiveOrder()&&liveOrderCancellation(text)){
+   dagaLiveOrderPending=true;
   dagaLivePendingOrder=null;dagaLivePendingClarification=null;dagaLivePendingDelete=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';
   sendLiveOrderReply(event.source,id,'تم إلغاء الخطوة دي. مفيش أي تغيير اتسجل. لسه في أوردر '+(dagaLiveActiveOrder?.name||'الحساب الحالي')+'.',true);return;
  }
@@ -2069,7 +2082,10 @@ function executeLiveDelete(){
   if(p.agentDelta){const applied=applyCardAgentDelta(p.agentName,p.agentDelta,'حذف '+p.name);if(!applied.ok)throw new Error(applied.message);}
   if(p.impactDelta!==0)money.entry[1]=String(num(money.entry[1])+p.impactDelta);
   const removed=cols[p.ci].entries.splice(p.index,1)[0];
-  addLedger('حذف بند بعد مراجعة LIVE',`${removed[0]} — ${fmt(num(removed[1]))} جنيه من ${cols[p.ci].name}; تأثير الفلوس ${p.impactDelta>0?'+':''}${fmt(p.impactDelta)} جنيه.`,{column:cols[p.ci].name,entryName:removed[0],oldValue:num(removed[1]),newValue:null,moneyDelta:p.impactDelta});
+  addfunction normAccountingName(v){
+ return String(v||'').toLowerCase().normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+Value:null,moneyDelta:p.impactDelta});
   if(!persist())throw new Error('live_delete_persist_failed');
   render();dagaLivePendingDelete=null;dagaLivePendingOrder=null;dagaLiveOrderPending=false;dagaLiveOrderSummary='';return true;
  }catch(error){cols=backup.cols;ledger=backup.ledger;closedDays=backup.closedDays;persist();render();dagaLivePendingDelete=null;return false;}
