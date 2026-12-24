@@ -6,7 +6,7 @@ dashboard = (Path(__file__).resolve().parents[1] / "shop-dashboard-v30.html").re
 worker = (Path(__file__).resolve().parents[1] / "worker.js").read_text(encoding="utf-8")
 checks = {
     "cards additions distinguish assets from other companies with correct paired balance effects": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "زِد بند الفلوس الأساسية في عمود الكروت بنفس القيمة" in worker and "أنشئ أو زِد بندًا بالاسم نفسه في عمود الرصيد بنفس القيمة" in worker and "الفلوس الأساسية تظل كما هي تمامًا" in worker,
-    "explicit card-column additions are not misread as cash direction": "أوامر الإضافة الصريحة في عمود الكروت" in worker and "ليس سؤالًا عن قبض أو صرف" in worker and "هل البند أصل أم شركة أخرى؟" in worker,
+    "explicit card-column additions are not misread as cash direction": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "ولا تسأل هل الفلوس دخلت أم خرجت" in worker and "هل البند أصلًا أم شركة أخرى؟" in worker,
     "LIVE DAGA treats saved treatment metadata as source of truth": "حقلا treatment وrole المحفوظان" in live,
     "asset increase/decrease semantics are explicit": "treatment=asset" in live and "لا تسأل هل الفلوس دخلت أو خرجت" in live and "أعد نفس القيمة إلى الفلوس الأساسية" in live,
     "other-company settlement is separate from assets": "treatment=other_company" in live and "هل المندوب بعت؟" in live and "لا تخلط تسوية الشركة الأخرى بتسوية الأصول" in live,
