@@ -694,7 +694,17 @@ function loadStoreData(storeId){
  ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
  if(restored)persist();
 }
-let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false,serverDashboardLastSaveError=null,serverDashboardLastSnapshot='';
+let serverDashboardReady=false,serverDashboardSaveChain=Promise.resolve(),serverDashboardSaveErrorShown=false,serverDashboardLastSaveError=null,serverDashboardLastSnapshot='',serverDashboardLastVersion=0;
+function dashboardSnapshotMatches(expected,actual){
+ try{return JSON.stringify(expected)===JSON.stringify(actual);}catch(_){return false;}
+}
+async function readServerDashboardSnapshot(storeId,token){
+ const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'تعذر التحقق من نسخة السيرفر');
+ if(data.storeId!==storeId)throw new Error('السيرفر رجّع بيانات شركة مختلفة');
+ return data;
+}
 function queueServerDashboardSave(serialized){
  if(window.DAGA_OWNER_PREVIEW===true||!serverDashboardReady||!window.DAGA_AUTH_USER?.storeId||!window.DAGA_SESSION_TOKEN)return;
  serverDashboardLastSnapshot=serialized;
@@ -703,28 +713,43 @@ function queueServerDashboardSave(serialized){
   const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'تعذر حفظ بيانات الشركة على السيرفر');
+  if(data.ok!==true||data.storeId!==storeId||!Number.isFinite(Number(data.version))||Number(data.version)<1||!data.updatedAt)throw new Error('السيرفر لم يؤكد حفظ نسخة الشركة بشكل سليم');
+  serverDashboardLastVersion=Number(data.version);
   serverDashboardLastSaveError=null;serverDashboardSaveErrorShown=false;
+  console.info('DAGA dashboard snapshot saved', {storeId,version:serverDashboardLastVersion,updatedAt:data.updatedAt});
  }).catch(error=>{
   serverDashboardLastSaveError=error;
   console.error('DAGA company dashboard server save failed',error);
-  if(!serverDashboardSaveErrorShown){serverDashboardSaveErrorShown=true;alert('التعديل اتحفظ على الجهاز، لكن تعذر حفظه على حساب الشركة. راجع الاتصال وسجّل المحاولة مرة تانية.');}
+  if(!serverDashboardSaveErrorShown){serverDashboardSaveErrorShown=true;alert('فشل تأكيد حفظ التعديل على حساب الشركة: '+String(error&&error.message||error)+' . التعديل المحلي لم يُعتبر محفوظًا على السيرفر.');}
  });
 }
 async function flushServerDashboardSave(){
  if(window.DAGA_OWNER_PREVIEW===true)return true;
- // If the authenticated server snapshot never loaded, local persistence alone is not enough.
- // Keep the session open rather than falsely treating a device-only save as a durable company save.
  if(!serverDashboardReady)return false;
  await serverDashboardSaveChain;
- if(!serverDashboardLastSaveError)return true;
- // A logout must not discard the only copy of a recent expense or balance change.
- // Retry the newest full snapshot once before allowing the session to end.
- if(serverDashboardLastSnapshot&&window.DAGA_AUTH_USER?.storeId&&window.DAGA_SESSION_TOKEN){
+ if(serverDashboardLastSaveError)return false;
+ const user=window.DAGA_AUTH_USER||{},storeId=String(user.storeId||''),token=String(window.DAGA_SESSION_TOKEN||'');
+ if(!storeId||!token||!serverDashboardLastSnapshot)return false;
+ try{
+  let remote=await readServerDashboardSnapshot(storeId,token);
+  const expected=JSON.parse(serverDashboardLastSnapshot);
+  if(!dashboardSnapshotMatches(expected,remote.snapshot)){
+   // Retry the exact latest snapshot once, then read it back before allowing logout.
+   const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:expected}),cache:'no-store',credentials:'omit'});
+   const saved=await response.json().catch(()=>({}));
+   if(!response.ok||saved.ok!==true||saved.storeId!==storeId||!Number.isFinite(Number(saved.version)))throw new Error(saved.error||'فشل إعادة حفظ آخر نسخة');
+   serverDashboardLastVersion=Number(saved.version);
+   remote=await readServerDashboardSnapshot(storeId,token);
+   if(!dashboardSnapshotMatches(expected,remote.snapshot))throw new Error('السيرفر استقبل الحفظ لكنه لم يرجّع نفس البيانات عند إعادة القراءة');
+  }
   serverDashboardLastSaveError=null;
-  queueServerDashboardSave(serverDashboardLastSnapshot);
-  await serverDashboardSaveChain;
+  return true;
+ }catch(error){
+  serverDashboardLastSaveError=error;
+  console.error('DAGA dashboard read-after-write verification failed',error);
+  alert('مش هنسجّل خروج قبل ما نتأكد إن كل التعديلات موجودة على السيرفر. سبب المشكلة: '+String(error&&error.message||error));
+  return false;
  }
- return !serverDashboardLastSaveError;
 }
 async function loadServerDashboardData(storeId,token){
  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
