@@ -2467,8 +2467,14 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   document.querySelectorAll('button.liveBtn').forEach(b=>{b.hidden=!liveAllowed;b.disabled=!liveAllowed;b.title='LIVE DAGA متاحة؛ يلزم وجود رصيد حروف للتحدث.';b.setAttribute('aria-disabled',String(!liveAllowed));});
   document.querySelectorAll('button[onclick="showReports()"]').forEach(b=>{b.hidden=false;b.disabled=false;b.title=window.DAGA_AUTH_USER.historyEnabled?'':'تفاصيل الأيام السابقة متاحة بعد تفعيل اشتراك DAGA للشركة.';});
   loadStoreData(company.id);migrateLegacyDailyAccounting();
-  try{await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);}
-  catch(dataError){serverDashboardReady=false;console.warn('DAGA company dashboard data is waiting for subscription activation; keeping the authenticated dashboard open.',String(dataError&&dataError.message||dataError));}
+  try{
+   await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);
+   if(serverDashboardReady!==true)throw new Error('السيرفر لم يؤكد جاهزية بيانات الشركة');
+  }catch(dataError){
+   serverDashboardReady=false;
+   console.error('DAGA company dashboard startup blocked because server data could not be loaded',dataError);
+   throw new Error('لم نفتح الداشبورد لأن بيانات الشركة لم تُحمّل من قاعدة البيانات. لم يتم السماح بتعديلات محلية غير محفوظة. السبب: '+String(dataError&&dataError.message||dataError));
+  }
   await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview);
   await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);
   const header=document.querySelector('header.top .row');
@@ -2481,7 +2487,7 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   }
   if(header&&!document.getElementById('accountLogout')){const b=document.createElement('button');b.id='accountLogout';b.type='button';b.textContent=ownerPreview?'العودة لمالك التطبيق':'تسجيل الخروج';b.style.cssText='margin:0 10px;padding:8px 11px;border:1px solid #4a402c;border-radius:9px;background:#15120c;color:#d7ad57;font:inherit;font-size:12px;cursor:pointer';b.addEventListener('click',async()=>{b.disabled=true;if(ownerPreview){window.location.replace("https://dagamobile10-creator.github.io/DAGA/owner-console.html");return;}const saved=await flushServerDashboardSave();if(!saved){b.disabled=false;alert('لسه فيه مشكلة في حفظ آخر تعديل على حساب الشركة. فضلاً تأكد من الاتصال وحاول تسجيل الخروج مرة تانية؛ بياناتك لم يتم تأكيد حفظها على السيرفر.');return;}try{await fetch('https://daga-voice.dagamobile10.workers.dev/api/shop/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',cache:'no-store',credentials:'omit'});}finally{window.location.replace("https://dagamobile10-creator.github.io/DAGA/entry/");}});const center=header.querySelector('.headerCenter');if(center)center.appendChild(b);else header.insertBefore(b,header.lastElementChild);}
   render();
- }catch(error){console.error('DAGA owner company dashboard preview failed:',error);let panel=document.getElementById('ownerPreviewError');if(!panel){panel=document.createElement('div');panel.id='ownerPreviewError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100000;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl;box-shadow:0 8px 30px #0009';document.body.appendChild(panel);}panel.textContent='تعذر تحميل إعدادات داشبورد الشركة: '+String(error&&error.message||error)+' — لم يتم تسجيل خروجك. ارجع لمالك التطبيق وحاول مرة أخرى بعد مراجعة الاتصال.';}
+ }catch(error){console.error('DAGA owner company dashboard preview failed:',error);let panel=document.getElementById('ownerPreviewError');if(!panel){panel=document.createElement('div');panel.id='ownerPreviewError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100000;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl;box-shadow:0 8px 30px #0009';document.body.appendChild(panel);}panel.textContent='تم إيقاف فتح الداشبورد لحماية بياناتك: '+String(error&&error.message||error)+' . لم يتم السماح بتعديلات محلية قد تختفي بعد تسجيل الخروج. أعد تحميل الصفحة بعد التأكد من اتصال السيرفر.';}
 }
 let bridgeConsumed=false;
 function consumeShopAuthBridge(){
