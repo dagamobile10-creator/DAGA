@@ -93,6 +93,16 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn("return [entry.name,prior?prior[1]:'0',meta]", loader)
         self.assertIn("normalizeDashboardMatchName(x.adminLabel||x.name)===columnName", loader)
 
+    def test_cross_column_balance_expense_addition_requires_explicit_settlement_choice(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("function findCrossColumnEntry(targetRole,name)", dashboard)
+        self.assertIn("const oppositeRole=role==='expenses'?'balance':role==='balance'?'expenses':null", dashboard)
+        self.assertIn("chooseCrossColumnSettlement('settle')", dashboard)
+        self.assertIn("chooseCrossColumnSettlement('independent')", dashboard)
+        self.assertIn("target[1]=String(num(target[1])-p.crossColumnSettlement.amount)", dashboard)
+        self.assertIn("p.crossColumnSettlement.amount>num(targetEntry[1])", dashboard)
+        self.assertIn("settlementAmount:p.crossColumnSettlement?.amount||0", dashboard)
+
     def test_layout_merge_preserves_unconfigured_live_items_and_columns(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)")
