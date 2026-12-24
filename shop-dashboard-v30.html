@@ -1994,12 +1994,12 @@ function hasPendingLiveOrder(){
  return !!(dagaLiveOrderPending||dagaLivePendingOrder||dagaLivePendingDelete||dagaLivePendingCardCreate);
 }
 function answerLiveAccountingQuestion(raw){
- const original=String(raw||''),q=normAccountingName(original);
+ const original=String(raw||''),q=normAccountingName(original).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
  const asksHypothetical=/(لو|اذا|إذ|افترض|فرضنا|طب لو|يعني لو)/u.test(q);
  const asksEffect=/(ايه|ماذا|ايه اللي|هيتاثر|يتاثر|هيحصل|يحصل|النتيجه|تاثير|تأثير|الفلوس الاساسيه|الرصيد الاساسي)/u.test(q);
  if(!asksHypothetical||!asksEffect)return null;
  const isDelete=/(احذف|حذف|حذفت|اشيل|شيل|شلت|امسح|مسحت|الغ|الغيت|اتحذف|حذفنا)/u.test(q);
- const isAdd=/(اضيف|اضافه|اضفت|ضيف|اضف|زود|زودت|ارفع|رفعت|سجل|دخل|ادخل|حط|حطيت)/u.test(q);
+ const isAdd=/(اضيف|اضافه|اضفت|ضفت|ضيف|اضف|زود|زودت|ارفع|رفعت|سجل|دخل|ادخل|حط|حطيت)/u.test(q);
  const isEdit=/(عدل|تعديل|عدلت|غير|غيرت|نقص|انقص|زودت|خفض|قلل)/u.test(q);
  if(!isDelete&&!isAdd&&!isEdit)return null;
  const roleAliases={cards:['الكروت','كروت','عمود الكروت'],balance:['الرصيد','عمود الرصيد'],expenses:['الخارج','خارج','المصروفات','المصروف','عمود الخارج'],cash:['الكاش','الكاش','عمود الكاش'],accessory:['الاكسسوار','اكسسوار','الاكسسوارات','عمود الاكسسوارات']};
@@ -2022,7 +2022,7 @@ function answerLiveAccountingQuestion(raw){
  }
  const role=columnRole(target.c),label=target.c.adminLabel||target.c.name;
  const namedEntry=target.c.entries.map(e=>({e,n:normAccountingName(e[2]?.adminLabel||e[0])})).filter(x=>x.n&&q.includes(x.n)).sort((a,b)=>b.n.length-a.n.length)[0]?.e||null;
- const money=findMoneyEntry(),before=money?num(money.entry[1]):null;
+ const money=findMoneyEntry(),before=money?num(money.entry[1]):null;\n if(!Number.isFinite(amount)&&namedEntry)amount=num(namedEntry[1]);
  if(isDelete&&!namedEntry){
   const formula=role==='expenses'?'حذف بند من الخارج يعكس أثره: الفلوس الأساسية هتزيد بنفس قيمة البند المحذوف.':role==='balance'?'حذف بند عادي من الرصيد يخصم قيمته من الفلوس الأساسية؛ أما بند شركة مرتبط فله قاعدة مختلفة حسب الربط.':role==='cards'?'حذف أصل من الكروت يزوّد الفلوس الأساسية، أما بند شركة مرتبط فيعتمد على حساب الشركة المرتبط.':role==='cash'||role==='accessory'?'أثر الحذف بيتحسب من حالة ترحيل الحركة اليومية عشان مايتحسبش المبلغ مرتين.':'الأثر بيتحدد حسب نوع العمود وربطه المحاسبي.';
   return 'أيوه، ده سؤال عن أثر الحذف مش أمر تنفيذ. '+formula+(Number.isFinite(amount)?' لو قيمة البند '+fmt(amount)+' جنيه، فالنتيجة المتوقعة '+(role==='expenses'?'زيادة':'تغيّر')+' الفلوس الأساسية بنفس قيمة الأثر.':' قيمة التأثير بتساوي قيمة البند نفسه.')+(before!==null?' الفلوس الأساسية حاليًا '+fmt(before)+' جنيه.':'')+' دي إجابة تفسيرية فقط؛ مفيش أي تعديل اتسجل.';
