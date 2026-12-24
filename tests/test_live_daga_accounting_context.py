@@ -3,7 +3,9 @@
 from pathlib import Path
 live = (Path(__file__).resolve().parents[1] / "live-home" / "index.html").read_text(encoding="utf-8")
 dashboard = (Path(__file__).resolve().parents[1] / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+worker = (Path(__file__).resolve().parents[1] / "worker.js").read_text(encoding="utf-8")
 checks = {
+    "explicit card-column additions are not misread as cash direction": "أوامر الإضافة الصريحة في عمود الكروت" in worker and "ليس سؤالًا عن قبض أو صرف" in worker and "هل البند أصل أم شركة أخرى؟" in worker,
     "LIVE DAGA treats saved treatment metadata as source of truth": "حقلا treatment وrole المحفوظان" in live,
     "asset increase/decrease semantics are explicit": "treatment=asset" in live and "لا تسأل هل الفلوس دخلت أو خرجت" in live and "أعد نفس القيمة إلى الفلوس الأساسية" in live,
     "other-company settlement is separate from assets": "treatment=other_company" in live and "هل المندوب بعت؟" in live and "لا تخلط تسوية الشركة الأخرى بتسوية الأصول" in live,
