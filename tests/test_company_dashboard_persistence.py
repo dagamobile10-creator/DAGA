@@ -54,7 +54,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
     def test_company_dashboard_layout_is_verified_after_server_write(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         start = dashboard.index("async function saveDashboardColumnLayout(){")
-        end = dashboard.index("\\nasync function moveDashboardColumn", start)
+        end = dashboard.index("async function moveDashboardColumn", start)
         saver = dashboard[start:end]
         self.assertIn("method:'PUT'", saver)
         self.assertIn("const verify=await fetch(", saver)
