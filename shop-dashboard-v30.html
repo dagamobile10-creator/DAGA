@@ -1975,7 +1975,8 @@ window.addEventListener('message',function(event){
   }
   return;
  }
- if(dagaLiveOrderPending){
+ if(hasPendingLiveOrder()){
+  dagaLiveOrderPending=true;
   sendLiveOrderReply(event.source,id,'لسه مستني تأكيد أو إلغاء العملية المعروضة. قول «أيوه نفّذ» أو «إلغاء».',true);return;
  }
  const deleteIntent=/(احذف|حذف|شيل|اشطب|شطب|ازاله|ازيل|امسح|الغاء بند)/u.test(normAccountingName(text));
