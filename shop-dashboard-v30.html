@@ -2029,7 +2029,7 @@ function answerLiveAccountingQuestion(raw){
   return 'أيوه، ده سؤال عن أثر الحذف مش أمر تنفيذ. '+formula+(Number.isFinite(amount)?' لو قيمة البند '+fmt(amount)+' جنيه، فالنتيجة المتوقعة '+(role==='expenses'?'زيادة':'تغيّر')+' الفلوس الأساسية بنفس قيمة الأثر.':' قيمة التأثير بتساوي قيمة البند نفسه.')+(before!==null?' الفلوس الأساسية حاليًا '+fmt(before)+' جنيه.':'')+' دي إجابة تفسيرية فقط؛ مفيش أي تعديل اتسجل.';
  }
  if(!Number.isFinite(amount)||amount<=0)return 'فاهم إنك بتسأل عن تأثير '+(isDelete?'الحذف':isAdd?'الإضافة':'التعديل')+' في عمود '+label+'. عشان أطلع رقم دقيق، قلّي قيمة البند، أو اسم البند الموجود لو بتسأل عن حذف أو تعديل. مفيش أي تغيير هيتنفذ.';
- let delta=isDelete?-amount:isAdd?amount:amount;
+ const isDecrease=/(نقص|انقص|قلل|خفض|شلت|خصم)/u.test(q);\n let delta=isDelete||(!isAdd&&isDecrease)?-amount:amount;
  let entry=namedEntry;
  if(isDelete&&!entry)return 'مش لاقي اسم البند اللي تقصده في عمود '+label+'. قلّي اسم البند عشان أحسب أثره من بيانات الداشبورد الفعلية.';
  if(!entry){
