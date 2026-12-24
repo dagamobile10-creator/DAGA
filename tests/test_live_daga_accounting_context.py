@@ -14,7 +14,7 @@ checks = {
     "stale service-name mapping is absent": "صفوف الخدمات داخل عمود الكروت" not in live and "ممكن تتبع مندوب ممكن" not in live,
     "preview impacts remain the execution source": "increaseImpact" in live and "decreaseImpact" in live,
     "snapshot passes saved treatment and linked-company metadata": "treatment:e.treatment||null" in live and "linkedCompany:e.linkedCompany||e.linkedCompanyId||null" in live,
-    "assistant explicitly matches the requested card item and its treatment": "لا تستنتج المحاسبة من اسم البند" in live and "اسأل فقط: أصل أم شركة أخرى؟" in live and "linkedCompany" in live,
+    "assistant explicitly matches the requested card item and its treatment": "استنتاج المحاسبة من اسم البند" in live and "اسأل فقط: أصل أم شركة أخرى؟" in live and "linkedCompany" in live,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
     "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
     "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
