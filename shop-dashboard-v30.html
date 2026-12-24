@@ -619,7 +619,7 @@ function normalizeDashboardMatchName(value){
 }
 async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
  try{
-  const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
+  const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');
   if(!d.layout||!Array.isArray(d.layout.columns)||!d.layout.columns.length)return;
   const previous=cols.slice(),usedColumns=new Set();
@@ -649,7 +649,7 @@ async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
 }
 async function loadCompanyLayoutLabels(storeId,token){
  try{
-  const r=await fetch('/api/company/layout-labels?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit'});
+  const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'layout_labels_load_failed');
   const labels=d.labels||{};
   cols.forEach(col=>{const ck='column:'+col.id;if(!col.adminLabel&&labels[ck])col.adminLabel=String(labels[ck]);col.entries.forEach(entry=>{const id=entry[2]&&entry[2].id;if(!id)return;const label=labels['entry:'+id];if(!entry[2].adminLabel&&label)entry[2].adminLabel=String(label);});});
@@ -700,7 +700,7 @@ function queueServerDashboardSave(serialized){
  serverDashboardLastSnapshot=serialized;
  const storeId=window.DAGA_AUTH_USER.storeId,token=window.DAGA_SESSION_TOKEN;
  serverDashboardSaveChain=serverDashboardSaveChain.then(async()=>{
-  const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
+  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(serialized)}),cache:'no-store',credentials:'omit'});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'تعذر حفظ بيانات الشركة على السيرفر');
   serverDashboardLastSaveError=null;serverDashboardSaveErrorShown=false;
@@ -727,7 +727,7 @@ async function flushServerDashboardSave(){
  return !serverDashboardLastSaveError;
 }
 async function loadServerDashboardData(storeId,token){
- const response=await fetch('/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
+ const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'تعذر تحميل بيانات الشركة المحفوظة');
  if(validDashboardSnapshot(data.snapshot)){
@@ -738,7 +738,7 @@ async function loadServerDashboardData(storeId,token){
   // Never replace a valid local/backup dashboard with an empty or malformed server snapshot.
   // loadStoreData() has already restored the latest valid local snapshot or initialized safe defaults.
   const initial=JSON.stringify({cols,ledger,closedDays});
-  const response=await fetch('/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
+  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
   const saved=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(saved.error||'تعذر إنشاء نسخة بيانات الشركة');
  }else if(data.snapshot){
@@ -829,7 +829,7 @@ function renderLiveWordBalance(){
  if(value)value.textContent=Math.floor(remaining).toLocaleString('en-US')+' حرف';
  if(status)status.textContent=remaining>0?'الرصيد المتاح للشركة — يتم الخصم حسب عدد حروف ردود LIVE DAGA.':'لا يوجد رصيد حروف متاح حاليًا. اطلب شحن الرصيد من مالك التطبيق.';
 }
-async function saveCompanyLayoutLabel(targetKey,displayName){const user=window.DAGA_AUTH_USER||{};if(!user.storeId||!window.DAGA_SESSION_TOKEN)throw new Error('جلسة الشركة غير متاحة. سجّل الدخول من جديد.');const response=await fetch('/api/company/layout-labels',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:user.storeId,targetKey,displayName}),cache:'no-store',credentials:'omit'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ الاسم للشركة');return data}
+async function saveCompanyLayoutLabel(targetKey,displayName){const user=window.DAGA_AUTH_USER||{};if(!user.storeId||!window.DAGA_SESSION_TOKEN)throw new Error('جلسة الشركة غير متاحة. سجّل الدخول من جديد.');const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:user.storeId,targetKey,displayName}),cache:'no-store',credentials:'omit'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ الاسم للشركة');return data}
 function editColumnName(i){const col=cols[i];if(!col)return;const current=col.adminLabel||col.name;open(`<h2>تعديل العمود</h2><label for="editColumnNameInput">اسم العمود</label><input id="editColumnNameInput" maxlength="60" value="${esc(current)}" placeholder="اكتب اسم العمود"><p class="small">هيتغير الاسم الظاهر للشركة، مع الاحتفاظ ببيانات العمود وحركاته.</p><div class="grid"><button class="primary" onclick="confirmEditColumnName(${i})">حفظ الاسم</button><button type="button" onclick="closeModal()">إلغاء</button></div>`)}
 async function confirmEditColumnName(i){const col=cols[i],input=document.getElementById("editColumnNameInput");if(!col||!input)return;const name=String(input.value||"").trim();if(!name)return alert("اسم العمود لا يمكن أن يكون فارغًا.");if(cols.some((c,j)=>j!==i&&String(c.adminLabel||c.name).trim()===name))return alert("اسم العمود مستخدم بالفعل؛ اختار اسمًا مختلفًا.");const old=col.adminLabel||col.name;if(old===name){closeModal();return;}const oldLabel=col.adminLabel;col.adminLabel=name;try{await saveDashboardColumnLayout();addLedger("تغيير اسم عمود",old+" ← "+name,{columnId:col.id,columnRole:col.role,oldName:old,newName:name});if(!persist())return;closeModal();render()}catch(error){col.adminLabel=oldLabel;alert(error.message||"تعذر حفظ اسم العمود");}}
 async function saveDashboardColumnLayout(){
@@ -849,7 +849,7 @@ async function saveDashboardColumnLayout(){
   });
   return {id:columnId,key:String(col.key||columnId),name:String(col.adminLabel||col.name||'').trim(),role:String(col.role||'custom'),enabled:true,entries};
  });
- const response=await fetch('/api/company/dashboard-layout',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':user.storeId},body:JSON.stringify({storeId:user.storeId,columns}),cache:'no-store',credentials:'omit'});
+ const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':user.storeId},body:JSON.stringify({storeId:user.storeId,columns}),cache:'no-store',credentials:'omit'});
  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ ترتيب الأعمدة');return data;
 }
 async function moveDashboardColumn(index,direction){
