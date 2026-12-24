@@ -93,6 +93,18 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         self.assertIn("return [entry.name,prior?prior[1]:'0',meta]", loader)
         self.assertIn("normalizeDashboardMatchName(x.adminLabel||x.name)===columnName", loader)
 
+    def test_daily_settlement_supports_multiple_shifts_and_actor_history(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("function settlementsForDate(date)", dashboard)
+        self.assertIn("settlementsForDate(normalizedDate).length+1", dashboard)
+        self.assertIn("performedBy:actor.name", dashboard)
+        self.assertIn("performedRole:actor.role", dashboard)
+        self.assertIn("function showDailySettlementHistory()", dashboard)
+        self.assertIn("function handleDailySettlementClick()", dashboard)
+        self.assertIn("setTimeout(()=>{settlementLongPressTriggered=true;showDailySettlementHistory()},600)", dashboard)
+        close_start = dashboard.index("function closeDay(){")
+        close_end = dashboard.index("function confirmCloseDay(date){", close_start)
+        self.assertNotIn("closedDays.some(x=>x.date===date)", dashboard[close_start:close_end])
     def test_cross_column_balance_expense_addition_requires_explicit_settlement_choice(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("function findCrossColumnEntry(targetRole,name)", dashboard)
