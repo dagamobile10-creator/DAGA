@@ -549,7 +549,12 @@ html body .top .date{
  main{width:100%!important;max-width:100%!important;margin:0 auto!important;}
  .tablewrap{width:100%!important;max-width:100%!important;overflow-x:auto!important;direction:rtl!important;}
 }
-</style></head>
+</style><style>
+body.daga-startup-loading main{position:relative;pointer-events:none;user-select:none;filter:saturate(.82)}
+body.daga-startup-loading nav.bottom{pointer-events:none;opacity:.55}
+#dagaStartupCurtain{position:fixed;z-index:99998;top:34%;left:50%;transform:translate(-50%,-50%);width:min(88vw,420px);box-sizing:border-box;padding:16px 18px;border:1px solid #b99343;border-radius:14px;background:rgba(18,15,10,.96);color:#f0d58f;text-align:center;font:700 14px system-ui;box-shadow:0 12px 36px #0009;direction:rtl}
+</style>
+</head>
 <body><a class="daga-wa-support" href="#" onclick="showSupport();return false" aria-label="اختيار جهة دعم ضجّة" title="اختيار جهة دعم ضجّة"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z"/></svg></a>
 <header class="top"><div class="row"><div class="accountIdentity" aria-label="بيانات حساب الشركة" style="display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;min-width:0!important;width:100%!important"><div class="company" id="accountCompanyLabel" style="display:block!important;width:100%!important;margin:0!important;text-align:left!important;white-space:normal!important;line-height:1.4!important;font-size:12px!important;font-weight:700!important;color:#f0cd78!important">اسم الشركة</div><div class="accountMetaRow" style="display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;width:100%!important;min-width:0!important;direction:rtl!important;text-align:left!important;white-space:normal!important;line-height:1.4!important"><span class="accountRole" id="accountRoleLabel" style="display:block!important;width:100%!important;min-width:0!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;font-size:12px!important;font-weight:700!important;color:#e2bd69!important">نوع المستخدم</span><span class="accountUser" id="accountUserLabel" style="display:block!important;width:100%!important;min-width:0!important;margin:0!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:left!important;font-size:12px!important;font-weight:700!important;color:#f5f0e5!important">اسم المستخدم</span></div></div><div class="headerCenter"><div class="brand" aria-label="ضجّة DAGA"><b>ضجّة</b><span class="brandSeparator">|</span><span>DAGA</span></div></div><div class="date" id="liveDate">توقيت مصر<br>—</div></div></header>
 <main>
@@ -617,10 +622,9 @@ function isCompanyLinkedBalanceEntry(col,entry){
 function normalizeDashboardMatchName(value){
  return String(value||'').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLocaleLowerCase();
 }
-async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
+async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false,providedData=undefined,deferRender=false){
  try{
-  const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');
+  let d=providedData;if(d===undefined){const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId};if(ownerPreview===true)layoutHeaders['X-DAGA-Owner-Preview']=storeId;const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout?storeId='+encodeURIComponent(storeId),{headers:layoutHeaders,cache:'no-store',credentials:'omit'});d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');}if(!d)throw new Error('dashboard_layout_unavailable');
   if(!d.layout||!Array.isArray(d.layout.columns)||!d.layout.columns.length)return;
   const previous=cols.slice(),usedColumns=new Set();
   const next=d.layout.columns.filter(x=>x&&x.enabled!==false).map((column,index)=>{
@@ -653,16 +657,15 @@ async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false){
   });
   // Likewise retain live columns that are not represented in the owner layout.
   previous.forEach(column=>{if(!usedColumns.has(column))next.push(column);});
-  if(next.length){cols=next;ensureStableIdentities();render();persist();}
+  if(next.length){cols=next;ensureStableIdentities();if(!deferRender){render();persist();}}
  }catch(err){console.warn('company_dashboard_layout_unavailable',String(err&&err.message||err));}
 }
-async function loadCompanyLayoutLabels(storeId,token){
+async function loadCompanyLayoutLabels(storeId,token,providedData=undefined,deferRender=false){
  try{
-  const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit'});
-  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'layout_labels_load_failed');
+  let d=providedData;if(d===undefined){const r=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'layout_labels_load_failed');}if(!d)throw new Error('layout_labels_unavailable');
   const labels=d.labels||{};
   cols.forEach(col=>{const ck='column:'+col.id;if(!col.adminLabel&&labels[ck])col.adminLabel=String(labels[ck]);col.entries.forEach(entry=>{const id=entry[2]&&entry[2].id;if(!id)return;const label=labels['entry:'+id];if(!entry[2].adminLabel&&label)entry[2].adminLabel=String(label);});});
-  render();
+  if(!deferRender)render();
  }catch(err){console.warn('company_layout_labels_unavailable',String(err&&err.message||err));}
 }
 const DAGA_LOCAL_BACKUP_DAYS=10;
@@ -2683,12 +2686,29 @@ async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=f
   document.querySelectorAll('button.liveBtn').forEach(b=>{b.hidden=!liveAllowed;b.disabled=!liveAllowed;b.title='LIVE DAGA متاحة؛ يلزم وجود رصيد حروف للتحدث.';b.setAttribute('aria-disabled',String(!liveAllowed));});
   document.querySelectorAll('button[onclick="showReports()"]').forEach(b=>{b.hidden=false;b.disabled=false;b.title=window.DAGA_AUTH_USER.historyEnabled?'':'تفاصيل الأيام السابقة متاحة بعد تفعيل اشتراك DAGA للشركة.';});
   loadStoreData(company.id);migrateLegacyDailyAccounting();
+  // Show the last verified local snapshot immediately while the authoritative server copy loads.
+  // A full-screen startup curtain keeps the cached preview read-only until server confirmation.
+  render();
+  document.body.classList.add('daga-startup-loading');
+  let startupCurtain=document.getElementById('dagaStartupCurtain');
+  if(!startupCurtain){startupCurtain=document.createElement('div');startupCurtain.id='dagaStartupCurtain';startupCurtain.setAttribute('role','status');startupCurtain.setAttribute('aria-live','polite');startupCurtain.textContent='جاري تأكيد بيانات الشركة…';document.body.appendChild(startupCurtain);}
   try{
    await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN);
    if(serverDashboardReady!==true)throw new Error('السيرفر لم يؤكد جاهزية بيانات الشركة');
+   // Fetch layout and custom labels together instead of waiting for two serial network trips.
+   const layoutHeaders={Authorization:'Bearer '+token,'X-DAGA-Company-ID':String(company.id)};if(ownerPreview)layoutHeaders['X-DAGA-Owner-Preview']=String(company.id);
+   const metadata=await Promise.allSettled([
+    fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-layout?storeId='+encodeURIComponent(company.id),{headers:layoutHeaders,cache:'no-store',credentials:'omit'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'dashboard_layout_load_failed');return d;}),
+    fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels?storeId='+encodeURIComponent(company.id),{headers:layoutHeaders,cache:'no-store',credentials:'omit'}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'layout_labels_load_failed');return d;})
+   ]);
+   await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview,metadata[0].status==='fulfilled'?metadata[0].value:null,true);
+   await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN,metadata[1].status==='fulfilled'?metadata[1].value:null,true);
+   render();persist();
+   document.body.classList.remove('daga-startup-loading');startupCurtain.remove();
   }catch(dataError){
    serverDashboardReady=false;
    console.error('DAGA company dashboard startup blocked because server data could not be loaded',dataError);
+   document.body.classList.remove('daga-startup-loading');if(startupCurtain){startupCurtain.textContent='تعذر تأكيد بيانات الشركة من السيرفر. لم يتم فتح الداشبورد للتعديل. '+String(dataError&&dataError.message||dataError);startupCurtain.style.background='#21170d';startupCurtain.style.color='#ffe3a1';}
    throw new Error('لم نفتح الداشبورد لأن بيانات الشركة لم تُحمّل من قاعدة البيانات. لم يتم السماح بتعديلات محلية غير محفوظة. السبب: '+String(dataError&&dataError.message||dataError));
   }
   await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview);
