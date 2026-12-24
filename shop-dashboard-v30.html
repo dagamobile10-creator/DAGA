@@ -584,7 +584,7 @@ const defaultCols=[
 {name:'كاش 4',entries:[['مكسب اليوم','6,000']]},
 {name:'الإكسسوار',entries:[['سكرينة آيفون','50'],['سكرينة أندرويد','50'],['سكرينة N95','50']]}
 ];
-let STORE_KEY=''; let cols=JSON.parse(JSON.stringify(defaultCols)); let ledger=[],closedDays=[]; let pendingOrder=null,rec=null,pendingClarification=null;
+let STORE_KEY=''; let cols=JSON.parse(JSON.stringify(defaultCols)); let ledger=[],closedDays=[]; let localDashboardSnapshotRestored=false; let pendingOrder=null,rec=null,pendingClarification=null;
 function inferColumnRole(col,index){
  if(col&&col.role)return col.role;const n=String(col?.name||'');
  if(n==='الكروت'||index===0)return 'cards';if(n==='الرصيد'||index===1)return 'balance';
@@ -683,7 +683,7 @@ function pruneDashboardBackups(){
 function loadStoreData(storeId){
  STORE_KEY='daga_dashboard_v30_store_'+encodeURIComponent(String(storeId));
  cols=JSON.parse(JSON.stringify(defaultCols));ledger=[];closedDays=[];
- let restored=false;
+ let restored=false;localDashboardSnapshotRestored=false;
  try{
   const saved=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
   if(validDashboardSnapshot(saved)){cols=saved.cols;ledger=saved.ledger;closedDays=saved.closedDays;restored=true;}
@@ -700,6 +700,7 @@ function loadStoreData(storeId){
    }
   }catch(e){}
  }
+ localDashboardSnapshotRestored=restored===true;
  ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
  if(restored)persist();
 }
@@ -764,19 +765,24 @@ async function loadServerDashboardData(storeId,token){
  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data?storeId='+encodeURIComponent(storeId),{headers:{Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},cache:'no-store',credentials:'omit'});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error||'تعذر تحميل بيانات الشركة المحفوظة');
+ if(String(data.storeId||'')!==String(storeId))throw new Error('معرّف الشركة في رد السيرفر غير مطابق للحساب الحالي؛ أوقفنا التحميل لحماية البيانات.');
  if(validDashboardSnapshot(data.snapshot)){
   cols=data.snapshot.cols;ledger=data.snapshot.ledger;closedDays=data.snapshot.closedDays;
   ensureStableIdentities();ensureMoneyEntry();ensureToggarEntry();ensureStableIdentities();
   try{localStorage.setItem(STORE_KEY,JSON.stringify({cols,ledger,closedDays}));}catch(_){}
- }else if(window.DAGA_OWNER_PREVIEW!==true){
-  // Never replace a valid local/backup dashboard with an empty or malformed server snapshot.
-  // loadStoreData() has already restored the latest valid local snapshot or initialized safe defaults.
+ }else if(data.snapshot){
+  throw new Error('نسخة بيانات الشركة الموجودة على السيرفر غير مكتملة؛ لم نكتب فوقها أي بيانات.');
+ }else if(window.DAGA_OWNER_PREVIEW!==true&&localDashboardSnapshotRestored===true){
+  // Seed the server only from a real, previously saved local company snapshot.
+  // Never upload the default empty dashboard as if it were the company's data.
   const initial=JSON.stringify({cols,ledger,closedDays});
   const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,snapshot:JSON.parse(initial)}),cache:'no-store',credentials:'omit'});
   const saved=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(saved.error||'تعذر إنشاء نسخة بيانات الشركة');
- }else if(data.snapshot){
-  console.warn('DAGA owner preview ignored an invalid/empty company snapshot; retained local/default columns.');
+  if(!response.ok)throw new Error(saved.error||'تعذر استعادة نسخة بيانات الشركة المحفوظة على هذا الجهاز');
+ }else if(window.DAGA_OWNER_PREVIEW!==true){
+  throw new Error('لم نعثر على نسخة محاسبية محفوظة لهذه الشركة على السيرفر أو هذا الجهاز. أوقفنا فتح الداشبورد الفارغ لحماية بياناتك؛ لم يتم إنشاء أو استبدال أي أرصدة.');
+ }else{
+  console.warn('DAGA owner preview has no valid company snapshot; no empty snapshot was written.');
  }
  serverDashboardLastSnapshot=JSON.stringify({cols,ledger,closedDays});
  serverDashboardReady=true;
