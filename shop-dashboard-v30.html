@@ -2210,7 +2210,7 @@ function parseLiveCardAddIntent(raw){
   const found=words.find(x=>x[0].test(norm));if(found)amount=found[1];
  }
  if(!Number.isFinite(amount)||amount<=0)return {error:'سمعت إنك عايز تضيف بند في عمود الكروت، لكن المبلغ مش واضح. قل الاسم والمبلغ بالجنيه.'};
- let name=norm.replace(/(?:عمود الكروت|في الكروت|للكروت|الكروت|في عمود|بمبلغ|مبلغ|قيمه|قيمة|جنيهات|جنيه|ضيف|اضيف|اضف|اكتب|سجل|حط|زود|دخل|ادخل|ارفع|بند|باسم|بقيمة)/gu,' ');
+ let name=norm.replace(/(?:عمود الكروت|في الكروت|للكروت|الكروت|في عمود|بمبلغ|مبلغ|قيمه|قيمة|جنيهات|جنيه|ضيف|اضيف|اضف|اكتب|سجل|حط|زود|دخل|ادخل|ارفع|بند|باسم|بقيمة|في)/gu,' ');
  name=name.replace(/(?:^|\s)\d+(?:\.\d{1,2})?(?=\s|$)/gu,' ').replace(/\s+/g,' ').trim();
  if(!name)return {error:'المبلغ واضح، لكن اسم البند مش واضح. قول الاسم والمبلغ في عمود الكروت.'};
  const existing=cols[cardsIndex].entries.find(e=>normAccountingName(e[0])===normAccountingName(name));
