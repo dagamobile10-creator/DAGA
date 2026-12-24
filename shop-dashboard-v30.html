@@ -2328,7 +2328,6 @@ function closeDay(){
 function confirmCloseDay(date){
  const normalizedDate=String(date||'').slice(0,10);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(normalizedDate)){alert('التاريخ غير صحيح. افتح التسويه من جديد.');return}
- if(closedDays.some(x=>x.date===normalizedDate)){alert('اليوم مقفول بالفعل. لن نضيف المبلغ مرة ثانية.');closeModal();return}
  const p=getDailyClosePlan(),money=findMoneyEntry();
  if(!money||p.moneyBefore===null){alert('مش لاقي بند الفلوس الأساسية. لم يتم قفل اليوم.');return}
  if(num(money.entry[1])!==p.moneyBefore){alert('الفلوس الأساسية اتغيرت بعد المراجعة. افتح «تسوية اليوم» وراجع الأرقام من جديد.');return}
