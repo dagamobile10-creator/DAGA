@@ -5,16 +5,16 @@ live = (Path(__file__).resolve().parents[1] / "live-home" / "index.html").read_t
 dashboard = (Path(__file__).resolve().parents[1] / "shop-dashboard-v30.html").read_text(encoding="utf-8")
 worker = (Path(__file__).resolve().parents[1] / "worker.js").read_text(encoding="utf-8")
 checks = {
-    "cards additions distinguish assets from other companies with correct paired balance effects": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "زِد بند الفلوس الأساسية في عمود الكروت بنفس القيمة" in worker and "أنشئ أو زِد بندًا بالاسم نفسه في عمود الرصيد بنفس القيمة" in worker and "الفلوس الأساسية تظل كما هي تمامًا" in worker,
-    "explicit card-column additions are not misread as cash direction": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "ولا تسأل هل الفلوس دخلت أم خرجت" in worker and "اسأل أصل أم شركة أخرى فقط" in worker,
-    "LIVE DAGA treats saved treatment metadata as source of truth": "حقلا treatment وrole المحفوظان" in live,
-    "asset increase/decrease semantics are explicit": "treatment=asset" in live and "لا تسأل هل الفلوس دخلت أو خرجت" in live and "أعد نفس القيمة إلى الفلوس الأساسية" in live,
-    "other-company settlement is separate from assets": "treatment=other_company" in live and "هل المندوب بعت؟" in live and "لا تخلط تسوية الشركة الأخرى بتسوية الأصول" in live,
-    "ordinary entries do not assume automatic settlement": "البند العادي لا تفترض له تسوية تلقائية" in live,
+    "cards additions distinguish assets from other companies with correct paired balance effects": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "خصم نفس المبلغ من بند الفلوس الأساسية" in worker and "أنشئ أو زِد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ" in worker and "الفلوس الأساسية لا تتغير إطلاقًا" in worker,
+    "explicit card-column additions are not misread as cash direction": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "اسأل عن تصنيفه فقط: أصل أم شركة أخرى؟" in worker and "لا تسأل هل الفلوس دخلت أم خرجت" not in worker,
+    "LIVE DAGA treats saved treatment metadata as source of truth": "مصدر الحقيقة" in live and "treatment=asset" in live and "role=other-company" in live,
+    "asset increase/decrease semantics are explicit": "treatment=asset" in live and "تخصم نفس القيمة من الفلوس الأساسية" in live and "تقليل الأصل أو حذفه يعيد نفس القيمة للفلوس الأساسية" in live,
+    "other-company settlement is separate from assets": "treatment=other_company" in live and "الفلوس الأساسية لا تتغير إطلاقًا" in live and "بندًا بالاسم نفسه في عمود الرصيد" in live,
+    "ordinary entries do not assume automatic settlement": "لا تخترع treatment أو linkedCompany" in live,
     "stale service-name mapping is absent": "صفوف الخدمات داخل عمود الكروت" not in live and "ممكن تتبع مندوب ممكن" not in live,
     "preview impacts remain the execution source": "increaseImpact" in live and "decreaseImpact" in live,
     "snapshot passes saved treatment and linked-company metadata": "treatment:e.treatment||null" in live and "linkedCompany:e.linkedCompany||e.linkedCompanyId||null" in live,
-    "assistant explicitly matches the requested card item and its treatment": "طابق اسم البند مع entries في العمود الصحيح" in live and "linkedCompany" in live,
+    "assistant explicitly matches the requested card item and its treatment": "استنتاج المحاسبة من اسم البند" in live and "اسأل فقط: أصل أم شركة أخرى؟" in live and "linkedCompany" in live,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
     "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
     "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
