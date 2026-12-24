@@ -43,6 +43,24 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         for endpoint in ("dashboard-data", "dashboard-layout", "layout-labels"):
             self.assertIn(worker_origin + endpoint, dashboard)
 
+    def test_company_dashboard_save_is_read_back_verified_before_logout(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn("async function readServerDashboardSnapshot(storeId,token)", dashboard)
+        self.assertIn("if(data.ok!==true||data.storeId!==storeId", dashboard)
+        self.assertIn("if(!dashboardSnapshotMatches(expected,remote.snapshot))", dashboard)
+        self.assertIn("await readServerDashboardSnapshot(storeId,token)", dashboard)
+        self.assertIn("if(!saved){b.disabled=false;alert('لسه فيه مشكلة في حفظ آخر تعديل", dashboard)
+
+    def test_company_dashboard_layout_is_verified_after_server_write(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        start = dashboard.index("async function saveDashboardColumnLayout(){")
+        end = dashboard.index("async function moveDashboardColumn", start)
+        saver = dashboard[start:end]
+        self.assertIn("method:'PUT'", saver)
+        self.assertIn("const verify=await fetch(", saver)
+        self.assertIn("const saved=await verify.json()", saver)
+        self.assertIn("تخطيط الأعمدة المحفوظ لا يطابق التعديل الأخير", saver)
+
     def test_server_snapshot_api_checks_company_membership_and_persists(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         self.assertIn('url.pathname === "/api/company/dashboard-data"', worker)
