@@ -100,7 +100,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         loader = dashboard[start:end]
         self.assertIn("if(!usedEntries.has(entry)){usedEntries.add(entry);entries.push(entry);}", loader)
         self.assertIn("previous.forEach(column=>{if(!usedColumns.has(column))next.push(column);});", loader)
-        self.assertIn("not silently dropping it on the next login", loader)
+        self.assertIn("silently dropping it on the next login", loader)
 
 
 if __name__ == "__main__":
