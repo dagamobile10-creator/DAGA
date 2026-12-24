@@ -2014,7 +2014,7 @@ function answerLiveAccountingQuestion(raw){
   if(candidates.length===1)target=candidates[0];
  }
  if(!target)return 'أقدر أحسبهالك، بس حدّدلي العمود المقصود بالاسم زي ما هو ظاهر في الداشبورد: الكروت ولا الرصيد ولا الخارج ولا الكاش ولا الإكسسوارات؟ مش هغيّر أي بيانات.';
- const amountMatches=[...q.matchAll(/(?:^|\\s)(\\d+(?:\\.\\d{1,2})?)(?=\\s|$)/g)];
+ const amountMatches=[...q.matchAll(/(?:^|\s)(\d+(?:\.\d{1,2})?)(?=\s|$)/g)];
  let amount=amountMatches.length?Number(amountMatches[amountMatches.length-1][1]):NaN;
  if(!Number.isFinite(amount)){
   const words=[[/سبعه الاف|سبع الاف|سبعة الاف|سبعة آلاف/u,7000],[/سته الاف|ست الاف|ستة الاف|ستة آلاف/u,6000],[/خمسه الاف|خمس الاف|خمسة الاف|خمسة آلاف/u,5000],[/اربعه الاف|اربعة الاف|أربعة آلاف/u,4000],[/تلات الاف|ثلاث الاف|ثلاثة الاف/u,3000],[/الفين|ألفين/u,2000],[/الف|ألف/u,1000],[/خمسمية|خمسمائه|خمسمائة/u,500],[/مية|مئة|مائه/u,100]];
@@ -2022,7 +2022,8 @@ function answerLiveAccountingQuestion(raw){
  }
  const role=columnRole(target.c),label=target.c.adminLabel||target.c.name;
  const namedEntry=target.c.entries.map(e=>({e,n:normAccountingName(e[2]?.adminLabel||e[0])})).filter(x=>x.n&&q.includes(x.n)).sort((a,b)=>b.n.length-a.n.length)[0]?.e||null;
- const money=findMoneyEntry(),before=money?num(money.entry[1]):null;\n if(!Number.isFinite(amount)&&namedEntry)amount=num(namedEntry[1]);
+ const money=findMoneyEntry(),before=money?num(money.entry[1]):null;
+ if(!Number.isFinite(amount)&&namedEntry)amount=num(namedEntry[1]);
  if(isDelete&&!namedEntry){
   const formula=role==='expenses'?'حذف بند من الخارج يعكس أثره: الفلوس الأساسية هتزيد بنفس قيمة البند المحذوف.':role==='balance'?'حذف بند عادي من الرصيد يخصم قيمته من الفلوس الأساسية؛ أما بند شركة مرتبط فله قاعدة مختلفة حسب الربط.':role==='cards'?'حذف أصل من الكروت يزوّد الفلوس الأساسية، أما بند شركة مرتبط فيعتمد على حساب الشركة المرتبط.':role==='cash'||role==='accessory'?'أثر الحذف بيتحسب من حالة ترحيل الحركة اليومية عشان مايتحسبش المبلغ مرتين.':'الأثر بيتحدد حسب نوع العمود وربطه المحاسبي.';
   return 'أيوه، ده سؤال عن أثر الحذف مش أمر تنفيذ. '+formula+(Number.isFinite(amount)?' لو قيمة البند '+fmt(amount)+' جنيه، فالنتيجة المتوقعة '+(role==='expenses'?'زيادة':'تغيّر')+' الفلوس الأساسية بنفس قيمة الأثر.':' قيمة التأثير بتساوي قيمة البند نفسه.')+(before!==null?' الفلوس الأساسية حاليًا '+fmt(before)+' جنيه.':'')+' دي إجابة تفسيرية فقط؛ مفيش أي تعديل اتسجل.';
@@ -2033,7 +2034,7 @@ function answerLiveAccountingQuestion(raw){
  if(isDelete&&!entry)return 'مش لاقي اسم البند اللي تقصده في عمود '+label+'. قلّي اسم البند عشان أحسب أثره من بيانات الداشبورد الفعلية.';
  if(!entry){
   const treatment=role==='cards'&&/اصل|اصول/u.test(q)?'asset':role==='cards'&&/شركة اخرى|شركه اخرى|شركة تانيه/u.test(q)?'other_company':'standard';
-  const companyName=(q.match(/(?:شركة اخرى|شركه اخرى|شركة تانيه)\\s+([\\u0600-\\u06FF]+)/u)||[])[1]||null;
+  const companyName=(q.match(/(?:شركة اخرى|شركه اخرى|شركة تانيه)\s+([\u0600-\u06FF]+)/u)||[])[1]||null;
   entry=[String(companyName||'بند افتراضي'),String(isDelete?-amount:amount),{role:treatment==='asset'?'asset':treatment==='other_company'?'other-company':'custom',treatment,linkedCompany:companyName||null}];
  }
  const impact=moneyImpactForManualEdit(target.ci,entry[0],delta,entry);
