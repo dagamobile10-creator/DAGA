@@ -11,6 +11,11 @@ checks = {
     "stale service-name mapping is absent": "صفوف الخدمات داخل عمود الكروت" not in live and "ممكن تتبع مندوب ممكن" not in live,
     "preview impacts remain the execution source": "increaseImpact" in live and "decreaseImpact" in live,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
+    "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
+    "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
+    "LIVE presents the individual matching rows, not only a memorized total": "function describeNamedRows(rows)" in dashboard and "describeNamedRows(outsideRows)" in dashboard,
+    "balance additions explicitly distinguish settlement from standalone addition": "إضافة مستقلة وترك الخارج كما هو" in dashboard and "تسوية الخارج من المبلغ الجديد" in dashboard,
+    "outside additions explicitly distinguish settlement from leaving balance unchanged": "الخارج بعد الإضافة الجديدة" in dashboard and "الرصيد المقابل في كل بند" in dashboard,
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
