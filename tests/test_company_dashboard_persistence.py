@@ -26,11 +26,22 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn("async function loadServerDashboardData(storeId,token)", dashboard)
         self.assertIn("GET' ,", dashboard) if False else None
-        self.assertIn("'/api/company/dashboard-data?storeId='", dashboard)
-        self.assertIn("'/api/company/dashboard-data'", dashboard)
+        self.assertIn("https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data?storeId=", dashboard)
+        self.assertIn("https://daga-voice.dagamobile10.workers.dev/api/company/dashboard-data", dashboard)
         self.assertIn("method:'PUT'", dashboard)
         self.assertIn("queueServerDashboardSave(serialized)", dashboard)
         self.assertIn("await loadServerDashboardData(company.id,window.DAGA_SESSION_TOKEN)", dashboard)
+
+
+    def test_dashboard_company_api_requests_use_worker_origin_not_github_pages(self):
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        worker_origin = "https://daga-voice.dagamobile10.workers.dev/api/company/"
+        self.assertGreaterEqual(dashboard.count(worker_origin), 7)
+        self.assertNotIn("fetch('/api/company/", dashboard)
+        self.assertNotIn('fetch("/api/company/', dashboard)
+        self.assertNotIn("fetch(" + chr(96) + "/api/company/", dashboard)
+        for endpoint in ("dashboard-data", "dashboard-layout", "layout-labels"):
+            self.assertIn(worker_origin + endpoint, dashboard)
 
     def test_server_snapshot_api_checks_company_membership_and_persists(self):
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
