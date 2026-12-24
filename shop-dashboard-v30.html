@@ -2710,6 +2710,7 @@ function consumeShopAuthBridge(){
  if(bridgeConsumed)return;
  let raw='';
  try{raw=sessionStorage.getItem('DAGA_SHOP_AUTH_BRIDGE')||''}catch(_){}
+ if(!raw&&typeof window.name==='string'&&window.name.startsWith('DAGA_SHOP_AUTH_BRIDGE:')){raw=window.name.slice('DAGA_SHOP_AUTH_BRIDGE:'.length);window.name='';}
  if(!raw)return;
  let bridge;
  try{bridge=JSON.parse(raw)}catch(_){bridge=null}
@@ -2719,8 +2720,12 @@ function consumeShopAuthBridge(){
   if(bridge.ownerPreview===true&&(!Array.isArray(bridge.companyList)||bridge.companyList.length!==1||bridge.companyList[0].id!==bridge.companyId))return;
   if(bridge.companyId===undefined||bridge.companyId===null||String(bridge.companyId)==='')return;
   bridgeConsumed=true;
-  bootAuthenticatedDashboard(bridge.token,bridge.companyId,bridge.ownerPreview===true,Array.isArray(bridge.companyList)?bridge.companyList:[]);
- }catch(_){}
+  if(typeof bootAuthenticatedDashboard!=='function')throw new Error('تعذر تشغيل كود تحميل الداشبورد؛ أعد تحديث الصفحة.');
+  bootAuthenticatedDashboard(bridge.token,String(bridge.companyId),bridge.ownerPreview===true,Array.isArray(bridge.companyList)?bridge.companyList:[]);
+ }catch(error){
+  console.error('DAGA auth handoff failed',error);
+  const panel=document.createElement('div');panel.id='dagaAuthHandoffError';panel.style.cssText='position:fixed;inset:12px 12px auto;z-index:100001;background:#21170d;color:#ffe3a1;border:1px solid #c99b3b;border-radius:12px;padding:14px;font:600 14px system-ui;direction:rtl';panel.textContent='تعذر تمرير جلسة الشركة للداشبورد: '+String(error&&error.message||error)+' — لم يتم تغيير أي بيانات.';document.body.appendChild(panel);
+ }
 }
 if(window.opener){
  const receiveAuthMessage=event=>{
