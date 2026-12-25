@@ -86,7 +86,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
 
     def test_layout_merge_preserves_financial_values_when_entry_ids_change(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
-        start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)")
+        start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false,")
         end = dashboard.index("\nasync function loadCompanyLayoutLabels", start)
         loader = dashboard[start:end]
         self.assertIn("normalizeDashboardMatchName(x[2]?.adminLabel||x[0])===entryName", loader)
@@ -123,7 +123,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
 
     def test_layout_merge_preserves_unconfigured_live_items_and_columns(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
-        start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)")
+        start = dashboard.index("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false,")
         end = dashboard.index("\nasync function loadCompanyLayoutLabels", start)
         loader = dashboard[start:end]
         self.assertIn("if(!usedEntries.has(entry)){usedEntries.add(entry);entries.push(entry);}", loader)
