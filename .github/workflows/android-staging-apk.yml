@@ -89,7 +89,7 @@ jobs:
           const fs = require('fs');
           const path = require('path');
           let svg = fs.readFileSync('daga-icon.svg', 'utf8');
-          const foreground = svg.replace(/<rect[^>]*\\/>/g, '');
+          const foreground = svg.replace(/<rect[^>]*>/g, '');
           const legacySizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
           const adaptiveSizes = { 'mipmap-mdpi':108, 'mipmap-hdpi':162, 'mipmap-xhdpi':216, 'mipmap-xxhdpi':324, 'mipmap-xxxhdpi':432 };
           (async () => {
