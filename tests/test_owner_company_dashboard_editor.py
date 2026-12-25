@@ -19,7 +19,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
             "storeId,layout,changeNote",
         ):
             self.assertIn(marker, source)
-        self.assertIn("اختار شركة واحدة، وعدّل أعمدتها وبنودها بالكامل", source)
+        self.assertIn("اختار شركه واحدة، وعدّل أعمدتها وبنودها بالكامل", source)
 
     def test_editor_supports_column_and_entry_add_delete_rename_and_visibility(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
@@ -81,7 +81,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         start = source.index('<div class="grid" id="ownerAdditionalFunctionCards">')
         end = source.index('</div>\n</section>\n</main>', start)
         block = source[start:end]
-        for heading in ("إضافة رصيد حروف LIVE DAGA", "معرفة ضجّة", "سجل العمليات الإدارية", "إدارة داشبورد الشركة"):
+        for heading in ("إضافة رصيد حروف LIVE DAGA", "معرفة ضجّه", "سجل العمليات الإدارية", "إدارة داشبورد الشركه"):
             self.assertIn(heading, block)
         self.assertIn("const cards=[...root.querySelectorAll('.card')].reverse()", source)
         self.assertIn("details.open=false", source)
