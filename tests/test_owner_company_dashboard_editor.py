@@ -154,7 +154,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn("Authorization:'Bearer '+sessionToken", source)
         self.assertIn("cache:'no-store'", source)
         self.assertIn("Array.isArray(data.items)?data.items:[]", source)
-        self.assertIn("display_name:x.display_name||'شركة بدون اسم'", source)
+        self.assertIn("display_name:x.display_name||'شركه بدون اسم'", source)
         self.assertIn("(isProgramStaffPortal?loadStaffCompanyList():api('/owner/admin/stores'))", source)
         self.assertIn("allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];", source)
         team = (ROOT / "program-team.js").read_text(encoding="utf-8")
