@@ -6,11 +6,13 @@ on:
     branches:
       - release/v31-staging-android-candidate
       - fix/android-apk-branding-and-native-mic
+      - fix/android-native-command-mic
       - release/v33-android-main-entry
     paths:
       - "package.json"
       - "capacitor.config.ts"
       - "www/**"
+      - "shop-dashboard-v30.html"
       - ".github/workflows/android-staging-apk.yml"
 
 permissions:
