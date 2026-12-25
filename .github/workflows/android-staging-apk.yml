@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - release/v31-staging-android-candidate
+      - release/v32-android-apk
     paths:
       - "package.json"
       - "capacitor.config.ts"
@@ -78,6 +78,25 @@ jobs:
                   i += len(line) + 1
           p.write_text(s)
           PY
+
+      - name: Generate premium gold DAGA launcher icons
+        run: |
+          npm install --no-save sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+          const sizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
+          (async () => {
+            for (const [folder, size] of Object.entries(sizes)) {
+              const dir = path.join('android/app/src/main/res', folder);
+              fs.mkdirSync(dir, { recursive: true });
+              for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+                await sharp('daga-icon.svg').resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, name));
+              }
+            }
+          })().catch(err => { console.error(err); process.exit(1); });
+          NODE
 
       - name: Sync Android project
         run: npx cap sync android
