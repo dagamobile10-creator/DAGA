@@ -12,7 +12,7 @@ checks = {
     "entry CRUD supports create and patch": 'path === "/owner/admin/knowledge" && request.method === "POST"' in admin and "if (knowledgeMatch && request.method === \"PATCH\")" in admin,
     "entry limits are enforced": "Number(count?.count || 0) >= 200" in admin and admin.count("content.length > 4000") >= 2,
     "audit trail records create and update": "knowledge_entry_created" in admin and "knowledge_entry_updated" in admin,
-    "owner console exposes editor and status controls": "معرفة ضجّة" in console and "data-knowledge-toggle" in console and "knowledgeForm" in console,
+    "owner console exposes editor and status controls": "معرفة ضجّه" in console and "data-knowledge-toggle" in console and "knowledgeForm" in console,
     "worker routes owner admin module": 'handleOwnerAdmin(request, env, url)' in worker,
 }
 for name, passed in checks.items():

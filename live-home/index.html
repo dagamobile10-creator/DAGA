@@ -273,7 +273,7 @@ const rules=[
 [/(?:شغلي هو|أنا شغال في|انا شغال في|عندي شركه)\s+(.{3,180})/u,'work']
 ];
 for(const [re,key] of rules){const m=text.match(re);if(m){profile[key]=String(m[1]).trim().slice(0,220);profile.updatedAt=new Date().toISOString();}}
-if(/ضجه|DAGA|المحل|الداشبورد|لايف|LIVE/i.test(text)){profile.project='مشروع ضجه: مساعد ذكاء اصطناعي مصري يفهم السياق، يفتكر تصحيحات المستخدم وطريقته، ويساعد في إدارة شركه إكسسوارات موبايل. الاسم يُكتب ضجه بالهاء، والواجهة Premium لا تتغير.';}
+if(/ضجه|DAGA|المحل|الداشبورد|لايف|LIVE/i.test(text)){profile.project='مشروع ضجه: مساعد ذكاء اصطناعي مصري يفهم سياق الشركة والداشبورد الحالي، ويتعامل مع أنشطة الشركات المختلفة حسب بياناتها الفعلية. الاسم يُكتب ضجه بالهاء، والواجهة Premium لا تتغير.';}
 try{localStorage.setItem(DAGA_PROFILE_KEY,JSON.stringify(profile))}catch(e){console.warn('DAGA long memory unavailable',e)}
 }
 function saveDagaMemory(items){
@@ -295,39 +295,35 @@ function compactLiveDashboardSnapshot(userText){
  const source=dashboardSnapshot;
  if(!source||!Array.isArray(source.columns))return {connected:false};
  const norm=v=>String(v||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[ؤ]/g,'و').replace(/[ئ]/g,'ي').replace(/[^\u0600-\u06FFa-z0-9 ]/gu,' ').replace(/\s+/g,' ').trim();
- const q=norm(userText),words=q.split(' ').filter(v=>v.length>1);
- const aliases={
-  'فوري':['فوري','فورى','مندوب فوري','رصيد اساسي','الرصيد الاساسي','كارت وهوا','كارت هوا','كاش اوت'],
-  'ممكن':['ممكن','مندوب ممكن','ماكينة ممكن'],
-  'سوبر بي':['سوبر بي','سوبر باي','super pay','سوبر باى']
- };
- const isMoney=e=>e.role==='money'||/^(الفلوس|فلوس|الفلوس الاساسيه|فلوس المحل|النقديه)$/.test(norm(e.name));
+ const q=norm(userText),words=[...new Set(q.split(' ').filter(v=>v.length>1))];
+ const moneyRef=source.accountingModel?.moneyEntry;
  const columns=source.columns.map(col=>{
   const entries=Array.isArray(col.entries)?col.entries:[];
   const ranked=entries.map((e,index)=>{
-   const label=norm([e.name,e.key,e.serviceAgent,e.role].filter(Boolean).join(' '));
-   let score=words.reduce((n,w)=>n+(label.includes(w)?2:0),0);
-   if(isMoney(e)&&/(فلوس|اساسي|نقد|كروت)/.test(q))score+=12;
-   for(const [agent,terms] of Object.entries(aliases)){
-    if(terms.some(term=>q.includes(norm(term)))&&norm(e.serviceAgent)===norm(agent))score+=15;
-    if(terms.some(term=>label.includes(norm(term))&&q.includes(norm(term))))score+=10;
-   }
-   if(e.role==='agent:فوري'&&/(فوري|رصيد اساسي|كارت|هوا|كاش اوت)/.test(q))score+=8;
-   if(e.role==='agent:ممكن'&&q.includes('ممكن'))score+=8;
-   if(e.role==='agent:سوبر بي'&&/(سوبر بي|سوبر باي)/.test(q))score+=8;
+   const label=norm([e.name,e.key,e.serviceAgent,e.role,e.treatment,e.linkedCompany].filter(Boolean).join(' '));
+   let score=words.reduce((n,w)=>n+(label.includes(w)?3:0),0);
+   if(moneyRef&&norm(moneyRef.column)===norm(col.label||col.name)&&norm(moneyRef.name)===norm(e.name))score+=20;
+   if(e.role==='money')score+=12;
+   if(e.treatment==='asset'&&/(اصل|اصول)/.test(q))score+=8;
+   if(e.treatment==='other_company'&&/(شركه|شركة)/.test(q))score+=8;
+   if(e.serviceAgent&&q.includes(norm(e.serviceAgent)))score+=12;
    return {e,index,score};
   });
-  const mandatory=ranked.filter(({e})=>isMoney(e)||(e.role==='agent:فوري'&&/(فوري|رصيد اساسي|كارت|هوا|كاش اوت)/.test(q))||(e.role==='agent:ممكن'&&q.includes('ممكن'))||(e.role==='agent:سوبر بي'&&/(سوبر بي|سوبر باي)/.test(q)));
+  const mandatory=ranked.filter(({e})=>
+   (moneyRef&&norm(moneyRef.column)===norm(col.label||col.name)&&norm(moneyRef.name)===norm(e.name))||
+   e.role==='money'||(e.serviceAgent&&q.includes(norm(e.serviceAgent)))||
+   (e.name&&words.some(w=>norm(e.name).includes(w)&&w.length>=3))
+  );
   const chosen=new Map(mandatory.map(x=>[x.index,x]));
-  ranked.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,10).forEach(x=>chosen.set(x.index,x));
-  const selected=[...chosen.values()].sort((a,b)=>a.index-b.index).slice(0,14);
+  ranked.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,14).forEach(x=>chosen.set(x.index,x));
+  const selected=[...chosen.values()].sort((a,b)=>a.index-b.index).slice(0,20);
   return {role:col.role,name:col.name,label:col.label,total:col.total,entries:selected.map(({e})=>({
    name:e.name,amount:e.amount,role:e.role,treatment:e.treatment||null,linkedCompany:e.linkedCompany||e.linkedCompanyId||null,serviceAgent:e.serviceAgent||null,
    increaseImpact:{moneyDelta:e.increaseImpact?.moneyDelta||0,agentDelta:e.increaseImpact?.agentDelta||0,agentName:e.increaseImpact?.agentName||null,description:e.increaseImpact?.description||''},
    decreaseImpact:{moneyDelta:e.decreaseImpact?.moneyDelta||0,agentDelta:e.decreaseImpact?.agentDelta||0,agentName:e.decreaseImpact?.agentName||null,description:e.decreaseImpact?.description||''}
   }))};
  });
- return {connected:true,updatedAt:source.updatedAt,columns,totals:source.totals||{},accountingModel:source.accountingModel?{moneyEntry:source.accountingModel.moneyEntry||null,rulesSource:source.accountingModel.rulesSource||null}:null,recentLedger:(source.recentLedger||[]).slice(0,5).map(e=>({at:e.at,action:e.action,details:String(e.details||'').slice(0,120),column:e.column,entryName:e.entryName,amount:e.amount,moneyDelta:e.moneyDelta}))};
+ return {connected:true,updatedAt:source.updatedAt,source:source.source||'DAGA Dashboard',columns,totals:source.totals||{},accountingModel:source.accountingModel?{moneyEntry:source.accountingModel.moneyEntry||null,rulesSource:source.accountingModel.rulesSource||null,note:source.accountingModel.note||null}:null,recentLedger:(source.recentLedger||[]).slice(0,8).map(e=>({at:e.at,action:e.action,details:String(e.details||'').slice(0,160),column:e.column,entryName:e.entryName,amount:e.amount,moneyDelta:e.moneyDelta}))};
 }
 async function respond(text){
 if(!requireLiveDaga()){replying=false;return;}
@@ -352,7 +348,7 @@ body:JSON.stringify({
  text:spokenText,
  history:workingHistory.slice(-6).map(item=>({role:item.role,content:String(item.content||'').slice(-500)})),
  memory:longMemory,
- businessContext:"مساعد ذكي بالمصري لمحل إكسسوارات موبايل. الداشبورد V30 هو مصدر الحقيقة، وممنوع تغيير قواعده أو استنتاج المحاسبة من اسم البند. عند إضافة بند جديد في عمود الكروت اسأل فقط: أصل أم شركه أخرى؟ الأصل treatment=asset: زيادة بند الأصل تخصم نفس القيمة من الفلوس الأساسية، وتقليل الأصل أو حذفه يعيد نفس القيمة للفلوس الأساسية. الشركه الأخرى treatment=other_company أو role=other-company أو linkedCompany محدد: زيادة بند الشركه في الكروت تنشئ أو تزيد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ، والفلوس الأساسية لا تتغير إطلاقًا. في المعاينة اذكر أثر كل حساب وما لن يتغير. إذا كان treatment محفوظًا استخدمه ولا تعِد السؤال. عند التعديل أو النقص أو الحذف، اتبع أثر المعاملة الفعلي المرسل من الداشبورد (increaseImpact/decreaseImpact) ولا تعمم قاعدة الزيادة. لا تخلط الشركات الأخرى مع خدمات فوري أو ممكن أو سوبر بي إلا إذا أكدت metadata الربط. لا تخترع treatment أو linkedCompany عند غيابها؛ اسأل سؤالًا واحدًا لو الغموض يغيّر النتيجة. لقطة الداشبورد للقراءة فقط، والتنفيذ لا يتم إلا من مسار الداشبورد الأصلي بعد معاينة وتأكيد صريح. لا تدّع تنفيذًا أو حفظًا لم يحدث. بيانات الداشبورد الحالية: "+JSON.stringify(compactLiveDashboardSnapshot(spokenText))
+ businessContext:"أنت مساعد الشركة بالمصري، وتخدم النشاط الفعلي الذي يحدده صاحب الحساب وبياناته الحالية؛ لا تفترض أنه محل إكسسوارات أو نشاط بعينه. الداشبورد V30 المتصل هو مصدر الحقيقة للأسماء والأعمدة والبنود والأرصدة. افهم أسماء الأعمدة والبنود من اللقطة الحالية، ولا تستخدم أسماء أو قواعد شركة أخرى كمسلّمات. role يحدد وظيفة العمود، وtreatment وlinkedCompany وserviceAgent تحدد طبيعة البند إذا كانت موجودة؛ لا تستنتج نوعه من الاسم وحده، ولا تخترع treatment أو linkedCompany عند غيابها. عند أي سيناريو زيادة أو نقص أو تعديل أو حذف، استخدم increaseImpact/decreaseImpact المحسوبين من دالة محاسبة الداشبورد نفسها، واشرح الحساب الذي يتغير والحساب الذي يظل ثابتًا. إذا لم يصل تأثير محسوب أو كانت اللقطة غير متصلة/قديمة، صرّح بذلك ولا تخمّن. عند إضافة بند جديد في عمود الكروت اسأل عن تصنيفه فقط إذا لم يكن محفوظًا: أصل أم شركة أخرى. الأصل treatment=asset، وشركة أخرى treatment=other_company؛ طبّق أثر المعاملة الفعلي الظاهر في المعاينة. لا تخلط بين شركات أو خدمات مرتبطة إلا إذا أكدت metadata الربط. لقطة الداشبورد للقراءة فقط، والتنفيذ لا يتم إلا من مسار الداشبورد الأصلي بعد معاينة وتأكيد صريح. لا تدّع تنفيذًا أو حفظًا لم يحدث. بيانات الشركة والداشبورد الحالية (مأخوذة من الاتصال الحي): "+JSON.stringify(compactLiveDashboardSnapshot(spokenText))
 })
 });
 const data=await r.json().catch(()=>({}));

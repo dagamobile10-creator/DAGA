@@ -28,8 +28,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
         self.assertIn("sessionStorage.setItem", portal)
-        self.assertIn("companyId:activeCompany.id", portal)
-        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218")', portal)
+        self.assertIn("companyId:String(activeCompany.id)", portal)
+        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218&authhandoff=1")', portal)
 
     def test_role_is_normalized_and_not_used_as_security_boundary(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
@@ -122,7 +122,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn('smartAssistantEnabled: storeEnabled', auth)
         self.assertIn('b.hidden=!smartAllowed;b.disabled=!smartAllowed', dashboard)
-        self.assertIn('زر كلم ضجة متاح بعد تفعيل اشتراك DAGA للشركة.', dashboard)
+        self.assertIn('زر كلم ضجه متاح بعد تفعيل اشتراك DAGA للشركه.', dashboard)
         
     def test_company_owner_can_list_members_and_update_individual_permissions(self):
         invitations = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
@@ -140,9 +140,9 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_company_visible_labels_are_updated_without_changing_storage_identifiers(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("تسجيل شركة جديدة", portal)
-        self.assertIn("اسم صاحب الشركة", portal)
-        self.assertIn("اسم الشركة", portal)
+        self.assertIn("تسجيل شركه جديدة", portal)
+        self.assertIn("اسم صاحب الشركه", portal)
+        self.assertIn("اسم الشركه", portal)
         self.assertIn("daga_stores", (ROOT / "company-invitations.js").read_text(encoding="utf-8"))
 
     def test_preliminary_store_approval_cannot_activate_before_payment_confirmation(self):
@@ -174,7 +174,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("if(contactPhone&&contactPhone.replace", auth)
         self.assertIn("valid_optional_company_contact_phone_required", auth)
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("رقم واتساب الشركة للتواصل والدعم (اختياري)", portal)
+        self.assertIn("رقم واتساب الشركه للتواصل والدعم (اختياري)", portal)
         self.assertNotIn('id="onboardingContactPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required', portal)
 
     def test_company_support_whatsapp_uses_owner_configured_support_contact(self):
@@ -224,7 +224,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("sessionStorage.getItem(DAGA_SESSION_KEY)", live)
         self.assertIn("sessionStorage.getItem('daga_company_id_v1')", live)
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
-        self.assertIn("companyId:activeCompany.id", portal)
+        self.assertIn("companyId:String(activeCompany.id)", portal)
 
 
     def test_company_subscription_includes_smart_assistant_and_history(self):
@@ -255,8 +255,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
     def test_company_subscription_is_single_tier_and_live_daga_is_character_addon(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        self.assertIn('option value="store">اشتراك الشركة — النظام الكامل', portal)
-        self.assertIn('option value="live_daga">إضافة LIVE ضجّة — رصيد حروف', portal)
+        self.assertIn('option value="store">اشتراك الشركه — النظام الكامل', portal)
+        self.assertIn('option value="live_daga">إضافة LIVE ضجّه — رصيد حروف', portal)
         self.assertIn("features={tier:'single',smartAssistantEnabled:true,historyEnabled:true}", owner)
         self.assertNotIn("مستوى اشتراك الشركه:", owner)
 

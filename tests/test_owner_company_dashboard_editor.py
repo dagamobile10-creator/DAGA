@@ -19,7 +19,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
             "storeId,layout,changeNote",
         ):
             self.assertIn(marker, source)
-        self.assertIn("اختار شركة واحدة، وعدّل أعمدتها وبنودها بالكامل", source)
+        self.assertIn("اختار شركه واحدة، وعدّل أعمدتها وبنودها بالكامل", source)
 
     def test_editor_supports_column_and_entry_add_delete_rename_and_visibility(self):
         source = (ROOT / "owner-console.html").read_text(encoding="utf-8")
@@ -47,7 +47,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn('url.pathname === "/api/company/dashboard-layout" && request.method === "GET"', worker)
         self.assertIn("WHERE scope='store' AND store_id=?", worker)
         self.assertIn("effectiveScope = \"global\"", worker)
-        self.assertIn("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false)", dashboard)
+        self.assertIn("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false,", dashboard)
         self.assertIn("await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
 
     def test_admin_layout_names_override_legacy_fixed_label_records(self):
@@ -81,7 +81,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         start = source.index('<div class="grid" id="ownerAdditionalFunctionCards">')
         end = source.index('</div>\n</section>\n</main>', start)
         block = source[start:end]
-        for heading in ("إضافة رصيد حروف LIVE DAGA", "معرفة ضجّة", "سجل العمليات الإدارية", "إدارة داشبورد الشركة"):
+        for heading in ("إضافة رصيد حروف LIVE DAGA", "معرفة ضجّه", "سجل العمليات الإدارية", "إدارة داشبورد الشركه"):
             self.assertIn(heading, block)
         self.assertIn("const cards=[...root.querySelectorAll('.card')].reverse()", source)
         self.assertIn("details.open=false", source)
@@ -154,7 +154,7 @@ class OwnerCompanyDashboardEditorTests(unittest.TestCase):
         self.assertIn("Authorization:'Bearer '+sessionToken", source)
         self.assertIn("cache:'no-store'", source)
         self.assertIn("Array.isArray(data.items)?data.items:[]", source)
-        self.assertIn("display_name:x.display_name||'شركة بدون اسم'", source)
+        self.assertIn("display_name:x.display_name||'شركه بدون اسم'", source)
         self.assertIn("(isProgramStaffPortal?loadStaffCompanyList():api('/owner/admin/stores'))", source)
         self.assertIn("allOwnerCompanies=Array.isArray(st.stores)?st.stores.filter(p=>p&&p.id):[];", source)
         team = (ROOT / "program-team.js").read_text(encoding="utf-8")
