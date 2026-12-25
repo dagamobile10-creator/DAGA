@@ -23,29 +23,16 @@ body{display:flex;justify-content:center;align-items:flex-start}
 
 
 
-/* Main poster: remove only the two dots above the final ة in the baked-in word شركة.
-   Tiny feathered masks; no text boxes, layout changes, or hit-area changes. */
-.company-owner::after,.company-team::after{
- content:"";
- position:absolute;
- display:block;
- pointer-events:none;
- border-radius:50%;
- filter:blur(1px);
-}
+/* Pixel-aligned dot cleanup for the final ة in both baked-in company labels. */
 .company-owner::after{
- left:52.2%;
- top:26.5%;
- width:2.6%;
- height:9%;
- background:radial-gradient(ellipse,rgba(19,12,1,.98) 48%,rgba(19,12,1,.72) 68%,rgba(19,12,1,0) 100%);
+ content:"";position:absolute;pointer-events:none;display:block;
+ left:52.55%;top:27.6%;width:2.0%;height:10.5%;
+ border-radius:50%;background:#130c01;filter:blur(.45px);
 }
 .company-team::after{
- left:34%;
- top:18.5%;
- width:2.3%;
- height:9%;
- background:radial-gradient(ellipse,rgba(32,21,6,.98) 48%,rgba(32,21,6,.72) 68%,rgba(32,21,6,0) 100%);
+ content:"";position:absolute;pointer-events:none;display:block;
+ left:33.8%;top:20.5%;width:2.0%;height:10.5%;
+ border-radius:50%;background:#1d1202;filter:blur(.45px);
 }
 </style>
 </head>
