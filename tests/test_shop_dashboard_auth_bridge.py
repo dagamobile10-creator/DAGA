@@ -28,8 +28,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
         self.assertIn("sessionStorage.setItem", portal)
-        self.assertIn("companyId:activeCompany.id", portal)
-        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218")', portal)
+        self.assertIn("companyId:String(activeCompany.id)", portal)
+        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218&authhandoff=1")', portal)
 
     def test_role_is_normalized_and_not_used_as_security_boundary(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
