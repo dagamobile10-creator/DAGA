@@ -18,7 +18,7 @@ class CompanyOnlyOwnerDashboardTests(unittest.TestCase):
 
     def test_owner_preview_has_no_company_switcher(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
-        self.assertIn("وضع إدارة مالك التطبيق — '+'شركة محددة'", dashboard)
+        self.assertIn("وضع إدارة مالك التطبيق — '+'شركه محددة'", dashboard)
         self.assertNotIn("ownerPreviewCompanySelect", dashboard)
         self.assertIn("bridge.companyList.length!==1", dashboard)
 
