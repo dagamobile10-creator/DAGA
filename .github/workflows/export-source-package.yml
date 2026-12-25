@@ -1,0 +1,26 @@
+name: Export DAGA source package
+on:
+  push:
+    branches:
+      - package/export-source-snapshot
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create source archive
+        run: |
+          mkdir -p /tmp/daga-export
+          git archive --format=zip --prefix=DAGA/ HEAD -o /tmp/daga-export/DAGA-source.zip
+          cp README.md /tmp/daga-export/README.md 2>/dev/null || true
+          printf "Commit: %s\nBranch: %s\n" "$GITHUB_SHA" "$GITHUB_REF_NAME" > /tmp/daga-export/SOURCE-VERSION.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DAGA-complete-source
+          path: /tmp/daga-export/*
+          if-no-files-found: error
+          retention-days: 30
