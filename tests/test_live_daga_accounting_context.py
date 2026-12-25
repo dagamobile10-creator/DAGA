@@ -8,7 +8,7 @@ checks = {
     "cards additions distinguish assets from other companies with correct paired balance effects": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "خصم نفس المبلغ من بند الفلوس الأساسية" in worker and "أنشئ أو زِد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ" in worker and "الفلوس الأساسية لا تتغير إطلاقًا" in worker,
     "explicit card-column additions are not misread as cash direction": "قاعدة تصنيف الإضافة في عمود الكروت" in worker and "اسأل عن تصنيفه فقط: أصل أم شركة أخرى؟" in worker and "لا تسأل هل الفلوس دخلت أم خرجت" not in worker,
     "LIVE DAGA treats saved treatment metadata as source of truth": "الداشبورد V30 المتصل هو مصدر الحقيقة" in live and "treatment:e.treatment||null" in live and "linkedCompany:e.linkedCompany||e.linkedCompanyId||null" in live,
-    "asset increase/decrease semantics are explicit": "treatment=asset" in worker and "خصم نفس المبلغ من بند الفلوس الأساسية" in worker and "تقليل الأصل أو حذفه يعيد نفس القيمة للفلوس الأساسية" in worker,
+    "asset increase/decrease semantics are explicit": "treatment==='asset'" in dashboard and "الأصل مرتبط عكسيًا بالفلوس الأساسية: الزيادة تخصم والنقص أو الحذف يضيف نفس القيمة." in dashboard,
     "other-company settlement is separate from assets": "treatment=other_company" in worker and "أنشئ أو زِد بندًا بالاسم نفسه في عمود الرصيد بنفس المبلغ" in worker and "الفلوس الأساسية لا تتغير إطلاقًا" in worker,
     "ordinary entries do not assume automatic settlement": "لا تستنتج نوعه من الاسم وحده" in live and "لا تخترع treatment أو linkedCompany" in live,
     "stale service-name mapping is absent": "صفوف الخدمات داخل عمود الكروت" not in live and "ممكن تتبع مندوب ممكن" not in live,
