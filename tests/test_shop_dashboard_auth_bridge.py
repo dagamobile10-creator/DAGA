@@ -140,9 +140,9 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
 
     def test_company_visible_labels_are_updated_without_changing_storage_identifiers(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("تسجيل شركة جديدة", portal)
-        self.assertIn("اسم صاحب الشركة", portal)
-        self.assertIn("اسم الشركة", portal)
+        self.assertIn("تسجيل شركه جديدة", portal)
+        self.assertIn("اسم صاحب الشركه", portal)
+        self.assertIn("اسم الشركه", portal)
         self.assertIn("daga_stores", (ROOT / "company-invitations.js").read_text(encoding="utf-8"))
 
     def test_preliminary_store_approval_cannot_activate_before_payment_confirmation(self):
@@ -174,7 +174,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("if(contactPhone&&contactPhone.replace", auth)
         self.assertIn("valid_optional_company_contact_phone_required", auth)
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
-        self.assertIn("رقم واتساب الشركة للتواصل والدعم (اختياري)", portal)
+        self.assertIn("رقم واتساب الشركه للتواصل والدعم (اختياري)", portal)
         self.assertNotIn('id="onboardingContactPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required', portal)
 
     def test_company_support_whatsapp_uses_owner_configured_support_contact(self):
@@ -255,8 +255,8 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
     def test_company_subscription_is_single_tier_and_live_daga_is_character_addon(self):
         portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
         owner = (ROOT / "owner-console.html").read_text(encoding="utf-8")
-        self.assertIn('option value="store">اشتراك الشركة — النظام الكامل', portal)
-        self.assertIn('option value="live_daga">إضافة LIVE ضجّة — رصيد حروف', portal)
+        self.assertIn('option value="store">اشتراك الشركه — النظام الكامل', portal)
+        self.assertIn('option value="live_daga">إضافة LIVE ضجّه — رصيد حروف', portal)
         self.assertIn("features={tier:'single',smartAssistantEnabled:true,historyEnabled:true}", owner)
         self.assertNotIn("مستوى اشتراك الشركه:", owner)
 
