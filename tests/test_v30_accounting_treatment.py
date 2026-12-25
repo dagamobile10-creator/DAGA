@@ -30,17 +30,17 @@ class V30AccountingTreatmentTests(unittest.TestCase):
         start = source.index("function chooseCardEntryTreatment")
         end = source.index("\nfunction chooseCardServiceAgent", start)
         flow = source[start:end]
-        self.assertIn("<h2>اسم الشركة</h2>", flow)
-        self.assertIn('<label>اسم الشركة</label>', flow)
-        self.assertIn('placeholder="اسم الشركة"', flow)
+        self.assertIn("<h2>اسم الشركه</h2>", flow)
+        self.assertIn('<label>اسم الشركه</label>', flow)
+        self.assertIn('placeholder="اسم الشركه"', flow)
         self.assertIn("function confirmOtherCompanyName()", flow)
-        self.assertIn("اكتب اسم الشركة", flow)
+        self.assertIn("اكتب اسم الشركه", flow)
         self.assertNotIn("اسم المندوب", flow)
 
     def test_other_company_review_labels_the_linked_balance_as_company(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
-        self.assertIn("'شركة أخرى — رصيد الشركة '+agent", source)
-        self.assertIn("treatment==='other_company'?'الشركة':'المندوب'", source)
+        self.assertIn("'شركه أخرى — رصيد الشركه '+agent", source)
+        self.assertIn("treatment==='other_company'?'الشركه':'المندوب'", source)
 
     def test_logout_waits_for_latest_company_dashboard_snapshot_and_retries_failed_save(self):
         source = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
