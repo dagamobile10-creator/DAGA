@@ -165,6 +165,44 @@ return false;
 async function startListening(){
 if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
+const nativeSpeech=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.registerPlugin
+ ? (window.__dagaNativeSpeechRecognition||(window.__dagaNativeSpeechRecognition=window.Capacitor.registerPlugin('SpeechRecognition')))
+ : null;
+if(nativeSpeech){
+ try{
+  const permission=await nativeSpeech.requestPermissions();
+  if(permission?.speechRecognition!=='granted'){
+   status.textContent='إذن الميكروفون مطلوب';
+   state.textContent='اسمح لتطبيق ضجّه باستخدام الميكروفون من نافذة أندرويد.';
+   return;
+  }
+  const availability=await nativeSpeech.available();
+  if(!availability?.available){
+   status.textContent='التعرف الصوتي غير متاح';
+   state.textContent='خدمة التعرف على الكلام غير متاحة على هذا الجهاز.';
+   return;
+  }
+  status.textContent=live?'LIVE DAGA يستمع':'تسجيل أمر واحد';
+  state.textContent='اتكلم دلوقتي…';
+  const result=await nativeSpeech.start({language:'ar-EG',maxResults:1,popup:true,partialResults:false});
+  const finalText=String(result?.matches?.[0]||'').trim();
+  if(finalText){
+   you.textContent=finalText;
+   await handleUser(finalText);
+  }else{
+   state.textContent='ملحقتش أسمع الأمر. اضغط المايك وجرب تاني.';
+   if(singleMode){singleMode=false;status.textContent='جاهز'}
+   else if(live&&!muted)setTimeout(()=>{if(live&&!muted&&!replying)startListening()},450);
+  }
+ }catch(error){
+  console.error('DAGA native speech error',error);
+  const code=String(error?.message||error);
+  state.textContent=code.toLowerCase().includes('permission')?'إذن الميكروفون مرفوض. اسمح لتطبيق ضجّه بالميكروفون من إعدادات أندرويد.':'تعذر تشغيل التعرف الصوتي: '+code;
+  status.textContent='الميكروفون غير جاهز';
+  if(singleMode){singleMode=false;mic.textContent='🎙️'}
+ }
+ return;
+}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){status.textContent='التعرف الصوتي غير متاح';state.textContent='المتصفح لا يدعم الاستماع الصوتي';return}
 if(!await requestMicPermission())return;
@@ -177,7 +215,7 @@ rec.onerror=e=>{rec=null;const errors={'not-allowed':'اسمح للمتصفح ب
 rec.onend=()=>{rec=null;if(live&&!muted&&!replying&&!finalGot)setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},350);else if(singleMode&&!replying&&!finalGot){singleMode=false;status.textContent='جاهز';state.textContent='ملحقتش أسمع الأمر. اضغط المايك وجرب تاني'}};
 try{rec.start()}catch(e){rec=null;setTimeout(startListening,250)}
 }
-function stopListening(){if(rec){let r=rec;rec=null;try{r.onend=null;r.stop()}catch(e){}}}
+function stopListening(){const nativeSpeech=window.__dagaNativeSpeechRecognition;if(nativeSpeech){try{nativeSpeech.stop()}catch(e){}}if(rec){let r=rec;rec=null;try{r.onend=null;r.stop()}catch(e){}}}
 let liveOrderRequestSeq=0;
 const liveOrderWaiters=new Map();
 function requestDashboardOrder(text){
