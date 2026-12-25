@@ -122,7 +122,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         self.assertIn('smartAssistantEnabled: storeEnabled', auth)
         self.assertIn('b.hidden=!smartAllowed;b.disabled=!smartAllowed', dashboard)
-        self.assertIn('زر كلم ضجة متاح بعد تفعيل اشتراك DAGA للشركة.', dashboard)
+        self.assertIn('زر كلم ضجه متاح بعد تفعيل اشتراك DAGA للشركه.', dashboard)
         
     def test_company_owner_can_list_members_and_update_individual_permissions(self):
         invitations = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
