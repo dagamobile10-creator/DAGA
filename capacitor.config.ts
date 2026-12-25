@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'ضجّة',
   webDir: 'www',
   server: {
-    url: 'https://daga-app-staging.dagamobile10.workers.dev/',
+    url: 'https://dagamobile10-creator.github.io/DAGA/entry/',
     cleartext: false,
     androidScheme: 'https'
   },

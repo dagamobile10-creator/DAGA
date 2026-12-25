@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - release/v31-staging-android-candidate
+      - fix/android-apk-branding-and-native-mic
       - release/v33-android-main-entry
     paths:
       - "package.json"
@@ -79,6 +80,40 @@ jobs:
                   i += len(line) + 1
           p.write_text(s)
           PY
+
+      - name: Generate official DAGA gold launcher icons
+        run: |
+          npm install --no-save sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+          let svg = fs.readFileSync('daga-icon.svg', 'utf8');
+          const foreground = svg.replace(/<rect[^>]*>/g, '');
+          const legacySizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
+          const adaptiveSizes = { 'mipmap-mdpi':108, 'mipmap-hdpi':162, 'mipmap-xhdpi':216, 'mipmap-xxhdpi':324, 'mipmap-xxxhdpi':432 };
+          (async () => {
+            for (const [folder, size] of Object.entries(legacySizes)) {
+              const dir = path.join('android/app/src/main/res', folder);
+              fs.mkdirSync(dir, { recursive: true });
+              await sharp(Buffer.from(svg)).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(Buffer.from(svg)).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              await sharp(Buffer.from(foreground)).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+            }
+            const anydpi = 'android/app/src/main/res/mipmap-anydpi-v26';
+            fs.mkdirSync(anydpi, { recursive: true });
+            const adaptive = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/daga_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>';
+            fs.writeFileSync(path.join(anydpi, 'ic_launcher.xml'), adaptive);
+            fs.writeFileSync(path.join(anydpi, 'ic_launcher_round.xml'), adaptive);
+            const values = 'android/app/src/main/res/values';
+            fs.mkdirSync(values, { recursive: true });
+            fs.writeFileSync(path.join(values, 'daga_launcher.xml'), '<resources><color name="daga_launcher_background">#050403</color></resources>');
+            const manifest = 'android/app/src/main/AndroidManifest.xml';
+            let xml = fs.readFileSync(manifest, 'utf8');
+            xml = xml.replace(/<application([^>]*)>/, (match, attrs) => '<application' + attrs.replace(/android:icon="[^"]*"/, 'android:icon="@mipmap/ic_launcher"').replace(/android:roundIcon="[^"]*"/, 'android:roundIcon="@mipmap/ic_launcher_round"') + '>');
+            fs.writeFileSync(manifest, xml);
+          })().catch(err => { console.error(err); process.exit(1); });
+          NODE
 
       - name: Sync Android project
         run: npx cap sync android
