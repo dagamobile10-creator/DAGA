@@ -21,7 +21,9 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("https://daga-voice.dagamobile10.workers.dev/api/shop/auth/me", dashboard)
         self.assertIn("if(window.opener)", dashboard)
         self.assertIn("loadStoreData(company.id)", dashboard)
-        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
+        self.assertIn("async function loadCompanyDashboardLayout(storeId,token,ownerPreview=false,", dashboard)
+        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview,metadata[0].status==='fulfilled'?metadata[0].value:null,true)", dashboard)
+        self.assertNotIn("  await loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview);\n  await loadCompanyLayoutLabels(company.id,window.DAGA_SESSION_TOKEN);", dashboard)
         self.assertIn("daga_dashboard_v30_store_", dashboard)
 
     def test_portal_passes_session_and_selected_company(self):
