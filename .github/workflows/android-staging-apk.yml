@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - release/v31-staging-android-candidate
+      - release/v33-android-main-entry
     paths:
       - "package.json"
       - "capacitor.config.ts"
