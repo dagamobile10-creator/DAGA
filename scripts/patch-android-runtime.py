@@ -85,18 +85,120 @@ s = s.replace(old, new, 1)
 old = """                        SpeechRecognition.this.listening(false);
 
                         JSObject ret = new JSObject();"""
-new = """                        SpeechRecognition.this.listening(false);
-                        if (speechRecognizer != null) {
-                            try { speechRecognizer.cancel(); } catch (Exception ignored) {}
-                            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
-                            speechRecognizer = null;
-                        }
-                        previousPartialResults = new JSONArray();
+new = """                        // End of speech is not the final result. Keep the recognizer alive
+                        // until onResults/onError so Android can deliver its final transcript.
+                        SpeechRecognition.this.listening(false);
 
                         JSObject ret = new JSObject();"""
 if old not in s:
     raise SystemExit("SpeechRecognition.onEndOfSpeech() did not match the expected 7.0.1 source")
 s = s.replace(old, new, 1)
+
+old = """        @Override
+        public void onResults(Bundle results) {
+            ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+
+            try {
+                JSArray jsArray = new JSArray(matches);
+
+                if (this.call != null) {
+                    if (!this.partialResults) {
+                        this.call.resolve(new JSObject().put("status", "success").put("matches", jsArray));
+                    } else {
+                        JSObject ret = new JSObject();
+                        ret.put("matches", jsArray);
+                        notifyListeners("partialResults", ret);
+                    }
+                }
+            } catch (Exception ex) {
+                this.call.resolve(new JSObject().put("status", "error").put("message", ex.getMessage()));
+            }
+        }"""
+new = """        @Override
+        public void onResults(Bundle results) {
+            ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+
+            try {
+                JSArray jsArray = new JSArray(matches);
+                if (this.call != null) {
+                    if (!this.partialResults) {
+                        this.call.resolve(new JSObject().put("status", "success").put("matches", jsArray));
+                    } else {
+                        JSObject ret = new JSObject();
+                        ret.put("matches", jsArray);
+                        notifyListeners("partialResults", ret);
+                        // Also resolve the original call with the final result.
+                        this.call.resolve(new JSObject().put("status", "success").put("matches", jsArray));
+                    }
+                }
+            } catch (Exception ex) {
+                if (this.call != null) this.call.reject(ex.getMessage());
+            } finally {
+                this.call = null;
+                releaseRecognizer();
+            }
+        }
+
+        private void releaseRecognizer() {
+            bridge.getWebView().post(() -> {
+                try {
+                    SpeechRecognition.this.lock.lock();
+                    SpeechRecognition.this.listening(false);
+                    if (speechRecognizer != null) {
+                        try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+                        try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+                        speechRecognizer = null;
+                    }
+                    previousPartialResults = new JSONArray();
+                } finally {
+                    SpeechRecognition.this.lock.unlock();
+                }
+            });
+        }"""
+if old not in s:
+    raise SystemExit("SpeechRecognition.onResults() did not match the expected 7.0.1 source")
+s = s.replace(old, new, 1)
+
+old = """            bridge.getWebView().post(() -> {
+                try {
+                    SpeechRecognition.this.lock.lock();
+                    SpeechRecognition.this.listening(false);
+                    if (speechRecognizer != null) {
+                        try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+                        try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+                        speechRecognizer = null;
+                    }
+                    previousPartialResults = new JSONArray();
+                    JSObject ret = new JSObject();
+                    ret.put("status", "stopped");
+                    SpeechRecognition.this.notifyListeners(LISTENING_EVENT, ret);
+                } finally {
+                    SpeechRecognition.this.lock.unlock();
+                }
+            });"""
+new = """            bridge.getWebView().post(() -> {
+                try {
+                    SpeechRecognition.this.lock.lock();
+                    SpeechRecognition.this.listening(false);
+                    if (speechRecognizer != null) {
+                        try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+                        try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+                        speechRecognizer = null;
+                    }
+                    previousPartialResults = new JSONArray();
+                    JSObject ret = new JSObject();
+                    ret.put("status", "stopped");
+                    SpeechRecognition.this.notifyListeners(LISTENING_EVENT, ret);
+                } finally {
+                    SpeechRecognition.this.lock.unlock();
+                }
+            });"""
+if old not in s:
+    raise SystemExit("SpeechRecognition.onError cleanup block did not match")
+# keep the existing robust onError block; only ensure released calls are not touched later
+# no replacement needed here
+s=s.replace(old,old,1)
+
 
 old = """        @Override
         public void onError(int error) {
