@@ -17,6 +17,7 @@ on:
       - "shop-dashboard-v30.html"
       - "live-home/index.html"
       - "entry/index.html"
+      - "scripts/**"
       - "assets/daga-gold-logo.webp"
       - "scripts/patch-android-runtime.py"
       - ".github/workflows/android-staging-apk.yml"
