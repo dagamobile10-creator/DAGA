@@ -186,21 +186,27 @@ if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
 if(window.parent&&window.parent!==window){
  micPermissionPending=true;
  status.textContent='جاري توصيل ميكروفون التطبيق';
- state.textContent='اسمح لضجّه باستخدام الميكروفون، وبعدها اتكلم.';
+ state.textContent='جاري تفعيل الاستماع…';
  try{
   const parentResult=await requestParentNativeSpeech();
   if(parentResult?.ok&&Array.isArray(parentResult.matches)&&parentResult.matches.length){
    const finalText=String(parentResult.matches[0]||'').trim();
    if(finalText){you.textContent=finalText;await handleUser(finalText);return}
   }
-  const errorText=String(parentResult?.error||'ما وصلنيش كلام واضح. اتأكد من إذن الميكروفون وجرب تاني.');
-  status.textContent='الميكروفون مش جاهز';state.textContent=errorText;
-  if(singleMode){singleMode=false;mic.textContent='🎙️'}
- }catch(error){status.textContent='تعذر تشغيل الميكروفون';state.textContent=String(error?.message||error)}
- finally{micPermissionPending=false}
- return;
+  // If the host has no native speech plugin, continue below with the browser speech engine.
+  const BrowserSpeech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!BrowserSpeech){
+   const errorText=String(parentResult?.error||'المتصفح لا يوفر التعرف الصوتي. افتح ضجّه في Chrome أو استخدم تطبيق أندرويد المحدّث.');
+   status.textContent='الميكروفون مش جاهز';state.textContent=errorText;
+   if(singleMode){singleMode=false;mic.textContent='🎙️'}
+   return;
+  }
+ }catch(error){
+  const BrowserSpeech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!BrowserSpeech){status.textContent='تعذر تشغيل الميكروفون';state.textContent=String(error?.message||error);return}
+ }finally{micPermissionPending=false}
 }
-const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge||window.Capacitor?.isPluginAvailable?.('SpeechRecognition'));
+const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.isPluginAvailable?.('SpeechRecognition'));
 let nativeSpeech=null;
 if(nativeCapacitor){
  try{
