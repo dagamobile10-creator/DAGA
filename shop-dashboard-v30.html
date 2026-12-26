@@ -71,11 +71,11 @@ button{transition:filter .15s,transform .15s;border-radius:14px}button:active{tr
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
 /* LIVE DAGA embedded panel: no browser popup required */
-#dagaLivePanel{position:fixed;inset:0;z-index:10050;display:none;background:#070706}
+#dagaLivePanel{position:fixed;inset:max(30px,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px) 0;z-index:10050;display:none;background:#070706}
 #dagaLivePanel.open{display:flex;flex-direction:column}
-#dagaLivePanel .livePanelHead{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;background:#11110f;border-bottom:1px solid #453923;color:#e8c779;font-weight:700}
+#dagaLivePanel .livePanelHead{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#11110f;border-bottom:1px solid #453923;color:#e8c779;font-weight:700}
 #dagaLivePanel .livePanelHead button{background:#211b10;color:#f0d28f;border:1px solid #59472b;border-radius:12px;padding:8px 15px;font:inherit}
-#dagaLivePanel iframe{width:100%;height:calc(100% - 54px);border:0;background:#070706}
+#dagaLivePanel iframe{width:100%;height:calc(100% - 42px);flex:1 1 auto;min-height:0;border:0;background:#070706}
 #dagaLivePanel .livePanelActions{display:flex;gap:8px}
 #dagaLivePanel .livePanelRestore{display:none}
 #dagaLivePanel.docked{inset:auto 14px 92px auto;width:60px;height:60px;display:flex;border:1px solid #b9903d;border-radius:50%;overflow:hidden;box-shadow:0 8px 28px #000d;z-index:10050;background:#17130b}
@@ -2129,6 +2129,28 @@ function describeLiveOrder(p){
 window.addEventListener('message',function(event){
  const origin='https://dagamobile10-creator.github.io';
  if(event.origin!==origin||!dagaLiveWindow||event.source!==dagaLiveWindow)return;
+ if(event.data&&event.data.type==='DAGA_NATIVE_SPEECH_REQUEST'){
+  const id=String(event.data.id||'');
+  if(!id)return;
+  (async()=>{
+   try{
+    const cap=window.Capacitor;
+    if(!cap||typeof cap.registerPlugin!=='function')throw new Error('جسر الصوت الأصلي غير متصل بصفحة التطبيق.');
+    const speech=window.__dagaSpeechRecognitionPlugin||(window.__dagaSpeechRecognitionPlugin=cap.Plugins?.SpeechRecognition||cap.registerPlugin('SpeechRecognition'));
+    if(!speech)throw new Error('إضافة التعرف على الكلام غير مسجلة داخل التطبيق.');
+    const permission=await speech.requestPermissions();
+    if(permission?.speechRecognition!=='granted')throw new Error('إذن الميكروفون غير ممنوح. اسمح لتطبيق ضجّه باستخدام الميكروفون من إعدادات أندرويد.');
+    const availability=await speech.available();
+    if(!availability?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على الجهاز.');
+    const result=await speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:false});
+    const matches=Array.isArray(result?.matches)?result.matches:[];
+    event.source.postMessage({type:'DAGA_NATIVE_SPEECH_RESULT',id,ok:true,matches},origin);
+   }catch(error){
+    event.source.postMessage({type:'DAGA_NATIVE_SPEECH_RESULT',id,ok:false,error:String(error?.message||error)},origin);
+   }
+  })();
+  return;
+ }
  if(event.data&&event.data.type==='DAGA_LIVE_DOCK'){dockLiveDagaPanel();return;}
  if(event.data&&event.data.type==='DAGA_LIVE_DISMISS'){closeLiveDagaPanel();return;}
  if(event.data==='DAGA_LIVE_READY'){
