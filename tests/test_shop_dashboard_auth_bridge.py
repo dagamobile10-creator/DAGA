@@ -21,7 +21,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("https://daga-voice.dagamobile10.workers.dev/api/shop/auth/me", dashboard)
         self.assertIn("if(window.opener)", dashboard)
         self.assertIn("loadStoreData(company.id)", dashboard)
-        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview)", dashboard)
+        self.assertIn("loadCompanyDashboardLayout(company.id,window.DAGA_SESSION_TOKEN,ownerPreview,metadata[0].status==='fulfilled'?metadata[0].value:null,true)", dashboard)
         self.assertIn("daga_dashboard_v30_store_", dashboard)
 
     def test_portal_passes_session_and_selected_company(self):
@@ -29,7 +29,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         self.assertIn("DAGA_SHOP_AUTH_BRIDGE", portal)
         self.assertIn("sessionStorage.setItem", portal)
         self.assertIn("companyId:String(activeCompany.id)", portal)
-        self.assertIn('window.location.replace("/DAGA/shop-dashboard-v30.html?ui=toolbar1218&authhandoff=1")', portal)
+        self.assertIn('window.location.href="/DAGA/shop-dashboard-v30.html?ui=toolbar1218&authhandoff=1"', portal)
 
     def test_role_is_normalized_and_not_used_as_security_boundary(self):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
@@ -193,7 +193,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         live_route = ROOT / "live" / "index.html"
         self.assertTrue(live_route.is_file(), "GitHub Pages /live/ route must exist")
-        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?v=auth-bridge-20261223', dashboard)
+        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?v=shared-mic-20261226', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
         fresh_live_route = ROOT / "live-home" / "index.html"
         self.assertTrue(fresh_live_route.is_file(), "Fresh cache-busting LIVE route must exist")
