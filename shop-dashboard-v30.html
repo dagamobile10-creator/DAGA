@@ -2128,13 +2128,18 @@ function describeLiveOrder(p){
  if(p.mode==='receipt')return 'هسجل تحصيل '+fmt(p.amount)+' جنيه من '+p.name+' وأسوي المستحق عليه حسب الحساب الحالي.';
  return document.getElementById('orderPreview')?.innerText?.replace(/تأكيد وتنفيذ|إلغاء/g,'').trim()||'راجعت الأمر. راجع تفاصيل العملية على الداشبورد.';
 }
+let dagaNativeSpeechBusy=false;
 window.addEventListener('message',function(event){
  const origin='https://dagamobile10-creator.github.io';
  if(event.origin!==origin||!dagaLiveWindow||event.source!==dagaLiveWindow)return;
  if(event.data&&event.data.type==='DAGA_NATIVE_SPEECH_REQUEST'){
   const id=String(event.data.id||'');
   if(!id)return;
+  const reply=(payload)=>{try{event.source.postMessage({type:'DAGA_NATIVE_SPEECH_RESULT',id,...payload},origin)}catch(_){}};
   (async()=>{
+   if(dagaNativeSpeechBusy){reply({ok:false,error:'الميكروفون بيقفل جلسة الاستماع السابقة. استنى لحظة وجرب تاني.'});return;}
+   dagaNativeSpeechBusy=true;
+   let partialHandle=null,stateHandle=null,recognitionTimer=null;
    try{
     const cap=window.Capacitor;
     if(!cap||typeof cap.registerPlugin!=='function')throw new Error('جسر الصوت الأصلي غير متصل بصفحة التطبيق.');
@@ -2144,11 +2149,29 @@ window.addEventListener('message',function(event){
     if(permission?.speechRecognition!=='granted')throw new Error('إذن الميكروفون غير ممنوح. اسمح لتطبيق ضجّه باستخدام الميكروفون من إعدادات أندرويد.');
     const availability=await speech.available();
     if(!availability?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على الجهاز.');
-    const result=await speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:false});
-    const matches=Array.isArray(result?.matches)?result.matches:[];
-    event.source.postMessage({type:'DAGA_NATIVE_SPEECH_RESULT',id,ok:true,matches},origin);
+    let latestMatches=[],stopped=false,settle;
+    const heard=new Promise(resolve=>{settle=resolve;recognitionTimer=setTimeout(()=>resolve(latestMatches),15000)});
+    partialHandle=await speech.addListener('partialResults',data=>{
+     const matches=Array.isArray(data?.matches)?data.matches.map(x=>String(x||'').trim()).filter(Boolean):[];
+     if(matches.length)latestMatches=matches;
+    });
+    stateHandle=await speech.addListener('listeningState',data=>{
+     if(data?.status==='stopped'&&!stopped){
+      stopped=true;
+      setTimeout(()=>settle(latestMatches),450);
+     }
+    });
+    await speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:true});
+    const matches=await heard;
+    if(!matches.length)throw new Error('ما وصلنيش كلام واضح. اتأكد إن خدمة التعرف على الكلام شغالة وجرب تاني.');
+    reply({ok:true,matches});
    }catch(error){
-    event.source.postMessage({type:'DAGA_NATIVE_SPEECH_RESULT',id,ok:false,error:String(error?.message||error)},origin);
+    reply({ok:false,error:String(error?.message||error)});
+   }finally{
+    if(recognitionTimer)clearTimeout(recognitionTimer);
+    try{await partialHandle?.remove()}catch(_){}
+    try{await stateHandle?.remove()}catch(_){}
+    dagaNativeSpeechBusy=false;
    }
   })();
   return;
