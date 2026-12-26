@@ -95,16 +95,27 @@ jobs:
           const sharp = require('sharp');
           const fs = require('fs');
           const path = require('path');
-          const logo = fs.readFileSync('assets/daga-gold-logo.webp');
+          const entryHtml = fs.readFileSync('entry/index.html', 'utf8');
+          const posterMatch = entryHtml.match(/src="data:image\\/webp;base64,([^"]+)"/);
+          if (!posterMatch) throw new Error('The approved DAGA entry poster was not found.');
+          const poster = Buffer.from(posterMatch[1], 'base64');
+          const posterMeta = await sharp(poster).metadata();
+          const cropLeft = Math.round(posterMeta.width * 0.59);
+          const cropTop = Math.round(posterMeta.height * 0.045);
+          const cropWidth = Math.round(posterMeta.width * 0.36);
+          const cropHeight = Math.round(posterMeta.height * 0.255);
+          const logo = await sharp(poster)
+            .extract({ left: cropLeft, top: cropTop, width: cropWidth, height: cropHeight })
+            .png().toBuffer();
           const legacySizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
           const adaptiveSizes = { 'mipmap-mdpi':108, 'mipmap-hdpi':162, 'mipmap-xhdpi':216, 'mipmap-xxhdpi':324, 'mipmap-xxxhdpi':432 };
           (async () => {
             for (const [folder, size] of Object.entries(legacySizes)) {
               const dir = path.join('android/app/src/main/res', folder);
               fs.mkdirSync(dir, { recursive: true });
-              await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(logo).resize(size, size, { fit: 'contain', background: '#050403' }).png().toFile(path.join(dir, 'ic_launcher.png'));
               await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
-              await sharp(logo).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+              await sharp(logo).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain', background: '#050403' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
             }
             const anydpi = 'android/app/src/main/res/mipmap-anydpi-v26';
             fs.mkdirSync(anydpi, { recursive: true });
