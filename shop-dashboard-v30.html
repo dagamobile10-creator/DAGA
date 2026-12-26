@@ -2113,7 +2113,7 @@ function describeLiveOrder(p){
 }
 let dagaNativeSpeechBusy=false;
 let dagaNativeSpeechSession=null;
-async function dagaCaptureNativeSpeech(timeoutMs=18000){
+async function dagaCaptureNativeSpeech(timeoutMs=18000,onState=null){
  if(dagaNativeSpeechSession)throw new Error('الميكروفون مستخدم حاليًا. استنى لحظة وجرب تاني.');
  const cap=window.Capacitor;
  const nativeRuntime=!!(cap?.isNativePlatform?.()&&cap?.isPluginAvailable?.('SpeechRecognition'));
@@ -2126,6 +2126,7 @@ async function dagaCaptureNativeSpeech(timeoutMs=18000){
     const recognition=new BrowserSpeech();let done=false,timer=null;
     const finish=(fn,value)=>{if(done)return;done=true;if(timer)clearTimeout(timer);try{recognition.stop()}catch(_){};fn(value)};
     recognition.lang='ar-EG';recognition.continuous=false;recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onstart=()=>{try{onState?.(true)}catch(_){}};
     recognition.onresult=event=>{const text=String(event.results?.[0]?.[0]?.transcript||'').trim();finish(text?resolve:reject,text||new Error('ما وصلنيش كلام واضح. جرّب تتكلم تاني.'));};
     recognition.onerror=event=>finish(reject,new Error(event.error==='not-allowed'?'اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.':event.error==='network'?'خدمة التعرف الصوتي محتاجة اتصال إنترنت.':'تعذر التقاط الصوت: '+event.error));
     recognition.onend=()=>{if(!done)finish(reject,new Error('انتهى الاستماع قبل ما أسمع كلامك. جرّب تاني.'));};
@@ -2152,7 +2153,14 @@ async function dagaCaptureNativeSpeech(timeoutMs=18000){
    if(values.length)latest=values[values.length-1];
   });
   stateHandle=await speech.addListener('listeningState',data=>{
-   if(data?.status==='stopped')setTimeout(()=>finish(latest),700);
+   const stateName=String(data?.status||'').toLowerCase();
+   if(stateName==='started'||stateName==='listening'||stateName==='start'){
+    try{onState?.(true)}catch(_){}
+   }
+   if(stateName==='stopped'||stateName==='inactive'){
+    try{onState?.(false)}catch(_){}
+    setTimeout(()=>finish(latest),700);
+   }
   });
   await speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:true});
   const result=await heard;
@@ -2179,7 +2187,9 @@ window.addEventListener('message',function(event){
    if(dagaNativeSpeechBusy||dagaNativeSpeechSession){reply({ok:false,error:'الميكروفون مشغول بجلسة تانية. استنى لحظة وجرب تاني.'});return;}
    dagaNativeSpeechBusy=true;
    try{
-    const finalText=await dagaCaptureNativeSpeech(18000);
+    const finalText=await dagaCaptureNativeSpeech(18000,listening=>{
+     try{event.source.postMessage({type:'DAGA_NATIVE_SPEECH_STATE',id,listening:!!listening},origin)}catch(_){}
+    });
     reply({ok:true,matches:[finalText]});
    }catch(error){
     reply({ok:false,error:String(error?.message||error)});
@@ -2193,7 +2203,7 @@ window.addEventListener('message',function(event){
  if(event.data&&event.data.type==='DAGA_LIVE_DISMISS'){closeLiveDagaPanel();return;}
  if(event.data==='DAGA_LIVE_READY'){
   const user=window.DAGA_AUTH_USER||{};
-  try{event.source.postMessage({type:'DAGA_AUTH',token:String(window.DAGA_SESSION_TOKEN||''),companyId:String(user.storeId||'')},origin);}catch(_){}
+  try{event.source.postMessage({type:'DAGA_AUTH',token:String(window.DAGA_SESSION_TOKEN||''),companyId:String(user.storeId||''),autoStartLive:true},origin);}catch(_){}
   sendLiveDashboardSnapshot();
   if(!dagaLiveSnapshotTimer)dagaLiveSnapshotTimer=setInterval(()=>{if(!dagaLiveWindow){clearInterval(dagaLiveSnapshotTimer);dagaLiveSnapshotTimer=null;return;}sendLiveDashboardSnapshot();},1500);
   return;
