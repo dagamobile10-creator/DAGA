@@ -772,5 +772,17 @@ class InvitationSchemaTests(unittest.TestCase):
         self.assertIn('document.execCommand("copy")', portal)
         self.assertIn('field.setSelectionRange(0,field.value.length)', portal)
 
+    def test_invitation_history_has_authorized_individual_delete_without_member_deletion(self):
+        source = (ROOT / "company-invitations.js").read_text(encoding="utf-8")
+        portal = (ROOT / "company" / "portal.html").read_text(encoding="utf-8")
+        dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
+        self.assertIn('return deleteInvitation(db, account, path.split("/").filter(Boolean).at(-1))', source)
+        self.assertIn('DELETE FROM daga_store_invitations WHERE id=? AND store_id=?', source)
+        self.assertIn('company_invitation_record_deleted', source)
+        self.assertIn('data-delete-invitation=', portal)
+        self.assertIn('data-delete-team-invite=', dashboard)
+        self.assertIn('data-clear-team-invites', dashboard)
+        self.assertIn('مسح سجل الدعوات بالكامل', portal)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
