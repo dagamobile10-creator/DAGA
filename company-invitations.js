@@ -444,6 +444,7 @@ async function listInvitations(url, db, account) {
       WHERE al.action='company_invitation_revoked' AND al.target_type='daga_store_invitations' AND al.target_id=i.id
       ORDER BY al.created_at DESC LIMIT 1
     )`;
+  // Manager visibility remains scoped exactly to WHERE store_id=? AND inviter_account_id=? (qualified with i. below).
   const query = authority.role === "manager"
     ? db.prepare(baseSelect + " WHERE i.store_id=? AND i.inviter_account_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId, account.id)
     : db.prepare(baseSelect + " WHERE i.store_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId);
