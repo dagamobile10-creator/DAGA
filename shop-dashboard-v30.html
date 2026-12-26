@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- DAGA branded-dialog refresh: 2026-12-26 build 484 -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0d0c">
 <title>DAGA | ضجه — تطبيق إدارة الشركه</title>
@@ -2795,10 +2800,10 @@ function showReports(){
   const stamp=x.at?new Date(x.at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}):'تاريخ غير مسجل';
   return '<div class="auditRow"><b class="auditAction">'+esc(x.action||'حركة')+'</b><div class="auditMeta">المنفذ: '+esc(role)+' / '+esc(name)+' — '+esc(stamp)+'</div><div class="auditDetails">'+esc(x.details||'')+'</div></div>';
  }).join('');
- const clearButton=isShopOwner()?'<button class="danger" onclick="clearCompanyAuditLedger()">مسح سجل الحركات بالكامل</button>':'';
+ const clearButton=isShopOwner()?'<button class="danger" onclick="clearCompanyAuditLedgerV2()">مسح سجل الحركات بالكامل</button>':'';
  open('<h2>التقارير وسجل الحركات</h2><p class="small">كل حركة موضح فيها نوع الحساب واسم المنفذ وتاريخ ووقت التنفيذ. يتم الاحتفاظ بآخر 30 يومًا.</p>'+(rows||'<p class="small">لا توجد حركات مسجلة خلال آخر 30 يومًا.</p>')+clearButton+'<button onclick="closeModal()">رجوع</button>');
 }
-async function clearCompanyAuditLedger(){
+async function clearCompanyAuditLedgerV2(){
  if(!isShopOwner())return alert('مسح السجل متاح لمالك الشركة فقط.');
  if(!await dagaConfirm('تأكيد مسح سجل الحركات بالكامل؟ سيتم حذف سجل المراجعة فقط، ولن تتغير الأرصدة أو البنود أو تسويات الأيام.','مسح سجل الحركات'))return;
  const user=window.DAGA_AUTH_USER||{};
