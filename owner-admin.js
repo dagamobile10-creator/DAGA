@@ -138,6 +138,15 @@ export async function handleOwnerAdmin(request, env, url) {
       await db.prepare("DELETE FROM daga_program_staff_audit_log").run();
       return json(env,{ok:true});
     }
+    const auditArchiveMatch=path.match(/^\\/owner\\/admin\\/audit-log\\/([a-f0-9-]{36})\\/archive$/i);
+    if(auditArchiveMatch&&request.method==="POST"){
+      const row=await db.prepare("SELECT id,action,target_type FROM daga_audit_log WHERE id=? AND owner_archived_at IS NULL").bind(auditArchiveMatch[1]).first();
+      if(!row)return json(env,{error:"audit_record_not_found"},404);
+      const now=new Date().toISOString();
+      await db.prepare("UPDATE daga_audit_log SET owner_archived_at=? WHERE id=? AND owner_archived_at IS NULL").bind(now,row.id).run();
+      await audit(db,owner.id,"audit_record_archived","daga_audit_log",row.id,{originalAction:row.action,targetType:row.target_type});
+      return json(env,{ok:true,status:"archived"});
+    }
 
     if (path === "/owner/admin/live-daga-rate" && request.method === "GET") {
       const setting = await db.prepare("SELECT setting_value,updated_at FROM daga_app_settings WHERE setting_key='live_daga_price_per_1000_minor'").first();
