@@ -18,6 +18,7 @@ on:
       - "live-home/index.html"
       - "entry/index.html"
       - "assets/daga-gold-logo.webp"
+      - "scripts/patch-android-runtime.py"
       - ".github/workflows/android-staging-apk.yml"
 
 permissions:
