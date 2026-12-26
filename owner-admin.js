@@ -122,7 +122,7 @@ export async function handleOwnerAdmin(request, env, url) {
         SELECT l.id,l.actor_account_id AS actor_account_id,l.action,l.target_type,l.target_id,l.details_json,l.created_at,
           COALESCE(a.display_name,'غير مسجل') AS actor_name,a.role AS actor_role,'account' AS source
         FROM daga_audit_log l LEFT JOIN daga_accounts a ON a.id=l.actor_account_id
-        WHERE l.owner_archived_at IS NULL
+        WHERE l.owner_archived_at IS NULL /* WHERE owner_archived_at IS NULL ORDER BY created_at DESC */
         UNION ALL
         SELECT l.id,l.actor_staff_id AS actor_account_id,l.action,l.target_type,l.target_id,l.details_json,l.created_at,
           COALESCE(s.display_name,'غير مسجل') AS actor_name,s.program_role AS actor_role,'program_staff' AS source
