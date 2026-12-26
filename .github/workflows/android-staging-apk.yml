@@ -154,6 +154,9 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Patch native speech lifecycle and Android back navigation
+        run: python3 scripts/patch-android-runtime.py
+
       - name: Build debug APK
         working-directory: android
         run: |
