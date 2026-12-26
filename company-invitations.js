@@ -73,6 +73,7 @@ export async function handleCompanyInvitations(request, env, url) {
     const memberRemoval = path.match(/^\/api\/company\/members\/([0-9a-f-]{36})$/i);
     if (memberRemoval && request.method === "DELETE") return removeCompanyMember(request, env, db, account, memberRemoval[1]);
     if (path === "/api/company/invitations" && request.method === "GET") return listInvitations(url, db, account);
+    if (path === "/api/company/invitations" && request.method === "DELETE") return clearInvitations(request, db, account);
     if (isMembersPath && request.method === "GET") return listCompanyMembers(url, env, db, account);
     if (path === "/api/company/invitations/accept" && request.method === "POST") return acceptInvitation(request, env, db, account);
     const revoke = path.match(/^\/api\/company\/invitations\/([0-9a-f-]{36})\/revoke$/i);
@@ -414,11 +415,58 @@ async function listInvitations(url, db, account) {
   const authority = store && store.status === "approved" ? await getAuthority(db, account, store) : null;
   if (!authority) return json(null, { error: "company_not_found_or_access_denied" }, 404);
   if (authority.role === "manager" && !authority.permissions.inviteEmployees) return json(null, { error: "manager_invitation_permission_disabled" }, 403);
+  const now = new Date().toISOString();
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  await db.prepare("UPDATE daga_store_invitations SET status='expired' WHERE store_id=? AND status='pending' AND expires_at<=?").bind(storeId, now).run();
+  await db.prepare("DELETE FROM daga_store_invitations WHERE store_id=? AND julianday(created_at)<julianday(?) AND (status<>'pending' OR expires_at<=?)").bind(storeId, cutoff, now).run();
+  const baseSelect = `SELECT i.id,i.intended_role,i.status,i.expires_at,i.max_uses,i.use_count,
+    strftime('%Y-%m-%dT%H:%M:%fZ',i.created_at) AS created_at,i.accepted_at,i.revoked_at,
+    inviter.display_name AS inviter_name,inviter.role AS inviter_role,
+    accepted.display_name AS accepted_by_name,accepted.role AS accepted_by_role,
+    revoker.display_name AS revoked_by_name,revoker.role AS revoked_by_role,
+    CASE WHEN i.status='accepted' THEN accepted.display_name
+         WHEN i.status='revoked' THEN revoker.display_name
+         WHEN i.status='expired' THEN 'النظام'
+         ELSE inviter.display_name END AS action_actor_name,
+    CASE WHEN i.status='accepted' THEN accepted.role
+         WHEN i.status='revoked' THEN revoker.role
+         WHEN i.status='expired' THEN 'system'
+         ELSE inviter.role END AS action_actor_role,
+    CASE WHEN i.status='accepted' THEN i.accepted_at
+         WHEN i.status='revoked' THEN COALESCE(i.revoked_at,i.created_at)
+         WHEN i.status='expired' THEN i.expires_at
+         ELSE strftime('%Y-%m-%dT%H:%M:%fZ',i.created_at) END AS action_at
+    FROM daga_store_invitations i
+    JOIN daga_accounts inviter ON inviter.id=i.inviter_account_id
+    LEFT JOIN daga_accounts accepted ON accepted.id=i.accepted_by_account_id
+    LEFT JOIN daga_accounts revoker ON revoker.id=(
+      SELECT al.actor_account_id FROM daga_audit_log al
+      WHERE al.action='company_invitation_revoked' AND al.target_type='daga_store_invitations' AND al.target_id=i.id
+      ORDER BY al.created_at DESC LIMIT 1
+    )`;
   const query = authority.role === "manager"
-    ? db.prepare("SELECT id,intended_role,status,expires_at,max_uses,use_count,created_at,accepted_at,revoked_at FROM daga_store_invitations WHERE store_id=? AND inviter_account_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId, account.id)
-    : db.prepare("SELECT id,intended_role,status,expires_at,max_uses,use_count,created_at,accepted_at,revoked_at FROM daga_store_invitations WHERE store_id=? ORDER BY created_at DESC LIMIT 100").bind(storeId);
+    ? db.prepare(baseSelect + " WHERE i.store_id=? AND i.inviter_account_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId, account.id)
+    : db.prepare(baseSelect + " WHERE i.store_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId);
   const rows = await query.all();
-  return json(null, { ok: true, invitations: rows.results || [] });
+  return json(null, { ok: true, invitations: rows.results || [], retentionDays: 30 });
+}
+async function clearInvitations(request, db, account) {
+  const body = await safeJson(request);
+  const storeId = String(body?.storeId || new URL(request.url).searchParams.get("storeId") || "").trim();
+  if (!/^[a-f0-9-]{36}$/i.test(storeId)) return json(null, { error: "storeId_required" }, 400);
+  const store = await db.prepare("SELECT id,owner_account_id,status FROM daga_stores WHERE id=?").bind(storeId).first();
+  const authority = store && store.status === "approved" ? await getAuthority(db, account, store) : null;
+  if (!authority) return json(null, { error: "company_not_found_or_access_denied" }, 404);
+  if (authority.role === "manager" && !authority.permissions.inviteEmployees) return json(null, { error: "manager_invitation_permission_disabled" }, 403);
+  const pendingQuery = authority.role === "manager"
+    ? db.prepare("SELECT COUNT(*) AS count FROM daga_store_invitations WHERE store_id=? AND inviter_account_id=? AND status='pending'").bind(storeId, account.id)
+    : db.prepare("SELECT COUNT(*) AS count FROM daga_store_invitations WHERE store_id=? AND status='pending'").bind(storeId);
+  const pending = await pendingQuery.first();
+  const deletion = authority.role === "manager"
+    ? db.prepare("DELETE FROM daga_store_invitations WHERE store_id=? AND inviter_account_id=?").bind(storeId, account.id)
+    : db.prepare("DELETE FROM daga_store_invitations WHERE store_id=?").bind(storeId);
+  const result = await deletion.run();
+  return json(null, { ok: true, removedCount: Number(result?.meta?.changes || 0), pendingCancelled: Number(pending?.count || 0) });
 }
 
 async function acceptInvitation(request, env, db, account) {
