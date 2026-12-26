@@ -256,7 +256,7 @@ class InvitationSchemaTests(unittest.TestCase):
         page = (ROOT / "go" / "index.html").read_text(encoding="utf-8")
         worker = (ROOT / "worker.js").read_text(encoding="utf-8")
         self.assertIn("DAGA", page)
-        self.assertIn('const url="https://dagamobile10-creator.github.io/DAGA/entry/"', page)
+        self.assertIn('const url="https://dagamobile10-creator.github.io/DAGA/entry/index.html"', page)
         self.assertNotIn('location.origin+"/go/"', page)
         self.assertIn("new QRCode", page)
         self.assertNotIn("api.qrserver.com", page)
