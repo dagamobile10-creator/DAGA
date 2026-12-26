@@ -66,7 +66,7 @@ html.daga-native-app .hit{touch-action:manipulation}
  const align=()=>{const sw=stage.clientWidth,sh=stage.clientHeight,iw=poster.naturalWidth||863,ih=poster.naturalHeight||1536;if(!sw||!sh)return;
  const scale=Math.max(sw/iw,sh/ih),rw=iw*scale,rh=ih*scale;
  layer.style.left='50%';layer.style.right='auto';layer.style.top=((sh-rh)/2)+'px';layer.style.bottom='auto';
- layer.style.width=rw+'px';layer.style.height=rh+'px';layer.style.transform='translateX(-50%)';
+ layer.style.width=rw+'px';layer.style.height=rh+'px';layer.style.transform='translate(-50%,-18px)';
  };
  if(poster.complete)align();else poster.addEventListener('load',align,{once:true});
  if('ResizeObserver'in window){new ResizeObserver(align).observe(stage)}else{addEventListener('resize',align,{passive:true})}
