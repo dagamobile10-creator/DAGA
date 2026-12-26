@@ -103,7 +103,7 @@ jobs:
               const dir = path.join('android/app/src/main/res', folder);
               fs.mkdirSync(dir, { recursive: true });
               await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher.png'));
-              await sharp(Buffer.from(svg)).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
               await sharp(logo).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
             }
             const anydpi = 'android/app/src/main/res/mipmap-anydpi-v26';
