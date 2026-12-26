@@ -140,6 +140,18 @@ export async function handleOwnerAdmin(request, env, url) {
     }
     const auditArchiveMatch=path.match(new RegExp("^/owner/admin/audit-log/([a-f0-9-]{36})/archive$","i"));
     if(auditArchiveMatch&&request.method==="POST"){
+      if(owner.isProgramStaff)return json(env,{error:"program_owner_only"},403);
+      const source=String(url.searchParams.get("source")||"account");
+      if(source==="program_staff"){
+        await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_audit_log (id TEXT PRIMARY KEY,actor_staff_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT,details_json TEXT NOT NULL,created_at TEXT NOT NULL)").run();
+        const row=await db.prepare("SELECT id,action,target_type FROM daga_program_staff_audit_log WHERE id=?").bind(auditArchiveMatch[1]).first();
+        if(!row)return json(env,{error:"audit_record_not_found"},404);
+        const result=await db.prepare("DELETE FROM daga_program_staff_audit_log WHERE id=?").bind(row.id).run();
+        if(Number(result?.meta?.changes||0)!==1)return json(env,{error:"audit_record_delete_conflict"},409);
+        await audit(db,owner.id,"program_staff_audit_record_deleted","daga_program_staff_audit_log",row.id,{originalAction:row.action,targetType:row.target_type});
+        return json(env,{ok:true,status:"deleted"});
+      }
+      if(source!=="account")return json(env,{error:"invalid_audit_source"},400);
       const row=await db.prepare("SELECT id,action,target_type FROM daga_audit_log WHERE id=? AND owner_archived_at IS NULL").bind(auditArchiveMatch[1]).first();
       if(!row)return json(env,{error:"audit_record_not_found"},404);
       const now=new Date().toISOString();
