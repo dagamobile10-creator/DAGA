@@ -751,6 +751,11 @@ function queueServerDashboardSave(serialized){
   if(!response.ok)throw new Error(data.error||'تعذر حفظ بيانات الشركه على السيرفر');
   if(data.ok!==true||data.storeId!==storeId||!Number.isFinite(Number(data.version))||Number(data.version)<1||!data.updatedAt)throw new Error('السيرفر لم يؤكد حفظ نسخة الشركه بشكل سليم');
   serverDashboardLastVersion=Number(data.version);
+  if(Array.isArray(data.ledgerActors)&&data.ledgerActors.length){
+   const actors=new Map(data.ledgerActors.map(actor=>[String(actor.id),actor]));
+   ledger=ledger.map(item=>{const actor=actors.get(String(item.id));return actor?{...item,...actor}:item;});
+   try{localStorage.setItem(STORE_KEY,JSON.stringify({cols,ledger,closedDays}));}catch(_){}
+  }
   serverDashboardLastSaveError=null;serverDashboardSaveErrorShown=false;
   console.info('DAGA dashboard snapshot saved', {storeId,version:serverDashboardLastVersion,updatedAt:data.updatedAt});
  }).catch(error=>{
@@ -882,7 +887,9 @@ function addLedger(action,details,meta={}){
  const user=window.DAGA_AUTH_USER||window.dagaAuthenticatedUser||{};
  const role=String(user.role||'').toLowerCase();
  const roleLabels={store_owner:'مالك الشركة',owner:'مالك الشركة',manager:'مدير',employee:'موظف'};
- ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),actorName:String(user.displayName||user.name||'حساب غير معروف'),actorRole:roleLabels[role]||'حساب غير معروف',actorAccountId:String(user.id||''),action,details,...meta});
+ const actorName=String(user.displayName||user.name||user.ownerName||'').trim();
+ const actorRole=roleLabels[role]||'حساب غير معروف';
+ ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),...meta,actorName:actorName||'بانتظار توثيق هوية المنفذ',actorRole,actorAccountId:String(user.id||''),actorStoreId:String(user.storeId||''),action,details});
  pruneAuditLedger30Days();persist();
 }
 function localStamp(iso=new Date().toISOString()){const d=new Date(iso);return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(d)}
@@ -909,7 +916,19 @@ function renderLiveWordBalance(){
  if(value)value.textContent=Math.floor(remaining).toLocaleString('en-US')+' حرف';
  if(status)status.textContent=remaining>0?'الرصيد المتاح للشركه — يتم الخصم حسب عدد حروف ردود LIVE DAGA.':'لا يوجد رصيد حروف متاح حاليًا. اطلب شحن الرصيد من مالك التطبيق.';
 }
-async function saveCompanyLayoutLabel(targetKey,displayName){const user=window.DAGA_AUTH_USER||{};if(!user.storeId||!window.DAGA_SESSION_TOKEN)throw new Error('جلسة الشركه غير متاحة. سجّل الدخول من جديد.');const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:user.storeId,targetKey,displayName}),cache:'no-store',credentials:'omit'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'تعذر حفظ الاسم للشركه');return data}
+async function saveCompanyLayoutLabel(targetKey,displayName){
+ const user=window.DAGA_AUTH_USER||{},storeId=String(user.storeId||'').trim(),token=String(window.DAGA_SESSION_TOKEN||'');
+ if(!storeId||!token)throw new Error('جلسة الشركه غير متاحة. سجّل الدخول من جديد.');
+ if(!/^[a-f0-9-]{36}$/i.test(storeId))throw new Error('معرّف الشركة غير صالح؛ لم يتم تغيير أي بيانات.');
+ const key=String(targetKey||'').trim(),label=String(displayName||'').trim();
+ if(!/^(column|entry):[A-Za-z0-9_-]{3,120}$/.test(key))throw new Error('معرّف البند غير صالح؛ لم يتم تغيير أي بيانات.');
+ if(!label||label.length>80)throw new Error('اكتب اسمًا صحيحًا لا يزيد عن 80 حرفًا.');
+ const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/layout-labels',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,'X-DAGA-Company-ID':storeId},body:JSON.stringify({storeId,targetKey:key,displayName:label}),cache:'no-store',credentials:'omit'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'تعذر حفظ اسم البند للشركة');
+ if(data.ok!==true||data.storeId!==storeId||data.targetKey!==key)throw new Error('السيرفر لم يؤكد حفظ اسم البند');
+ return data;
+}
 function editColumnName(i){const col=cols[i];if(!col)return;const current=col.adminLabel||col.name;open(`<h2>تعديل العمود</h2><label for="editColumnNameInput">اسم العمود</label><input id="editColumnNameInput" maxlength="60" value="${esc(current)}" placeholder="اكتب اسم العمود"><p class="small">هيتغير الاسم الظاهر للشركه، مع الاحتفاظ ببيانات العمود وحركاته.</p><div class="grid"><button class="primary" onclick="confirmEditColumnName(${i})">حفظ الاسم</button><button type="button" onclick="closeModal()">إلغاء</button></div>`)}
 async function confirmEditColumnName(i){const col=cols[i],input=document.getElementById("editColumnNameInput");if(!col||!input)return;const name=String(input.value||"").trim();if(!name)return alert("اسم العمود لا يمكن أن يكون فارغًا.");if(cols.some((c,j)=>j!==i&&String(c.adminLabel||c.name).trim()===name))return alert("اسم العمود مستخدم بالفعل؛ اختار اسمًا مختلفًا.");const old=col.adminLabel||col.name;if(old===name){closeModal();return;}const oldLabel=col.adminLabel;col.adminLabel=name;try{await saveDashboardColumnLayout();addLedger("تغيير اسم عمود",old+" ← "+name,{columnId:col.id,columnRole:col.role,oldName:old,newName:name});if(!persist())return;closeModal();render()}catch(error){col.adminLabel=oldLabel;alert(error.message||"تعذر حفظ اسم العمود");}}
 async function saveDashboardColumnLayout(){
