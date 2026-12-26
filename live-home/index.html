@@ -20,7 +20,7 @@ html,body{width:100%!important;max-width:none!important;min-height:100%!importan
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 18%,rgba(183,137,44,.16),transparent 30%),radial-gradient(circle at 50% 70%,rgba(183,137,44,.07),transparent 38%),#070706;color:var(--text);font-family:Arial,"Noto Sans Arabic",sans-serif}
 .app{max-width:820px;margin:auto;padding:20px 14px 28px;min-height:100vh}.brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:25px;font-weight:900;letter-spacing:2.5px;color:var(--gold2);direction:ltr}.brand-mark{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--gold2);border-radius:6px;font-size:15px;line-height:1;letter-spacing:-2px;transform:rotate(45deg);box-shadow:0 0 12px rgba(240,201,110,.16)}.brand-mark span{transform:rotate(-45deg)}.brand-ar{font-size:20px;font-weight:900;color:var(--gold2);text-align:center;margin-top:5px}.sub{font-size:13px;color:var(--muted);margin:3px 0 12px;text-align:center}.app-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 12px;max-width:820px}.app-nav a{display:inline-block;color:var(--text);text-decoration:none;border:1px solid #3a3529;border-radius:10px;padding:8px 11px;font-size:12px;background:#11100d}.app-nav a:hover{border-color:var(--gold2);color:var(--gold2)}
 .shell{border:1px solid #302e29;border-radius:25px;background:linear-gradient(180deg,#141413,#0c0c0b);box-shadow:0 25px 80px #000b;overflow:hidden}
-.header{height:68px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.header h1{margin:0;font-size:20px}.status{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#777}.live .dot{background:var(--green);box-shadow:0 0 15px #5fd38b}
+.header{height:68px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.header h1{margin:0;font-size:20px}.status{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:#777}.live.listening .dot{background:var(--green);box-shadow:0 0 15px #5fd38b}.live:not(.listening) .dot{background:#d2a653;box-shadow:0 0 10px rgba(210,166,83,.55)}.live.listening .avatar:before{animation:glow 1.8s ease-in-out infinite}
 .stage{padding:32px 20px 18px;display:flex;flex-direction:column;align-items:center}.avatar{width:min(78vw,500px);height:min(78vw,500px);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(212,166,83,.17),rgba(212,166,83,.06) 37%,rgba(0,0,0,.05) 62%,transparent 70%);box-shadow:0 0 70px rgba(205,157,59,.18),0 0 130px rgba(205,157,59,.08)}.avatar:before{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid var(--gold2);box-shadow:0 0 18px rgba(240,201,110,.85),0 0 45px rgba(210,166,83,.35);z-index:2}.avatar:after{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(240,201,110,.24);z-index:2}.avatar img{width:94%;height:94%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 20px 35px rgba(0,0,0,.55))}.live .avatar:before{animation:glow 1.8s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 25px rgba(240,201,110,1),0 0 70px rgba(210,166,83,.55)}}
 
 .name{font-size:18px;font-weight:800;margin-top:12px}.state{font-size:13px;color:var(--muted);margin-top:4px}.chat{padding:0 18px 15px}.bubble{border:1px solid #2a2925;background:#151514;border-radius:17px;padding:14px 16px;line-height:1.85;margin-top:9px}.me{background:#20190e;border-color:#4c3b1d}.who{font-size:11px;color:var(--muted);margin-bottom:4px}
@@ -138,9 +138,9 @@ shell.style.display='none';
 function requireLiveDaga(){if(liveDagaEligible)return true;status.textContent='LIVE DAGA غير متاح';state.textContent='لازم تسجّل دخول بحساب الشركه ويكون عندك رصيد حروف أكبر من صفر.';return false;}
 
 function toggleLive(){if(!live&&!requireLiveDaga())return;live=!live;shell.classList.toggle('live',live);start.classList.toggle('stop',live);start.textContent=live?'إنهاء Live':'ابدأ Live';
-if(live){muted=false;mic.textContent='🎙️';status.textContent='Live شغال';startListening()}else{stopListening();stopVoice();status.textContent='جاهز';state.textContent='اضغط «ابدأ Live» للتحدث'}}
+if(live){muted=false;mic.textContent='🎙️';status.textContent='جاري التوصيل';shell.classList.remove('listening');startListening()}else{stopListening();stopVoice();status.textContent='جاهز';state.textContent='اضغط «ابدأ Live» للتحدث'}}
 function toggleMicControl(){if(!requireLiveDaga())return;if(live){toggleMute();return}if(singleMode){singleMode=false;stopListening();status.textContent='جاهز';state.textContent='اتلغى تسجيل الأمر';mic.textContent='🎙️';return}singleMode=true;muted=false;mic.textContent='🎙️';status.textContent='تسجيل أمر واحد';state.textContent='اتكلم دلوقتي، والمايك هيقف بعد ما تخلص';startListening()}
-function toggleMute(){muted=!muted;mic.textContent=muted?'🔇':'🎙️';if(muted){stopListening();state.textContent='الميكروفون مكتوم'}else if(live)startListening()}
+function toggleMute(){muted=!muted;mic.textContent=muted?'🔇':'🎙️';if(muted){stopListening();status.textContent='مكتوم';state.textContent='الميكروفون مكتوم'}else if(live){status.textContent='جاري التوصيل';startListening()}}
 let micPermissionGranted=false,micPermissionPending=false;
 async function requestMicPermission(){
 if(micPermissionGranted)return true;
@@ -171,8 +171,15 @@ async function requestParentNativeSpeech(){
   let finished=false;
   const finish=value=>{if(finished)return;finished=true;window.removeEventListener('message',onReply);clearTimeout(timer);resolve(value)};
   const onReply=event=>{
-   if(event.origin!==window.location.origin||event.source!==parentWindow||!event.data||event.data.type!=='DAGA_NATIVE_SPEECH_RESULT'||event.data.id!==requestId)return;
-   finish(event.data);
+   if(event.origin!==window.location.origin||event.source!==parentWindow||!event.data||event.data.id!==requestId)return;
+   if(event.data.type==='DAGA_NATIVE_SPEECH_STATE'){
+    const listening=event.data.listening===true;
+    shell.classList.toggle('listening',listening);
+    if(listening&&live&&!muted){status.textContent='مباشر';state.textContent='أنا ضجه، سامعك دلوقتي…';}
+    else if(!listening&&live&&!muted){status.textContent='بيعالج كلامك';}
+    return;
+   }
+   if(event.data.type==='DAGA_NATIVE_SPEECH_RESULT')finish(event.data);
   };
   const timer=setTimeout(()=>finish({ok:false,error:'انتهت مهلة الاتصال بميكروفون التطبيق. اقفل LIVE وافتحه مرة تانية.'}),20000);
   window.addEventListener('message',onReply);
@@ -185,8 +192,9 @@ if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
 if(window.parent&&window.parent!==window){
  micPermissionPending=true;
- status.textContent='جاري توصيل ميكروفون التطبيق';
- state.textContent='جاري تفعيل الاستماع…';
+ status.textContent='جاري التوصيل';
+ shell.classList.remove('listening');
+ state.textContent='بجهز الميكروفون…';
  try{
   const parentResult=await requestParentNativeSpeech();
   if(parentResult?.ok&&Array.isArray(parentResult.matches)&&parentResult.matches.length){
@@ -261,13 +269,13 @@ if(!await requestMicPermission())return;
 if((!live&&!singleMode)||muted||rec||replying)return;
 rec=new SR();rec.lang='ar-EG';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
 let finalGot=false;
-rec.onstart=()=>state.textContent='أنا ضجه، سامعك دلوقتي…';
+rec.onstart=()=>{shell.classList.add('listening');status.textContent='مباشر';state.textContent='أنا ضجه، سامعك دلوقتي…'};
 rec.onresult=e=>{let finalText='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t;else interim+=t}you.textContent=finalText||interim||'—';if(finalText.trim()&&!finalGot){finalGot=true;handleUser(finalText.trim())}};
-rec.onerror=e=>{rec=null;const errors={'not-allowed':'اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.','service-not-allowed':'التعرف الصوتي غير متاح من المتصفح الحالي.','audio-capture':'مش قادر أوصل للميكروفون.','network':'في مشكلة اتصال أثناء التعرف على الكلام.'};state.textContent=errors[e.error]||('تعذّر تشغيل الميكروفون: '+(e.error||'خطأ غير معروف'));if(singleMode){singleMode=false;status.textContent='جاهز'}if(live&&!muted&&!replying&&e.error!=='not-allowed'&&e.error!=='service-not-allowed')setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},900)}
-rec.onend=()=>{rec=null;if(live&&!muted&&!replying&&!finalGot)setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},350);else if(singleMode&&!replying&&!finalGot){singleMode=false;status.textContent='جاهز';state.textContent='ملحقتش أسمع الأمر. اضغط المايك وجرب تاني'}};
+rec.onerror=e=>{rec=null;shell.classList.remove('listening');const errors={'not-allowed':'اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.','service-not-allowed':'التعرف الصوتي غير متاح من المتصفح الحالي.','audio-capture':'مش قادر أوصل للميكروفون.','network':'في مشكلة اتصال أثناء التعرف على الكلام.'};state.textContent=errors[e.error]||('تعذّر تشغيل الميكروفون: '+(e.error||'خطأ غير معروف'));if(singleMode){singleMode=false;status.textContent='جاهز'}if(live&&!muted&&!replying&&e.error!=='not-allowed'&&e.error!=='service-not-allowed')setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},900)}
+rec.onend=()=>{rec=null;shell.classList.remove('listening');if(live&&!muted&&!replying&&!finalGot)setTimeout(()=>{if(live&&!muted&&!replying&&!rec)startListening()},350);else if(singleMode&&!replying&&!finalGot){singleMode=false;status.textContent='جاهز';state.textContent='ملحقتش أسمع الأمر. اضغط المايك وجرب تاني'}};
 try{rec.start()}catch(e){rec=null;setTimeout(startListening,250)}
 }
-function stopListening(){const nativeSpeech=window.__dagaNativeSpeechRecognition;if(nativeSpeech){try{nativeSpeech.stop()}catch(e){}}if(rec){let r=rec;rec=null;try{r.onend=null;r.stop()}catch(e){}}}
+function stopListening(){shell.classList.remove('listening');const nativeSpeech=window.__dagaNativeSpeechRecognition;if(nativeSpeech){try{nativeSpeech.stop()}catch(e){}}if(rec){let r=rec;rec=null;try{r.onend=null;r.stop()}catch(e){}}}
 let liveOrderRequestSeq=0;
 const liveOrderWaiters=new Map();
 function requestDashboardOrder(text){
@@ -518,7 +526,7 @@ function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis
    const data=event.data;
    if(event.origin!==stagingOrigin||event.source!==(window.parent&&window.parent!==window?window.parent:window.opener)||!data||data.type!=='DAGA_AUTH'||typeof data.token!=='string'||data.token.length<20||data.token.length>4096||typeof data.companyId!=='string')return;
    try{sessionStorage.setItem('daga_account_session_v1',data.token);sessionStorage.setItem('daga_company_id_v1',data.companyId);}catch(_){state.textContent='تعذر حفظ جلسة الشركه على هذا المتصفح';state.style.color='var(--red)';return;}
-   state.textContent='تم استلام جلسة الشركه؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();
+   state.textContent='تم استلام جلسة الشركه؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();if(data.autoStartLive===true&&liveDagaEligible&&!live){toggleLive();}
   });
   window.addEventListener('load',()=>{try{const host=window.parent&&window.parent!==window?window.parent:window.opener;if(host)host.postMessage('DAGA_LIVE_READY',window.location.origin)}catch(_){}});
  }

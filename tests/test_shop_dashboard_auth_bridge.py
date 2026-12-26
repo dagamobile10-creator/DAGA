@@ -193,7 +193,7 @@ class ShopDashboardAuthBridgeTests(unittest.TestCase):
         dashboard = (ROOT / "shop-dashboard-v30.html").read_text(encoding="utf-8")
         live_route = ROOT / "live" / "index.html"
         self.assertTrue(live_route.is_file(), "GitHub Pages /live/ route must exist")
-        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?v=shared-mic-20261226', dashboard)
+        self.assertIn('https://dagamobile10-creator.github.io/DAGA/live-home/?v=live-autostart-20261226', dashboard)
         self.assertEqual(live_route.read_text(encoding="utf-8"), (ROOT / "live-voice.html").read_text(encoding="utf-8"))
         fresh_live_route = ROOT / "live-home" / "index.html"
         self.assertTrue(fresh_live_route.is_file(), "Fresh cache-busting LIVE route must exist")
