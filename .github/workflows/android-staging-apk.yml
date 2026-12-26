@@ -93,7 +93,7 @@ jobs:
               </intent>
           </queries>
           '''
-              s = s.replace('</manifest>', q + '\\n</manifest>')
+              s = s.replace('</manifest>', q + '\n</manifest>')
           p.write_text(s)
           PY
 
