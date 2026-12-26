@@ -79,7 +79,7 @@ export async function handleCompanyInvitations(request, env, url) {
     const revoke = path.match(/^\/api\/company\/invitations\/([0-9a-f-]{36})\/revoke$/i);
     if (revoke && request.method === "POST") return revokeInvitation(db, account, revoke[1]);
     if (/^\/api\/company\/invitations\/[0-9a-f-]{36}$/i.test(path) && request.method === "DELETE") {
-      return revokeInvitation(db, account, path.split("/").filter(Boolean).at(-1));
+      return deleteInvitation(db, account, path.split("/").filter(Boolean).at(-1));
     }
     return json(env, { error: "method_not_allowed" }, 405);
   } catch (_) {
@@ -515,6 +515,20 @@ async function revokeInvitation(db, account, invitationId) {
   if (Number(result?.meta?.changes || 0) !== 1) return json(null, { error: "invitation_not_pending" }, 409);
   await audit(db, account.id, "company_invitation_revoked", invitationId, { storeId: invite.store_id });
   return json(null, { ok: true });
+}
+
+async function deleteInvitation(db, account, invitationId) {
+  const invite = await db.prepare("SELECT id,store_id,intended_role,status,inviter_account_id FROM daga_store_invitations WHERE id=?").bind(invitationId).first();
+  if (!invite) return json(null, { error: "invitation_not_found" }, 404);
+  const store = await db.prepare("SELECT id,owner_account_id,status FROM daga_stores WHERE id=?").bind(invite.store_id).first();
+  const authority = store && store.status === "approved" ? await getAuthority(db, account, store) : null;
+  if (!authority || (authority.role === "manager" && (!authority.permissions.inviteEmployees || invite.intended_role !== "employee" || invite.inviter_account_id !== account.id))) {
+    return json(null, { error: "company_invitation_permission_denied" }, 403);
+  }
+  const result = await db.prepare("DELETE FROM daga_store_invitations WHERE id=? AND store_id=?").bind(invitationId, invite.store_id).run();
+  if (Number(result?.meta?.changes || 0) !== 1) return json(null, { error: "invitation_delete_conflict" }, 409);
+  await audit(db, account.id, "company_invitation_record_deleted", invitationId, { storeId: invite.store_id, previousStatus: invite.status });
+  return json(null, { ok: true, deleted: true });
 }
 
 async function getAuthority(db, account, store) {
