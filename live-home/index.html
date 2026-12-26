@@ -171,8 +171,13 @@ async function requestParentNativeSpeech(){
   let finished=false;
   const finish=value=>{if(finished)return;finished=true;window.removeEventListener('message',onReply);clearTimeout(timer);resolve(value)};
   const onReply=event=>{
-   if(event.origin!==window.location.origin||event.source!==parentWindow||!event.data||event.data.type!=='DAGA_NATIVE_SPEECH_RESULT'||event.data.id!==requestId)return;
-   finish(event.data);
+   if(event.origin!==window.location.origin||event.source!==parentWindow||!event.data||event.data.id!==requestId)return;
+   if(event.data.type==='DAGA_NATIVE_SPEECH_STATE'){
+    if(event.data.listening===true){status.textContent='مباشر';state.textContent='أنا ضجه، سامعك دلوقتي…';}
+    else if(event.data.listening===false&&live&&!muted){status.textContent='بيعالج كلامك';}
+    return;
+   }
+   if(event.data.type==='DAGA_NATIVE_SPEECH_RESULT')finish(event.data);
   };
   const timer=setTimeout(()=>finish({ok:false,error:'انتهت مهلة الاتصال بميكروفون التطبيق. اقفل LIVE وافتحه مرة تانية.'}),20000);
   window.addEventListener('message',onReply);
@@ -518,7 +523,7 @@ function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis
    const data=event.data;
    if(event.origin!==stagingOrigin||event.source!==(window.parent&&window.parent!==window?window.parent:window.opener)||!data||data.type!=='DAGA_AUTH'||typeof data.token!=='string'||data.token.length<20||data.token.length>4096||typeof data.companyId!=='string')return;
    try{sessionStorage.setItem('daga_account_session_v1',data.token);sessionStorage.setItem('daga_company_id_v1',data.companyId);}catch(_){state.textContent='تعذر حفظ جلسة الشركه على هذا المتصفح';state.style.color='var(--red)';return;}
-   state.textContent='تم استلام جلسة الشركه؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();
+   state.textContent='تم استلام جلسة الشركه؛ جاري التحقق…';state.style.color='var(--muted)';await refreshIdentity();if(data.autoStartLive===true&&liveDagaEligible&&!live){toggleLive();}
   });
   window.addEventListener('load',()=>{try{const host=window.parent&&window.parent!==window?window.parent:window.opener;if(host)host.postMessage('DAGA_LIVE_READY',window.location.origin)}catch(_){}});
  }
