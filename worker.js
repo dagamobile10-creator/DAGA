@@ -404,28 +404,41 @@ export default {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
-      if (!account || account.status !== "approved" || !["store_owner","manager","employee"].includes(account.role)) return json({ error: "company_session_required" }, 401);
-      const storeId = String(request.method === "GET" ? (url.searchParams.get("storeId") || request.headers.get("X-DAGA-Company-ID") || "") : ((await request.clone().json().catch(() => ({}))).storeId || request.headers.get("X-DAGA-Company-ID") || "")).trim();
-      if (!/^[a-f0-9-]{36}$/i.test(storeId) || storeId !== String(account.store_id || "")) return json({ error: "company_store_mismatch" }, 403);
-      const store = await db.prepare("SELECT id,owner_account_id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL AND status='approved'").bind(storeId).first();
+      const owner = await authenticatedOwner(request, db);
+      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+      let body = null;
+      if (request.method === "PUT") {
+        const parsed = await readBoundedJson(request, 20000);
+        if (!parsed.ok) return json({ error: parsed.error }, parsed.status);
+        body = parsed.value || {};
+      }
+      const storeId = String((request.method === "GET" ? url.searchParams.get("storeId") : body.storeId) || request.headers.get("X-DAGA-Company-ID") || "").trim();
+      if (!/^[a-f0-9-]{36}$/i.test(storeId)) return json({ error: "company_store_mismatch" }, 403);
+      let store = null, actorId = "";
+      if (owner) {
+        if (!ownerPreviewStoreId || ownerPreviewStoreId !== storeId) return json({ error: "owner_preview_company_required" }, 403);
+        store = await db.prepare("SELECT id,owner_account_id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(storeId).first();
+        actorId = owner.id;
+      } else {
+        if (!account || account.status !== "approved" || !["store_owner","manager","employee"].includes(account.role) || storeId !== String(account.store_id || "")) return json({ error: "company_session_required" }, 401);
+        store = await db.prepare("SELECT id,owner_account_id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL AND status='approved'").bind(storeId).first();
+        actorId = account.id;
+      }
       if (!store) return json({ error: "company_not_found" }, 404);
       if (request.method === "GET") {
         const rows = await db.prepare("SELECT target_key,display_name FROM daga_store_layout_labels WHERE store_id=? ORDER BY target_key").bind(storeId).all();
-        return json({ ok: true, storeId, labels: Object.fromEntries((rows.results || []).map(row => [row.target_key, row.display_name])) });
+        return json({ ok: true, storeId, labels: Object.fromEntries((rows.results || []).map(row => [row.target_key, row.display_name])), ownerPreview: Boolean(owner) });
       }
-      if (account.role !== "store_owner" || store.owner_account_id !== account.id) return json({ error: "company_owner_required" }, 403);
-      const body = await request.json().catch(() => null);
-      if (!body) return json({ error: "invalid_json" }, 400);
+      if (!owner && (account.role !== "store_owner" || store.owner_account_id !== account.id)) return json({ error: "company_owner_required" }, 403);
       const targetKey = String(body.targetKey || "").trim();
       const displayName = String(body.displayName || "").trim().slice(0, 80);
       if (!/^(column|entry):[A-Za-z0-9_-]{3,120}$/.test(targetKey)) return json({ error: "invalid_layout_label_target" }, 400);
       if (!displayName) return json({ error: "empty_layout_label" }, 400);
       const now = new Date().toISOString();
-      await db.prepare("INSERT INTO daga_store_layout_labels (id,store_id,target_key,display_name,updated_by,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(store_id,target_key) DO UPDATE SET display_name=excluded.display_name,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(crypto.randomUUID(), storeId, targetKey, displayName, account.id, now).run();
-      await db.prepare("INSERT INTO daga_audit_log (id,actor_account_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), account.id, "company_layout_label_updated", "daga_store_layout_labels", storeId, JSON.stringify({ targetKey, displayName }), now).run();
-      return json({ ok: true, storeId, targetKey, displayName, updatedAt: now });
+      await db.prepare("INSERT INTO daga_store_layout_labels (id,store_id,target_key,display_name,updated_by,updated_at) VALUES (?,?,?,?,?,?) ON CONFLICT(store_id,target_key) DO UPDATE SET display_name=excluded.display_name,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(crypto.randomUUID(), storeId, targetKey, displayName, actorId, now).run();
+      await db.prepare("INSERT INTO daga_audit_log (id,actor_account_id,action,target_type,target_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)").bind(crypto.randomUUID(), actorId, "company_layout_label_updated", "daga_store_layout_labels", storeId, JSON.stringify({ targetKey, displayName, ownerPreview: Boolean(owner) }), now).run();
+      return json({ ok: true, storeId, targetKey, displayName, updatedAt: now, ownerPreview: Boolean(owner) });
     }
-
     if (url.pathname === "/api/company/dashboard-data" && (request.method === "GET" || request.method === "PUT")) {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
