@@ -812,6 +812,7 @@ async function loadServerDashboardData(storeId,token){
  }
  serverDashboardLastSnapshot=JSON.stringify({cols,ledger,closedDays});
  serverDashboardReady=true;
+ if(pruneAuditLedger30Days())persist();
 }
 function persist(){
  const snapshot={cols,ledger,closedDays};
@@ -871,7 +872,19 @@ function migrateLegacyDailyAccounting(){
  withdrawals.forEach(x=>x.entry[2]={...(x.entry[2]||{}),moneyPosted:true});
  if(delta!==0||pending.length||withdrawals.length){addLedger('ترحيل أرصدة يومية قديمة',`تم ترحيل الأرصدة اليومية المفتوحة عند تحديث النظام: كاش وإكسسوار ${fmt(pending.reduce((a,x)=>a+x.amount,0))} جنيه، وسحوبات مرتبطة ${fmt(withdrawals.reduce((a,x)=>a+x.amount,0))} جنيه؛ الصافي ${delta>0?'+':''}${fmt(delta)} جنيه إلى الفلوس الأساسية.`,{column:'ترحيل يومي',moneyDelta:delta});}else persist();
 }
-function addLedger(action,details,meta={}){ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),action,details,...meta});ledger=ledger.slice(0,2000);persist()}
+function pruneAuditLedger30Days(){
+ const cutoff=Date.now()-30*24*60*60*1000;
+ const before=ledger.length;
+ ledger=ledger.filter(item=>{const at=Date.parse(item&&item.at||'');return Number.isFinite(at)&&at>=cutoff;});
+ return ledger.length!==before;
+}
+function addLedger(action,details,meta={}){
+ const user=window.DAGA_AUTH_USER||window.dagaAuthenticatedUser||{};
+ const role=String(user.role||'').toLowerCase();
+ const roleLabels={store_owner:'مالك الشركة',owner:'مالك الشركة',manager:'مدير',employee:'موظف'};
+ ledger.unshift({id:Date.now()+Math.random(),at:new Date().toISOString(),actorName:String(user.displayName||user.name||'حساب غير معروف'),actorRole:roleLabels[role]||'حساب غير معروف',actorAccountId:String(user.id||''),action,details,...meta});
+ pruneAuditLedger30Days();persist();
+}
 function localStamp(iso=new Date().toISOString()){const d=new Date(iso);return new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(d)}
 let longPressTimer=null,longPressFired=false;
 function attachEntryGestures(el,ci,ei){
@@ -2746,7 +2759,22 @@ async function saveTeamMemberPermissions(memberId){
 }
 function openTeamInvites(){showTeam()}
 function showSettings(){open(`<h2>الإعدادات</h2><p class="small">إعدادات نموذج الداشبورد الحالي.</p><button onclick="exportBackup()">تصدير نسخة احتياطية JSON</button><button onclick="importBackupPrompt()">استيراد نسخة احتياطية JSON</button><button onclick="showSupport()">الدعم والمساعدة</button><p class="small">التخزين حاليًا على هذا المتصفح فقط، وليس إنتاجيًا أو متزامنًا بين الأجهزة.</p>`)}
-function showReports(){open('<h2>التقارير وسجل الحركات</h2><p class="small">آخر الحركات المسجلة في هذه النسخة المحلية.</p>'+(ledger.length?ledger.slice(0,100).map(x=>`<div class="entry"><div><b>${esc(x.action)}</b><span class="sub">${esc(new Date(x.at).toLocaleString('ar-EG'))}</span><span class="sub">${esc(x.details)}</span></div></div>`).join(''):'<p class="small">لا توجد حركات مسجلة حتى الآن.</p>')+'<button onclick="closeModal()">رجوع</button>')}
+function showReports(){
+ pruneAuditLedger30Days();
+ const rows=ledger.slice(0,100).map(x=>{const role=x.actorRole||'غير مسجل في السجلات القديمة';const name=x.actorName||'منفذ غير مسجل في السجلات القديمة';return '<div class="entry"><div><b>'+esc(x.action)+'</b><span class="sub">المنفذ: '+esc(name)+' — '+esc(role)+'</span><span class="sub">'+esc(localStamp(x.at))+'</span><span class="sub">'+esc(x.details)+'</span></div></div>';}).join('');
+ const clearButton=isShopOwner()?'<button class="danger" onclick="clearCompanyAuditLedger()">مسح سجل الحركات بالكامل</button>':'';
+ open('<h2>التقارير وسجل الحركات</h2><p class="small">كل حركة موضح فيها اسم المنفذ وصفته ووقت التنفيذ. يتم الاحتفاظ بآخر 30 يومًا.</p>'+(rows||'<p class="small">لا توجد حركات مسجلة خلال آخر 30 يومًا.</p>')+clearButton+'<button onclick="closeModal()">رجوع</button>');
+}
+async function clearCompanyAuditLedger(){
+ if(!isShopOwner())return alert('مسح السجل متاح لمالك الشركة فقط.');
+ if(!confirm('تأكيد مسح سجل الحركات بالكامل؟ سيتم حذف سجل المراجعة فقط، ولن تتغير الأرصدة أو البنود أو تسويات الأيام.'))return;
+ const user=window.DAGA_AUTH_USER||{};
+ const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/audit-ledger',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':String(user.storeId||'')},body:JSON.stringify({storeId:user.storeId}),cache:'no-store',credentials:'omit'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'تعذر مسح سجل الحركات');
+ ledger=[];persist();showReports();
+ alert('تم مسح '+Number(data.removedCount||0)+' حركة. الأرصدة والتسويات لم تتغير.');
+}
 function showSupport(){open(`<h2>الدعم والمساعدة</h2><p class="small">اختار الطريقة المناسبة. التواصل المباشر يفتح واتساب، أما البلاغ فيتجهّز كتقرير محلي في هذه النسخة.</p><button class="primary" onclick="contactSupportWhatsApp()">🟢 تواصل مع الدعم عبر واتساب</button><button onclick="supportGuide()">دليل استخدام اللوحة</button><button onclick="supportProblem()">الإبلاغ عن مشكلة</button><button onclick="exportHelpReport()">تصدير تقرير للمساعدة</button><button onclick="closeModal()">إغلاق</button>`)}
 async function contactSupportWhatsApp(){
  const user=window.DAGA_AUTH_USER||{};
