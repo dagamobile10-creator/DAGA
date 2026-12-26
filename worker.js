@@ -1015,6 +1015,18 @@ export default {
       }
       return new Response(response.body, { headers: cors({ allowedOrigins: env.DAGA_ALLOWED_ORIGINS || "", "Content-Type": response.headers.get("content-type") || "audio/mpeg", "Cache-Control": "no-store" }) });
     } catch (_) { return json({ error: "tts_request_failed" }, 500); }
+  },
+  async scheduled(controller, env, ctx) {
+    const db = env.DAGA_APP_DB;
+    if (!db) return;
+    const now = new Date().toISOString();
+    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const jobs = [
+      db.prepare("DELETE FROM daga_store_invitations WHERE julianday(created_at)<julianday(?) AND (status<>'pending' OR julianday(expires_at)<=julianday(?))").bind(cutoff, now).run(),
+      db.prepare("DELETE FROM daga_audit_log WHERE julianday(created_at)<julianday(?)").bind(cutoff).run()
+    ];
+    try { jobs.push(db.prepare("DELETE FROM daga_program_staff_audit_log WHERE julianday(created_at)<julianday(?)").bind(cutoff).run()); } catch (_) {}
+    await Promise.allSettled(jobs);
   }
 };
 

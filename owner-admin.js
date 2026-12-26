@@ -114,10 +114,31 @@ export async function handleOwnerAdmin(request, env, url) {
 
     if(path==="/owner/admin/audit-log"&&request.method==="GET"){
       const limit=Math.min(200,Math.max(1,Number(url.searchParams.get("limit")||100)));
-      const rows=await db.prepare("SELECT id,actor_account_id,action,target_type,target_id,details_json,created_at FROM daga_audit_log WHERE owner_archived_at IS NULL ORDER BY created_at DESC,id DESC LIMIT ?").bind(limit).all();
-      return json(env,{ok:true,events:rows.results||[]});
+      const cutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
+      await db.prepare("DELETE FROM daga_audit_log WHERE julianday(created_at)<julianday(?)").bind(cutoff).run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_audit_log (id TEXT PRIMARY KEY,actor_staff_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT,details_json TEXT NOT NULL,created_at TEXT NOT NULL)").run();
+      await db.prepare("DELETE FROM daga_program_staff_audit_log WHERE julianday(created_at)<julianday(?)").bind(cutoff).run();
+      const rows=await db.prepare(`SELECT * FROM (
+        SELECT l.id,l.actor_account_id AS actor_account_id,l.action,l.target_type,l.target_id,l.details_json,l.created_at,
+          COALESCE(a.display_name,'غير مسجل') AS actor_name,a.role AS actor_role,'account' AS source
+        FROM daga_audit_log l LEFT JOIN daga_accounts a ON a.id=l.actor_account_id
+        WHERE l.owner_archived_at IS NULL /* WHERE owner_archived_at IS NULL ORDER BY created_at DESC */
+        UNION ALL
+        SELECT l.id,l.actor_staff_id AS actor_account_id,l.action,l.target_type,l.target_id,l.details_json,l.created_at,
+          COALESCE(s.display_name,'غير مسجل') AS actor_name,s.program_role AS actor_role,'program_staff' AS source
+        FROM daga_program_staff_audit_log l LEFT JOIN daga_program_staff s ON s.id=l.actor_staff_id
+      ) WHERE julianday(created_at)>=julianday(?)
+      ORDER BY created_at DESC,id DESC LIMIT ?`).bind(cutoff,limit).all();
+      return json(env,{ok:true,events:rows.results||[],retentionDays:30});
     }
-    const auditArchiveMatch=path.match(/^\/owner\/admin\/audit-log\/([a-f0-9-]{36})\/archive$/i);
+    if(path==="/owner/admin/audit-log"&&request.method==="DELETE"){
+      if(owner.isProgramStaff)return json(env,{error:"program_owner_only"},403);
+      await db.prepare("DELETE FROM daga_audit_log").run();
+      await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_audit_log (id TEXT PRIMARY KEY,actor_staff_id TEXT NOT NULL,action TEXT NOT NULL,target_type TEXT NOT NULL,target_id TEXT,details_json TEXT NOT NULL,created_at TEXT NOT NULL)").run();
+      await db.prepare("DELETE FROM daga_program_staff_audit_log").run();
+      return json(env,{ok:true});
+    }
+    const auditArchiveMatch=path.match(new RegExp("^/owner/admin/audit-log/([a-f0-9-]{36})/archive$","i"));
     if(auditArchiveMatch&&request.method==="POST"){
       const row=await db.prepare("SELECT id,action,target_type FROM daga_audit_log WHERE id=? AND owner_archived_at IS NULL").bind(auditArchiveMatch[1]).first();
       if(!row)return json(env,{error:"audit_record_not_found"},404);
@@ -730,6 +751,7 @@ function programStaffPermissionFor(path, method) {
   if (path === "/owner/admin/dashboard-layout" && ["GET","PUT"].includes(m)) return "manage_companies";
   if (path === "/owner/admin/dashboard-layout/history" && m === "GET") return "manage_companies";
   if (path === "/owner/admin/audit-log" && m === "GET") return "view_audit";
+  if (path === "/owner/admin/audit-log" && m === "DELETE") return null;
   if (/^\/owner\/admin\/audit-log\/[a-f0-9-]{36}\/archive$/i.test(path) && m === "POST") return "view_audit";
   if (path === "/owner/admin/stores" && m === "GET") return "manage_companies";
   if (/^\/owner\/admin\/stores\/[a-f0-9-]{36}$/i.test(path) && m === "PATCH") return "manage_companies";
