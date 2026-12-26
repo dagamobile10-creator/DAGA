@@ -85,6 +85,15 @@ jobs:
               if line not in s:
                   s = s[:i+1] + '\n' + line + s[i+1:]
                   i += len(line) + 1
+          if '<queries>' not in s:
+              q = '''
+          <queries>
+              <intent>
+                  <action android:name="android.speech.RecognitionService" />
+              </intent>
+          </queries>
+          '''
+              s = s.replace('</manifest>', q + '\\n</manifest>')
           p.write_text(s)
           PY
 
