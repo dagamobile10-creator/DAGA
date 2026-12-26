@@ -430,7 +430,19 @@ export default {
       const db = env.DAGA_APP_DB;
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
-      const previewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || request.headers.get("X-DAGA-Company-ID") || url.searchParams.get("storeId") || "").trim();
+      const owner = await authenticatedOwner(request, db);
+      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+      const previewStoreId = String(ownerPreviewStoreId || request.headers.get("X-DAGA-Company-ID") || url.searchParams.get("storeId") || "").trim();
+      if (owner) {
+        // Application-owner preview is scoped to one selected company and read-only for accounting data.
+        if (request.method !== "GET" || !ownerPreviewStoreId) return json({ error: "owner_preview_read_only" }, 403);
+        const previewStore = await db.prepare("SELECT id FROM daga_stores WHERE id=? AND owner_list_removed_at IS NULL").bind(ownerPreviewStoreId).first();
+        if (!previewStore) return json({ error: "company_not_found" }, 404);
+        const row = await db.prepare("SELECT snapshot_json,version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(previewStore.id).first();
+        if (!row) return json({ ok: true, storeId: previewStore.id, snapshot: null, version: 0, updatedAt: null, ownerPreview: true });
+        let snapshot; try { snapshot = JSON.parse(row.snapshot_json); } catch (_) { return json({ error: "stored_dashboard_data_invalid" }, 500); }
+        return json({ ok: true, storeId: previewStore.id, snapshot, version: Number(row.version || 0), updatedAt: row.updated_at || null, ownerPreview: true });
+      }
       if (account && account.status === "approved" && ["store_owner","manager","employee"].includes(account.role)) {
         // Normal company sessions continue through the existing membership checks below.
       } else {
