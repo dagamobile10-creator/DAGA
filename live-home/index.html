@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script type="importmap">{"imports":{"@capacitor/core":"https://esm.sh/@capacitor/core@7.4.3"}}</script>
+
 <meta charset="utf-8"><meta name="theme-color" content="#070706"><link rel="manifest" href="/daga.webmanifest"><link rel="icon" type="image/svg+xml" href="/daga-icon.svg"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="/DAGA/assets/daga-home-identity.css?v=login-hero-exact-20261222">
 <title>ضجه — Live Voice</title>
@@ -165,9 +167,21 @@ return false;
 async function startListening(){
 if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
-const nativeSpeech=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.registerPlugin
- ? (window.__dagaNativeSpeechRecognition||(window.__dagaNativeSpeechRecognition=window.Capacitor.registerPlugin('SpeechRecognition')))
- : null;
+let nativeSpeech=null;
+if(window.Capacitor?.isNativePlatform?.()){
+ try{
+  if(!window.__dagaNativeSpeechRecognition){
+   const speechModule=await import('https://esm.sh/@capacitor-community/speech-recognition@7.0.1?external=@capacitor/core');
+   window.__dagaNativeSpeechRecognition=speechModule.SpeechRecognition;
+  }
+  nativeSpeech=window.__dagaNativeSpeechRecognition;
+ }catch(loadError){
+  console.error('DAGA native speech module load failed',loadError);
+  status.textContent='تعذر تحميل محرك الصوت داخل التطبيق';
+  state.textContent='تأكد من اتصال الإنترنت ثم أعد فتح ضجّه. تفاصيل: '+String(loadError?.message||loadError);
+  return;
+ }
+}
 if(nativeSpeech){
  try{
   const permission=await nativeSpeech.requestPermissions();

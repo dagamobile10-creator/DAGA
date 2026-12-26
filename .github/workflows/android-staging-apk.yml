@@ -7,6 +7,7 @@ on:
       - release/v31-staging-android-candidate
       - fix/android-apk-branding-and-native-mic
       - fix/android-native-command-mic
+      - fix/load-capacitor-speech-plugin-module
       - release/v33-android-main-entry
     paths:
       - "package.json"
