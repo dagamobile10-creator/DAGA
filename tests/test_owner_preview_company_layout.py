@@ -22,5 +22,25 @@ class OwnerPreviewCompanyLayoutTests(unittest.TestCase):
         self.assertIn('company_membership_required', route)
 
 
+    def test_program_owner_can_read_selected_company_accounting_snapshot_in_read_only_preview(self):
+        worker = (ROOT / "worker.js").read_text(encoding="utf-8")
+        route = worker[worker.index('if (url.pathname === "/api/company/dashboard-data"'):]
+        route = route[:route.index('if (url.pathname === "/api/company/dashboard-layout" && request.method === "PUT")')]
+        self.assertIn("const owner = await authenticatedOwner(request, db)", route)
+        self.assertIn("if (owner)", route)
+        self.assertIn('request.method !== "GET" || !ownerPreviewStoreId', route)
+        self.assertIn("owner_preview_read_only", route)
+        self.assertIn("ownerPreview: true", route)
+        self.assertIn("X-DAGA-Owner-Preview", route)
+
+    def test_program_owner_can_read_and_update_labels_only_for_selected_preview_company(self):
+        worker = (ROOT / "worker.js").read_text(encoding="utf-8")
+        route = worker[worker.index('if (url.pathname === "/api/company/layout-labels"'):]
+        route = route[:route.index('if (url.pathname === "/api/company/dashboard-data"')]
+        self.assertIn("const owner = await authenticatedOwner(request, db)", route)
+        self.assertIn("ownerPreviewStoreId !== storeId", route)
+        self.assertIn("if (!owner && (account.role !== " + chr(34) + "store_owner" + chr(34), route)
+        self.assertIn("actorId = owner.id", route)
+        self.assertIn("company_layout_label_updated", route)
 if __name__ == "__main__":
     unittest.main()
