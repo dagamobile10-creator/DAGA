@@ -442,10 +442,19 @@ export default {
       const snapshot = body.snapshot;
       if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) || !Array.isArray(snapshot.cols) || snapshot.cols.length < 2 || snapshot.cols.length > 30 || !Array.isArray(snapshot.ledger) || !Array.isArray(snapshot.closedDays)) return json({ error: "invalid_dashboard_snapshot" }, 400);
       const retentionCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-      snapshot.ledger = snapshot.ledger.filter(item => { const at = Date.parse(item?.at || ""); return Number.isFinite(at) && at >= retentionCutoff; });
+      const now = new Date().toISOString();
+      const existingDashboard = await db.prepare("SELECT snapshot_json FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
+      let existingLedgerIds = new Set();
+      if (existingDashboard?.snapshot_json) {
+        try { const previous = JSON.parse(existingDashboard.snapshot_json); existingLedgerIds = new Set((Array.isArray(previous.ledger) ? previous.ledger : []).map(item => String(item?.id ?? ""))); } catch (_) {}
+      }
+      const roleLabels = { store_owner: "مالك الشركة", manager: "مدير", employee: "موظف" };
+      snapshot.ledger = snapshot.ledger.filter(item => { const at = Date.parse(item?.at || ""); return Number.isFinite(at) && at >= retentionCutoff; }).map(item => {
+        if (!existingDashboard || existingLedgerIds.has(String(item?.id ?? ""))) return item;
+        return { ...item, actorName: String(account.display_name || "حساب الشركة"), actorRole: roleLabels[account.role] || "حساب معتمد", actorAccountId: account.id, at: now };
+      });
       const serialized = JSON.stringify(snapshot);
       if (serialized.length > 1400000 || snapshot.ledger.length > 20000 || snapshot.closedDays.length > 5000) return json({ error: "dashboard_snapshot_too_large" }, 413);
-      const now = new Date().toISOString();
       await db.prepare("INSERT INTO daga_company_dashboard_data (store_id,snapshot_json,version,updated_by,updated_at) VALUES (?,?,1,?,?) ON CONFLICT(store_id) DO UPDATE SET snapshot_json=excluded.snapshot_json,version=daga_company_dashboard_data.version+1,updated_by=excluded.updated_by,updated_at=excluded.updated_at")
         .bind(store.id, serialized, account.id, now).run();
       const saved = await db.prepare("SELECT version,updated_at FROM daga_company_dashboard_data WHERE store_id=?").bind(store.id).first();
