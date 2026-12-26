@@ -97,7 +97,7 @@ jobs:
           const path = require('path');
           (async () => {
             const entryHtml = fs.readFileSync('entry/index.html', 'utf8');
-            const posterMatch = entryHtml.match(/src="data:image[.]webp;base64,([^"]+)"/);
+            const posterMatch = entryHtml.match(new RegExp('src="data:image/webp;base64,([^"]+)"'));
             if (!posterMatch) throw new Error('The approved DAGA entry poster was not found.');
             const poster = Buffer.from(posterMatch[1], 'base64');
             const posterMeta = await sharp(poster).metadata();
