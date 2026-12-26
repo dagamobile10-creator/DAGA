@@ -113,12 +113,19 @@ jobs:
             for (const [folder, size] of Object.entries(legacySizes)) {
               const dir = path.join('android/app/src/main/res', folder);
               fs.mkdirSync(dir, { recursive: true });
-              const legacyLogo = await sharp(logo).resize(Math.round(size * 0.78), Math.round(size * 0.78), { fit: 'inside' }).png().toBuffer();
-              await sharp({ create: { width:size, height:size, channels:4, background:'#050403' } }).composite([{ input:legacyLogo, gravity:'centre' }]).png().toFile(path.join(dir, 'ic_launcher.png'));
-              await sharp({ create: { width:size, height:size, channels:4, background:'#050403' } }).composite([{ input:legacyLogo, gravity:'centre' }]).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              const legacyLogoWidth = Math.round(size * 0.76);
+              const legacyLogo = await sharp(logo).resize(legacyLogoWidth, legacyLogoWidth, { fit: 'inside' }).png().toBuffer();
+              const legacyMeta = await sharp(legacyLogo).metadata();
+              const legacyTop = Math.round(size * 0.10);
+              const legacyLeft = Math.round((size - legacyMeta.width) / 2);
+              await sharp({ create: { width:size, height:size, channels:4, background:'#050403' } }).composite([{ input:legacyLogo, left:legacyLeft, top:legacyTop }]).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp({ create: { width:size, height:size, channels:4, background:'#050403' } }).composite([{ input:legacyLogo, left:legacyLeft, top:legacyTop }]).png().toFile(path.join(dir, 'ic_launcher_round.png'));
               const adaptiveSize = adaptiveSizes[folder];
-              const adaptiveLogo = await sharp(logo).resize(Math.round(adaptiveSize * 0.78), Math.round(adaptiveSize * 0.78), { fit: 'inside' }).png().toBuffer();
-              await sharp({ create: { width:adaptiveSize, height:adaptiveSize, channels:4, background:'#050403' } }).composite([{ input:adaptiveLogo, gravity:'centre' }]).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+              const adaptiveLogo = await sharp(logo).resize(Math.round(adaptiveSize * 0.62), Math.round(adaptiveSize * 0.62), { fit: 'inside' }).png().toBuffer();
+              const adaptiveMeta = await sharp(adaptiveLogo).metadata();
+              const adaptiveTop = Math.round(adaptiveSize * 0.17);
+              const adaptiveLeft = Math.round((adaptiveSize - adaptiveMeta.width) / 2);
+              await sharp({ create: { width:adaptiveSize, height:adaptiveSize, channels:4, background:'#050403' } }).composite([{ input:adaptiveLogo, left:adaptiveLeft, top:adaptiveTop }]).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
             }
             const anydpi = 'android/app/src/main/res/mipmap-anydpi-v26';
             fs.mkdirSync(anydpi, { recursive: true });
