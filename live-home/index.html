@@ -107,6 +107,7 @@ html body .auth-shell.live-homepage-identity>#live-signin-hero{
  html body .auth-shell.live-homepage-identity>#live-signin-hero{height:78vw!important;max-height:340px!important;background-size:112% auto!important;background-position:62% -32px!important}
 }
 </style>
+<script id="daga-native-safe-area-fix">(()=>{try{if(window.Capacitor?.isNativePlatform?.()){document.documentElement.classList.add('daga-native-app');document.documentElement.style.setProperty('--daga-native-top-inset','28px')}}catch(e){}})();</script><style id="daga-native-safe-area-fix">html.daga-native-app{--daga-native-top-inset:28px}html.daga-native-app body .app{padding-top:28px!important;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;min-height:calc(100svh - 28px)!important}</style>
 </head>
 <body data-daga-no-global-nav="true"><style id="daga-embedded-live-cleanup">html,body{margin:0!important}#daga-global-navigation{display:none!important}</style><style id="daga-live-header-left-fix">#dagaAuthHeader{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;direction:ltr!important;align-items:start!important;column-gap:8px!important;width:100%!important}#dagaAuthHeader .daga-status-stack{grid-column:1!important;justify-self:start!important;align-self:start!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:max-content!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;direction:ltr!important;text-align:left!important}#dagaAuthHeader #dagaAuthState,#dagaAuthHeader #dagaLetterBalance{display:block!important;position:static!important;float:none!important;justify-self:start!important;align-self:flex-start!important;width:max-content!important;max-width:100%!important;margin-left:0!important;margin-right:auto!important;padding:0!important;direction:ltr!important;text-align:left!important;unicode-bidi:normal!important}#dagaAuthHeader #dagaAuthState{color:var(--muted)!important}#dagaAuthHeader #dagaLetterBalance{display:none;color:#80c99a!important;font-size:12px!important;font-weight:600!important}#dagaAuthHeader #dagaAuthHeading{grid-column:2!important;justify-self:end!important;align-self:start!important;direction:rtl!important;text-align:right!important;color:var(--gold2)!important;margin:0!important}</style>
 <div id="dagaAuthPanel" style="margin:0 auto 12px;max-width:820px;padding:12px 16px;border:1px solid #3b3427;border-radius:14px;background:#12110e;color:#eee;font-size:13px">
@@ -167,6 +168,7 @@ if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
 const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge);
 const nativeSpeech=nativeCapacitor?(window.Capacitor?.Plugins?.SpeechRecognition||null):null;
+if(nativeSpeech)window.__dagaNativeSpeechRecognition=nativeSpeech;
 if(nativeCapacitor&&!nativeSpeech){
  status.textContent='محرك الميكروفون الأصلي غير متصل';
  state.textContent='تطبيق ضجّه لم يتعرف على إضافة الصوت. أغلق التطبيق وافتح النسخة المحدّثة.';
@@ -188,7 +190,7 @@ if(nativeSpeech){
   }
   status.textContent=live?'LIVE DAGA يستمع':'تسجيل أمر واحد';
   state.textContent='اتكلم دلوقتي…';
-  const result=await nativeSpeech.start({language:'ar-EG',maxResults:1,popup:true,partialResults:false});
+  const result=await nativeSpeech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:false});
   const finalText=String(result?.matches?.[0]||'').trim();
   if(finalText){
    you.textContent=finalText;
