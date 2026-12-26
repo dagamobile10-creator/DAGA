@@ -7,12 +7,17 @@ on:
       - release/v31-staging-android-candidate
       - fix/android-apk-branding-and-native-mic
       - fix/android-native-command-mic
+      - fix/load-capacitor-speech-plugin-module
+      - main
       - release/v33-android-main-entry
     paths:
       - "package.json"
       - "capacitor.config.ts"
       - "www/**"
       - "shop-dashboard-v30.html"
+      - "live-home/index.html"
+      - "entry/index.html"
+      - "assets/daga-gold-logo.webp"
       - ".github/workflows/android-staging-apk.yml"
 
 permissions:
@@ -90,17 +95,16 @@ jobs:
           const sharp = require('sharp');
           const fs = require('fs');
           const path = require('path');
-          let svg = fs.readFileSync('daga-icon.svg', 'utf8');
-          const foreground = svg.replace(/<rect[^>]*>/g, '');
+          const logo = fs.readFileSync('assets/daga-gold-logo.webp');
           const legacySizes = { 'mipmap-mdpi':48, 'mipmap-hdpi':72, 'mipmap-xhdpi':96, 'mipmap-xxhdpi':144, 'mipmap-xxxhdpi':192 };
           const adaptiveSizes = { 'mipmap-mdpi':108, 'mipmap-hdpi':162, 'mipmap-xhdpi':216, 'mipmap-xxhdpi':324, 'mipmap-xxxhdpi':432 };
           (async () => {
             for (const [folder, size] of Object.entries(legacySizes)) {
               const dir = path.join('android/app/src/main/res', folder);
               fs.mkdirSync(dir, { recursive: true });
-              await sharp(Buffer.from(svg)).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher.png'));
-              await sharp(Buffer.from(svg)).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
-              await sharp(Buffer.from(foreground)).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
+              await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher.png'));
+              await sharp(logo).resize(size, size, { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_round.png'));
+              await sharp(logo).resize(adaptiveSizes[folder], adaptiveSizes[folder], { fit: 'contain' }).png().toFile(path.join(dir, 'ic_launcher_foreground.png'));
             }
             const anydpi = 'android/app/src/main/res/mipmap-anydpi-v26';
             fs.mkdirSync(anydpi, { recursive: true });

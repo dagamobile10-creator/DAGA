@@ -165,9 +165,13 @@ return false;
 async function startListening(){
 if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
-const nativeSpeech=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.registerPlugin
- ? (window.__dagaNativeSpeechRecognition||(window.__dagaNativeSpeechRecognition=window.Capacitor.registerPlugin('SpeechRecognition')))
- : null;
+const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge);
+const nativeSpeech=nativeCapacitor?(window.Capacitor?.Plugins?.SpeechRecognition||null):null;
+if(nativeCapacitor&&!nativeSpeech){
+ status.textContent='محرك الميكروفون الأصلي غير متصل';
+ state.textContent='تطبيق ضجّه لم يتعرف على إضافة الصوت. أغلق التطبيق وافتح النسخة المحدّثة.';
+ return;
+}
 if(nativeSpeech){
  try{
   const permission=await nativeSpeech.requestPermissions();
