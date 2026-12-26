@@ -163,9 +163,43 @@ if(singleMode){singleMode=false;mic.textContent='🎙️'}
 return false;
 }finally{micPermissionPending=false}
 }
+async function requestParentNativeSpeech(){
+ const parentWindow=window.parent;
+ if(!parentWindow||parentWindow===window)return null;
+ const requestId='daga-native-speech-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+ return await new Promise(resolve=>{
+  let finished=false;
+  const finish=value=>{if(finished)return;finished=true;window.removeEventListener('message',onReply);clearTimeout(timer);resolve(value)};
+  const onReply=event=>{
+   if(event.origin!==window.location.origin||event.source!==parentWindow||!event.data||event.data.type!=='DAGA_NATIVE_SPEECH_RESULT'||event.data.id!==requestId)return;
+   finish(event.data);
+  };
+  const timer=setTimeout(()=>finish({ok:false,error:'انتهت مهلة الاتصال بميكروفون التطبيق. اقفل LIVE وافتحه مرة تانية.'}),20000);
+  window.addEventListener('message',onReply);
+  try{parentWindow.postMessage({type:'DAGA_NATIVE_SPEECH_REQUEST',id:requestId,language:'ar-EG'},window.location.origin)}
+  catch(error){finish({ok:false,error:'تعذر الاتصال بميكروفون التطبيق.'})}
+ });
+}
 async function startListening(){
 if(!requireLiveDaga())return;
 if((!live&&!singleMode)||muted||rec||replying||micPermissionPending)return;
+if(window.parent&&window.parent!==window){
+ micPermissionPending=true;
+ status.textContent='جاري توصيل ميكروفون التطبيق';
+ state.textContent='اسمح لضجّه باستخدام الميكروفون، وبعدها اتكلم.';
+ try{
+  const parentResult=await requestParentNativeSpeech();
+  if(parentResult?.ok&&Array.isArray(parentResult.matches)&&parentResult.matches.length){
+   const finalText=String(parentResult.matches[0]||'').trim();
+   if(finalText){you.textContent=finalText;await handleUser(finalText);return}
+  }
+  const errorText=String(parentResult?.error||'ما وصلنيش كلام واضح. اتأكد من إذن الميكروفون وجرب تاني.');
+  status.textContent='الميكروفون مش جاهز';state.textContent=errorText;
+  if(singleMode){singleMode=false;mic.textContent='🎙️'}
+ }catch(error){status.textContent='تعذر تشغيل الميكروفون';state.textContent=String(error?.message||error)}
+ finally{micPermissionPending=false}
+ return;
+}
 const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge||window.Capacitor?.isPluginAvailable?.('SpeechRecognition'));
 let nativeSpeech=null;
 if(nativeCapacitor){
