@@ -1308,7 +1308,7 @@ function deleteEntry(i,j){confirmDelete(i,j)}
 function voiceDaga(){if(!window.DAGA_AUTH_USER||!window.DAGA_AUTH_USER.storeId){alert('سجّل الدخول الأول.');return;}if(window.DAGA_AUTH_USER.ledgerEnabled!==true&&window.DAGA_AUTH_USER.smartAssistantEnabled!==true){alert('ميزة كلم ضجه متاحة بعد تفعيل اشتراك DAGA للشركه.');return;}pendingOrder=null;open('<h2>كلم ضجه — تنفيذ الأوامر</h2><p class="small">اضغط الميكروفون وقل الأمر بالمصري، أو اكتبه للتجربة. ضجه تعرض التغيير المقترح، ولا تسجله إلا بعد تأكيدك. أمثلة طبيعية: «ارفع كاش خمسة جنيه»، «اكتب في الخارج أوبشن 500»، «فوري خد الألفين بتوعه». راجع كل حركة قبل اعتمادها.</p><button class="primary" onclick="startVoice()">🎙️ ابدأ الكلام</button><div id="st" class="status">جاهز أسمعك.</div><label>الأوردر</label><input id="cmd" placeholder="اكتب الأوردر هنا"><button class="primary" onclick="review()">مراجعة الأوردر</button><div id="orderPreview"></div>')}
 async function startVoice(){
  const st=document.getElementById('st'),cmd=document.getElementById('cmd');
- const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge);
+ const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.isPluginAvailable?.('SpeechRecognition'));
  if(nativeCapacitor){
   try{
    st.textContent=pendingClarification?'ضجه بتسمع ردك على السؤال الحالي…':'ضجه بتسمعك…';
@@ -2116,7 +2116,7 @@ let dagaNativeSpeechSession=null;
 async function dagaCaptureNativeSpeech(timeoutMs=18000){
  if(dagaNativeSpeechSession)throw new Error('الميكروفون مستخدم حاليًا. استنى لحظة وجرب تاني.');
  const cap=window.Capacitor;
- const nativeRuntime=!!(cap?.isNativePlatform?.()||window.androidBridge);
+ const nativeRuntime=!!(cap?.isNativePlatform?.()&&cap?.isPluginAvailable?.('SpeechRecognition'));
  if(!nativeRuntime){
   const BrowserSpeech=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!BrowserSpeech)throw new Error('المتصفح الحالي لا يدعم التعرف الصوتي. افتح التطبيق المثبت أو استخدم متصفح Chrome، أو اكتب الأمر يدويًا.');
