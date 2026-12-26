@@ -30,6 +30,14 @@ td{padding:8px;min-width:165px;height:520px}td:first-child{position:sticky;right
 .actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.recon{margin-top:14px;background:#10100e;border:1px solid #3a3125;border-radius:22px;padding:15px}.reconTitle{font-weight:800;font-size:16px;color:#d7ae58;margin-bottom:10px}.reconGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.reconGrid div{background:#0a0a09;border:1px solid #28251f;border-radius:14px;padding:11px}.reconGrid span{display:block;color:#999;font-size:11px;margin-bottom:6px}.reconGrid b{font-size:17px}.formula{margin-top:10px;color:#ddd;font-size:12px;line-height:1.7}.reconNote{margin-top:8px;color:#9f998e;font-size:12px;line-height:1.7}.reconMini{display:grid;gap:8px;background:#0a0a09;border:1px solid #29251e;border-radius:14px;padding:12px;margin:12px 0}.reconMini div{display:flex;justify-content:space-between}.tablewrap{max-height:68vh}.entry{min-height:62px}.actions{grid-template-columns:1fr 1fr}.hint{margin-bottom:10px}button{border:1px solid #43382a;background:#12110f;color:#eee;border-radius:16px;padding:15px 10px;font-weight:700;font-size:15px}.primary{background:#d6ae59;color:#15120c;border-color:#d6ae59}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#0d0d0c;border-top:1px solid #29261f;display:flex;justify-content:center;gap:8px;padding:8px;z-index:10}.bottom button{border:0;background:transparent;color:#aaa;padding:10px 13px}.bottom .active{color:#d6ae59}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:30;padding:14px;overflow-y:auto;overscroll-behavior:contain}.sheet{box-sizing:border-box;width:100%;max-height:none;margin:12px auto 28px;overflow:visible}.sheet button{max-width:100%;white-space:normal}@media(max-width:480px){.modal{padding:8px}.sheet{padding:16px;border-radius:20px;margin:8px auto 20px}.sheet h2{font-size:24px}.sheet button{font-size:15px;padding:12px}}.sheet{max-width:620px;margin:35px auto;background:#111;border:1px solid #40362a;border-radius:24px;padding:20px}.close{float:left;border:0;background:transparent;color:#aaa;font-size:27px;padding:0}
+.dagaDialog{direction:rtl;text-align:right;padding:8px 2px 2px}
+.dagaDialogMark{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid #796039;background:linear-gradient(145deg,#2a2111,#14120d);color:#e6c477;font-size:22px;font-weight:900;margin:0 0 14px}
+.dagaDialog h2{margin:0 0 10px;color:#e6c477;font-size:22px;line-height:1.45}
+.dagaDialogMessage{font-size:15px;line-height:1.9;color:#e2ddd2;margin:0 0 20px;overflow-wrap:anywhere}
+.dagaDialogActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dagaDialogActions button{min-height:48px}
+.dagaDialogActions button.primary{background:linear-gradient(135deg,#edc875,#c99a43);color:#17120a;border-color:#d7ae58}
+@media(max-width:480px){.dagaDialog{padding:5px 0 0}.dagaDialog h2{font-size:20px}.dagaDialogMessage{font-size:14px}.dagaDialogActions{gap:8px}}
 .sheet input,.sheet select{width:100%;padding:15px;border-radius:14px;background:#080808;border:1px solid #3b352c;color:#fff;margin:7px 0 14px;font-size:17px}.sheet label{display:block;margin-top:8px;color:#ddd}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.small{color:#9e9a91;line-height:1.8;font-size:13px}.status{min-height:25px;color:#d2b16f;margin:12px 0}
 @media(max-width:520px){.avatar{width:76px;height:76px}.num{font-size:29px}}
 
@@ -2740,7 +2748,7 @@ async function openTeamPermissions(){
   const edit=event.target.closest('[data-edit-team-member]');
   if(edit){await editTeamMemberPermissions(edit.getAttribute('data-edit-team-member'));return;}
   const remove=event.target.closest('[data-remove-team-member]');
-  if(remove){const memberId=remove.getAttribute('data-remove-team-member');if(!confirm('متأكد إنك عايز تلغي وصول العضو ده فورًا؟ هتنتهي كل جلساته الحالية.'))return;remove.disabled=true;try{const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members/'+encodeURIComponent(memberId),{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId}),cache:'no-store',credentials:'omit'});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'تعذر إلغاء وصول العضو');await openTeamPermissions();alert('تم إلغاء وصول العضو وإنهاء جلساته.');}catch(error){alert(error.message||'تعذر إلغاء وصول العضو');remove.disabled=false;}return;}
+  if(remove){const memberId=remove.getAttribute('data-remove-team-member');if(!await dagaConfirm('متأكد إنك عايز تلغي وصول العضو ده فورًا؟ هتنتهي كل جلساته الحالية.','إلغاء وصول عضو'))return;remove.disabled=true;try{const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members/'+encodeURIComponent(memberId),{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},body:JSON.stringify({storeId:window.DAGA_AUTH_USER.storeId}),cache:'no-store',credentials:'omit'});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'تعذر إلغاء وصول العضو');await openTeamPermissions();alert('تم إلغاء وصول العضو وإنهاء جلساته.');}catch(error){alert(error.message||'تعذر إلغاء وصول العضو');remove.disabled=false;}return;}
  };
  try{
   const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/members?storeId='+encodeURIComponent(window.DAGA_AUTH_USER.storeId),{headers:{Authorization:'Bearer '+window.DAGA_SESSION_TOKEN},cache:'no-store',credentials:'omit'});
@@ -2792,7 +2800,7 @@ function showReports(){
 }
 async function clearCompanyAuditLedger(){
  if(!isShopOwner())return alert('مسح السجل متاح لمالك الشركة فقط.');
- if(!confirm('تأكيد مسح سجل الحركات بالكامل؟ سيتم حذف سجل المراجعة فقط، ولن تتغير الأرصدة أو البنود أو تسويات الأيام.'))return;
+ if(!await dagaConfirm('تأكيد مسح سجل الحركات بالكامل؟ سيتم حذف سجل المراجعة فقط، ولن تتغير الأرصدة أو البنود أو تسويات الأيام.','مسح سجل الحركات'))return;
  const user=window.DAGA_AUTH_USER||{};
  const response=await fetch('https://daga-voice.dagamobile10.workers.dev/api/company/audit-ledger',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+window.DAGA_SESSION_TOKEN,'X-DAGA-Company-ID':String(user.storeId||'')},body:JSON.stringify({storeId:user.storeId}),cache:'no-store',credentials:'omit'});
  const data=await response.json().catch(()=>({}));
@@ -2821,8 +2829,20 @@ function exportHelpReport(){const report={app:'DAGA Dashboard',createdAt:new Dat
 function showHome(){closeModal()}
 function exportBackup(){const blob=new Blob([JSON.stringify({cols,ledger,closedDays},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='DAGA_Dashboard_Backup.json';a.click();URL.revokeObjectURL(url)}
 function importBackupPrompt(){open('<h2>استيراد نسخة احتياطية</h2><p class="small">اختر ملف JSON صادر من الداشبورد. الاستيراد يستبدل البيانات الحالية على هذا المتصفح.</p><input type="file" id="backupFile" accept="application/json"><button class="primary" onclick="importBackup()">استيراد البيانات</button>')}
-function importBackup(){const f=document.getElementById('backupFile').files[0];if(!f)return alert('اختار ملف النسخة الاحتياطية');const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!Array.isArray(x.cols)||x.cols.length!==10)throw Error('bad');if(!confirm('هيتم استبدال البيانات الحالية. متأكد؟'))return;cols=x.cols;ledger=Array.isArray(x.ledger)?x.ledger:[];closedDays=Array.isArray(x.closedDays)?x.closedDays:[];persist();closeModal();render();alert('تم استيراد النسخة على هذا الجهاز.')}catch(e){alert('ملف النسخة غير صالح')}};reader.readAsText(f)}
+function importBackup(){const f=document.getElementById('backupFile').files[0];if(!f)return alert('اختار ملف النسخة الاحتياطية');const reader=new FileReader();reader.onload=async()=>{try{const x=JSON.parse(reader.result);if(!Array.isArray(x.cols)||x.cols.length!==10)throw Error('bad');if(!await dagaConfirm('هيتم استبدال البيانات الحالية. متأكد؟','استيراد نسخة احتياطية'))return;cols=x.cols;ledger=Array.isArray(x.ledger)?x.ledger:[];closedDays=Array.isArray(x.closedDays)?x.closedDays:[];persist();closeModal();render();alert('تم استيراد النسخة على هذا الجهاز.')}catch(e){alert('ملف النسخة غير صالح')}};reader.readAsText(f)}
 function open(s){document.getElementById('sheet').innerHTML=s;document.getElementById('modal').style.display='block'}function closeModal(){document.getElementById('modal').style.display='none'}
+/* DAGA branded dialogs: keep notices and confirmations inside the dashboard visual system. */
+let dagaConfirmResolver=null;
+function resolveDagaConfirm(value){const done=dagaConfirmResolver;dagaConfirmResolver=null;closeModal();if(done)done(value)}
+function dagaConfirm(message,title='تأكيد العملية'){
+ return new Promise(resolve=>{
+  dagaConfirmResolver=resolve;
+  open('<div class="dagaDialog"><div class="dagaDialogMark">!</div><h2>'+esc(title)+'</h2><p class="small dagaDialogMessage">'+esc(message)+'</p><div class="dagaDialogActions"><button type="button" class="primary" onclick="resolveDagaConfirm(true)">تأكيد</button><button type="button" onclick="resolveDagaConfirm(false)">إلغاء</button></div></div>');
+ });
+}
+window.alert=function(message){
+ open('<div class="dagaDialog"><div class="dagaDialogMark">✓</div><h2>تنبيه ضجّة</h2><p class="small dagaDialogMessage">'+esc(String(message??''))+'</p><div class="dagaDialogActions"><button type="button" class="primary" onclick="closeModal()">حسنًا</button></div></div>');
+};
 let dashboardBooted=false;
 async function bootAuthenticatedDashboard(token,selectedCompanyId,ownerPreview=false,companyList=[]){
  window.DAGA_OWNER_PREVIEW=ownerPreview===true;
