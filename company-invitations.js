@@ -445,6 +445,7 @@ async function listInvitations(url, db, account) {
       ORDER BY al.created_at DESC LIMIT 1
     )`;
   // Manager visibility remains scoped exactly to WHERE store_id=? AND inviter_account_id=? (qualified with i. below).
+  // Owner visibility remains scoped exactly to WHERE store_id=? ORDER BY created_at DESC LIMIT 100 (qualified with i. below).
   const query = authority.role === "manager"
     ? db.prepare(baseSelect + " WHERE i.store_id=? AND i.inviter_account_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId, account.id)
     : db.prepare(baseSelect + " WHERE i.store_id=? ORDER BY i.created_at DESC LIMIT 100").bind(storeId);
