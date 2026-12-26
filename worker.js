@@ -405,7 +405,7 @@ export default {
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
       const owner = await authenticatedOwner(request, db);
-      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || request.headers.get("X-DAGA-Company-ID") || "").trim();
       let body = null;
       if (request.method === "PUT") {
         const parsed = await readBoundedJson(request, 20000);
@@ -444,7 +444,7 @@ export default {
       if (!db) return json({ error: "application_database_not_configured" }, 503);
       const account = await authenticatedAccount(request, db);
       const owner = await authenticatedOwner(request, db);
-      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || "").trim();
+      const ownerPreviewStoreId = String(request.headers.get("X-DAGA-Owner-Preview") || request.headers.get("X-DAGA-Company-ID") || "").trim();
       const previewStoreId = String(ownerPreviewStoreId || request.headers.get("X-DAGA-Company-ID") || url.searchParams.get("storeId") || "").trim();
       if (owner) {
         // Application-owner preview is scoped to one selected company and read-only for accounting data.
