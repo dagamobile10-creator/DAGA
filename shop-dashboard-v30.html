@@ -1306,8 +1306,10 @@ function showEntryHistory(ci,ei){
 }
 function deleteEntry(i,j){confirmDelete(i,j)}
 function voiceDaga(){if(!window.DAGA_AUTH_USER||!window.DAGA_AUTH_USER.storeId){alert('سجّل الدخول الأول.');return;}if(window.DAGA_AUTH_USER.ledgerEnabled!==true&&window.DAGA_AUTH_USER.smartAssistantEnabled!==true){alert('ميزة كلم ضجه متاحة بعد تفعيل اشتراك DAGA للشركه.');return;}pendingOrder=null;open('<h2>كلم ضجه — تنفيذ الأوامر</h2><p class="small">اضغط الميكروفون وقل الأمر بالمصري، أو اكتبه للتجربة. ضجه تعرض التغيير المقترح، ولا تسجله إلا بعد تأكيدك. أمثلة طبيعية: «ارفع كاش خمسة جنيه»، «اكتب في الخارج أوبشن 500»، «فوري خد الألفين بتوعه». راجع كل حركة قبل اعتمادها.</p><button class="primary" onclick="startVoice()">🎙️ ابدأ الكلام</button><div id="st" class="status">جاهز أسمعك.</div><label>الأوردر</label><input id="cmd" placeholder="اكتب الأوردر هنا"><button class="primary" onclick="review()">مراجعة الأوردر</button><div id="orderPreview"></div>')}
+let dagaCommandSpeechBusy=false;
 async function startVoice(){
  const st=document.getElementById('st'),cmd=document.getElementById('cmd');
+ if(dagaCommandSpeechBusy){st.textContent='الميكروفون بيقفل التسجيل السابق. استنى لحظة وجرب تاني.';return}
  const nativeCapacitor=!!(window.Capacitor?.isNativePlatform?.()||window.androidBridge||window.Capacitor?.isPluginAvailable?.('SpeechRecognition'));
  let nativeSpeech=null;
  if(nativeCapacitor){
@@ -1316,12 +1318,8 @@ async function startVoice(){
    if(nativeSpeech&&window.Capacitor?.Plugins)window.Capacitor.Plugins.SpeechRecognition=nativeSpeech;
   }catch(pluginError){console.error('DAGA SpeechRecognition plugin registration failed',pluginError)}
  }
- if(nativeSpeech)window.__dagaNativeSpeechRecognition=nativeSpeech;
- if(nativeCapacitor&&!nativeSpeech){
-  st.textContent='محرك الميكروفون الأصلي غير متصل. أغلق التطبيق وافتح النسخة المحدّثة.';
-  return;
- }
  if(nativeSpeech){
+  dagaCommandSpeechBusy=true;
   try{
    const permission=await nativeSpeech.requestPermissions();
    if(permission?.speechRecognition!=='granted'){st.textContent='إذن الميكروفون مرفوض. اسمح لتطبيق ضجّه باستخدام الميكروفون من نافذة أندرويد.';return}
@@ -1337,12 +1335,24 @@ async function startVoice(){
   }catch(error){
    console.error('DAGA command native speech error',error);
    st.textContent='تعذر تشغيل الميكروفون أو التعرف على الكلام: '+String(error?.message||error);
+  }finally{
+   dagaCommandSpeechBusy=false;
   }
+  return;
+ }
+ if(nativeCapacitor){
+  st.textContent='إضافة الميكروفون الأصلية غير متاحة. اكتب الأمر بدلًا من ذلك.';
   return;
  }
  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!S){st.textContent='التعرف الصوتي غير متاح في هذا المتصفح. استخدم النسخة المنشورة عبر HTTPS أو اكتب الأمر في الحقل واضغط مراجعة الأوردر.';return}
- rec=new S();rec.lang='ar-EG';rec.interimResults=false;rec.onstart=()=>st.textContent=pendingClarification?'ضجه بتسمع ردك على السؤال الحالي…':'ضجه بتسمعك…';rec.onresult=e=>{const said=e.results[0][0].transcript;cmd.value=said;if(pendingClarification){st.textContent='سمعت ردك على السؤال…';answerClarificationFromText(said);return}st.textContent='سمعتك. اضغط مراجعة الأوردر.'};rec.onerror=(e)=>st.textContent=(e.error==='not-allowed'?'إذن الميكروفون مرفوض. اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.':e.error==='network'?'التعرف على الصوت يحتاج اتصالًا بالإنترنت في هذا المتصفح.':'تعذر التقاط الصوت ('+e.error+'). جرّب النسخة المنشورة عبر HTTPS أو اكتب الأمر.');try{rec.start()}catch(e){st.textContent='المتصفح لم يبدأ الاستماع. افتح النسخة المنشورة عبر HTTPS واسمح بالميكروفون، أو اكتب الأمر.'}
+ if(rec){try{rec.abort()}catch(_){}rec=null}
+ rec=new S();rec.lang='ar-EG';rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onstart=()=>st.textContent=pendingClarification?'ضجه بتسمع ردك على السؤال الحالي…':'ضجه بتسمعك…';
+ rec.onresult=e=>{const said=e.results?.[0]?.[0]?.transcript||'';cmd.value=said;if(pendingClarification){st.textContent='سمعت ردك على السؤال…';answerClarificationFromText(said);return}st.textContent='سمعتك. اضغط مراجعة الأوردر.'};
+ rec.onerror=e=>{rec=null;st.textContent=(e.error==='not-allowed'?'إذن الميكروفون مرفوض. اسمح للمتصفح باستخدام الميكروفون من إعدادات الموقع.':e.error==='network'?'التعرف على الصوت يحتاج اتصالًا بالإنترنت في هذا المتصفح.':'تعذر التقاط الصوت ('+e.error+'). جرّب النسخة المنشورة عبر HTTPS أو اكتب الأمر.')};
+ rec.onend=()=>{rec=null};
+ try{rec.start()}catch(e){rec=null;st.textContent='المتصفح لم يبدأ الاستماع. افتح النسخة المنشورة عبر HTTPS واسمح بالميكروفون، أو اكتب الأمر.'}
 }
 function parseOrder(t){
  const raw=String(t||'').trim();
@@ -2139,38 +2149,27 @@ window.addEventListener('message',function(event){
   (async()=>{
    if(dagaNativeSpeechBusy){reply({ok:false,error:'الميكروفون بيقفل جلسة الاستماع السابقة. استنى لحظة وجرب تاني.'});return;}
    dagaNativeSpeechBusy=true;
-   let partialHandle=null,stateHandle=null,recognitionTimer=null;
+   let speech=null,watchdog=null;
    try{
     const cap=window.Capacitor;
     if(!cap||typeof cap.registerPlugin!=='function')throw new Error('جسر الصوت الأصلي غير متصل بصفحة التطبيق.');
-    const speech=window.__dagaSpeechRecognitionPlugin||(window.__dagaSpeechRecognitionPlugin=window.capacitorSpeechRecognition?.SpeechRecognition||cap.Plugins?.SpeechRecognition||cap.registerPlugin('SpeechRecognition'));
+    speech=window.__dagaSpeechRecognitionPlugin||(window.__dagaSpeechRecognitionPlugin=window.capacitorSpeechRecognition?.SpeechRecognition||cap.Plugins?.SpeechRecognition||cap.registerPlugin('SpeechRecognition'));
     if(!speech)throw new Error('إضافة التعرف على الكلام غير مسجلة داخل التطبيق.');
     const permission=await speech.requestPermissions();
     if(permission?.speechRecognition!=='granted')throw new Error('إذن الميكروفون غير ممنوح. اسمح لتطبيق ضجّه باستخدام الميكروفون من إعدادات أندرويد.');
     const availability=await speech.available();
     if(!availability?.available)throw new Error('خدمة التعرف على الكلام غير متاحة على الجهاز.');
-    let latestMatches=[],stopped=false,settle;
-    const heard=new Promise(resolve=>{settle=resolve;recognitionTimer=setTimeout(()=>resolve(latestMatches),15000)});
-    partialHandle=await speech.addListener('partialResults',data=>{
-     const matches=Array.isArray(data?.matches)?data.matches.map(x=>String(x||'').trim()).filter(Boolean):[];
-     if(matches.length)latestMatches=matches;
-    });
-    stateHandle=await speech.addListener('listeningState',data=>{
-     if(data?.status==='stopped'&&!stopped){
-      stopped=true;
-      setTimeout(()=>settle(latestMatches),450);
-     }
-    });
-    await speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:true});
-    const matches=await heard;
-    if(!matches.length)throw new Error('ما وصلنيش كلام واضح. اتأكد إن خدمة التعرف على الكلام شغالة وجرب تاني.');
+    const recognition=speech.start({language:'ar-EG',maxResults:1,popup:false,partialResults:false});
+    const timeout=new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('انتهت مهلة الاستماع. اضغط الميكروفون وجرب مرة تانية.')),22000)});
+    const result=await Promise.race([recognition,timeout]);
+    const matches=Array.isArray(result?.matches)?result.matches.map(x=>String(x||'').trim()).filter(Boolean):[];
+    if(!matches.length)throw new Error('ما وصلنيش كلام واضح. اتكلم بعد ما تظهر رسالة الاستماع.');
     reply({ok:true,matches});
    }catch(error){
+    try{if(speech)await speech.stop()}catch(_){}
     reply({ok:false,error:String(error?.message||error)});
    }finally{
-    if(recognitionTimer)clearTimeout(recognitionTimer);
-    try{await partialHandle?.remove()}catch(_){}
-    try{await stateHandle?.remove()}catch(_){}
+    if(watchdog)clearTimeout(watchdog);
     dagaNativeSpeechBusy=false;
    }
   })();

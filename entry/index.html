@@ -41,6 +41,37 @@ body{display:flex;justify-content:center;align-items:flex-start}
 <span class="ta-dot-fix subtitle" aria-hidden="true"></span>
 <span class="ta-dot-fix company-owner" aria-hidden="true"></span>
 <span class="ta-dot-fix company-team" aria-hidden="true"></span>
+<script id="daga-hit-target-geometry">
+(()=> {
+ const stage=document.querySelector('.stage');
+ const poster=document.querySelector('.poster');
+ const layer=document.querySelector('.hit-layer');
+ if(!stage||!poster||!layer)return;
+ let scheduled=false;
+ const align=()=>{
+  scheduled=false;
+  const nw=poster.naturalWidth||863,nh=poster.naturalHeight||1536;
+  const sw=stage.clientWidth,sh=stage.clientHeight;
+  if(!sw||!sh)return;
+  // Match the transparent hit targets to the exact object-fit:cover image
+  // rectangle, using the rendered viewport instead of a guessed device height.
+  const scale=Math.max(sw/nw,sh/nh);
+  const width=nw*scale,height=nh*scale;
+  layer.style.width=width+'px';
+  layer.style.height=height+'px';
+  layer.style.left=((sw-width)/2)+'px';
+  layer.style.top=((sh-height)/2)+'px';
+  layer.style.right='auto';
+  layer.style.bottom='auto';
+  layer.style.transform='none';
+ };
+ const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(align)};
+ if(poster.complete) schedule(); else poster.addEventListener('load',schedule,{once:true});
+ if(window.ResizeObserver)new ResizeObserver(schedule).observe(stage);
+ addEventListener('resize',schedule,{passive:true});
+ if(window.visualViewport){visualViewport.addEventListener('resize',schedule,{passive:true});visualViewport.addEventListener('scroll',schedule,{passive:true});}
+})();
+</script>
 <div class="hit-layer">
 <a class="hit owner" href="https://dagamobile10-creator.github.io/DAGA/auth/owner.html" aria-label="مالك التطبيق"></a>
 <a class="hit app-team" href="https://dagamobile10-creator.github.io/DAGA/auth/app-team.html?v=20261213-original-login" aria-label="مدير أو موظف التطبيق"></a>
