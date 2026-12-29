@@ -1,4 +1,5 @@
 name: DAGA full source and history backup
+# Refresh backup from the current main snapshot after Android package build.
 on:
   push:
     branches:
