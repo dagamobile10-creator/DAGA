@@ -905,7 +905,7 @@ export default {
           : "");
         const failures = [];
 
-        if (env.GROQ_API_KEY) {
+        if (env.GROQ_API_KEY && !env.OPENAI_API_KEY) {
           try {
             const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
               signal: AbortSignal.timeout(5000), method: "POST",
@@ -922,7 +922,7 @@ export default {
           } catch (_) { failures.push("Groq request failed"); }
         }
 
-        if (env.AI) {
+        if (env.AI && !env.OPENAI_API_KEY && !env.GROQ_API_KEY) {
           const cloudflareModels = ["@cf/openai/gpt-oss-20b"];
           for (const model of cloudflareModels) {
             try {
@@ -945,7 +945,7 @@ export default {
             const ai = await fetch("https://api.openai.com/v1/responses", {
               signal: AbortSignal.timeout(6500), method: "POST",
               headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "gpt-5-mini", instructions: finalInstructions, input: conversation, max_output_tokens: 600 })
+              body: JSON.stringify({ model: "gpt-5-mini", reasoning: { effort: "medium" }, instructions: finalInstructions, input: conversation, max_output_tokens: 600 })
             });
             const data = await ai.json();
             if (ai.ok) {
