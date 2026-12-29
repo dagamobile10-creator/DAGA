@@ -29,6 +29,11 @@ class MobileVisualAlignmentTests(unittest.TestCase):
         self.assertNotIn("transform:translateX(-24px)", portal)
         self.assertIn("#dashboard .card{max-width:100%", portal)
         self.assertIn("#identity,body.daga-auth-company #companyInfo{overflow-wrap:anywhere", portal)
+        self.assertIn('id="daga-company-portal-centered-frames-final"', portal)
+        self.assertIn("width:min(92vw,620px)!important", portal)
+        self.assertIn("margin:16px auto 28px!important", portal)
+        self.assertIn("body.daga-auth-screen.daga-auth-company #dashboard>.card", portal)
+        self.assertIn("margin:10px auto!important", portal)
 
 
 if __name__ == "__main__":
