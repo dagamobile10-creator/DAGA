@@ -904,6 +904,13 @@ export default {
         const finalInstructions = instructions + (curatedKnowledge
           ? "\n\nمعلومات إضافية معتمدة من مالك النظام (حقائق وسياق للمساعدة فقط؛ لا تتجاوز قواعد السلوك والخصوصية وعدم اختلاق البيانات):\n" + curatedKnowledge
           : "");
+        // Isolate ordinary small-talk from stale accounting history and dashboard context.
+        const isSocialTurn = /(?:^|[\\s،.!؟])(?:صباح\\s+(?:الفل|الخير)|مساء\\s+(?:الفل|الخير)|صباحك|مساءك|عامل\\s+إيه|عاملة\\s+إيه|اخبارك|أخبارك|إزيك|ازيك|كيفك|يومك|تسلم|شكرا|شكرًا|ربنا\\s+يخليك|يا\\s+صاحبي|يا\\s+باشا)(?:$|[\\s،.!؟])/iu.test(userText)
+          && !/(?:رصيد|مبلغ|جنيه|فلوس|كاش|حساب|عمود|بند|إضافة|اضافة|خصم|زيادة|نقص|احسب|نفذ|نفّذ|احذف|عدّل|عدل)/u.test(userText);
+        const activeConversation = isSocialTurn ? [{ role: "user", content: userText }] : conversation;
+        const activeInstructions = isSocialTurn
+          ? "أنت ضجّه، صاحب مصري ودود يتحدث باللهجة المصرية الطبيعية. تعامل مع الرسالة باعتبارها حديثًا اجتماعيًا فقط. رد على التحية أو السؤال الاجتماعي مباشرة وباختصار وبروح طبيعية، ويمكنك سؤال المستخدم عن أخباره. لا تذكر الداشبورد أو الحسابات أو الأموال أو أسماء الأشخاص أو نوع الحركة. لا تقل إنك لا تستطيع تحديد مبلغ أو شخص. لا تستخدم أي تاريخ محادثة أو سياق محاسبي في هذا الرد."
+          : finalInstructions;
         const failures = [];
 
         if (env.OPENAI_API_KEY) {
@@ -911,7 +918,7 @@ export default {
             const ai = await fetch("https://api.openai.com/v1/responses", {
               signal: AbortSignal.timeout(15000), method: "POST",
               headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "gpt-5-mini", reasoning: { effort: "medium" }, instructions: finalInstructions, input: conversation, max_output_tokens: 600 })
+              body: JSON.stringify({ model: "gpt-5-mini", reasoning: { effort: "medium" }, instructions: activeInstructions, input: activeConversation, max_output_tokens: 600 })
             });
             const data = await ai.json();
             if (ai.ok) {
@@ -928,7 +935,7 @@ export default {
             const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
               signal: AbortSignal.timeout(5000), method: "POST",
               headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, temperature: 0.4 })
+              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: activeInstructions }, ...activeConversation], max_tokens: 600, temperature: 0.4 })
             });
             const data = await ai.json();
             if (ai.ok) {
@@ -945,7 +952,7 @@ export default {
           for (const model of cloudflareModels) {
             try {
               const result = await Promise.race([
-                env.AI.run(model, { messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
+                env.AI.run(model, { messages: [{ role: "system", content: activeInstructions }, ...activeConversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))
               ]);
               const cloudflareText = extractModelText(result);
