@@ -46,7 +46,8 @@ form.addEventListener("submit",async e=>{
 })();
 (()=>{const $=id=>document.getElementById(id),API='https://daga-voice.dagamobile10.workers.dev',note=$('shopActionNotice');let regEmail='';
 const say=t=>{note.hidden=false;note.textContent=t};
-function open(id){for(const p of ['shopSetupPanel','shopRecoveryPanel','shopRegistrationPanel'])$(p).hidden=p!==id}
+function open(id){for(const p of ['shopSetupPanel','shopRecoveryPanel','shopRegistrationPanel'])$(p).hidden=p!==id;const panel=$(id);panel.style.display='grid';panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.addEventListener('click',e=>{const button=e.target.closest('#openShopSetup,#openShopRecovery,#openShopRegistration');if(!button)return;e.preventDefault();open(({openShopSetup:'shopSetupPanel',openShopRecovery:'shopRecoveryPanel',openShopRegistration:'shopRegistrationPanel'})[button.id]);},true);
 $('openShopSetup').addEventListener('click',()=>open('shopSetupPanel'));$('openShopRecovery').addEventListener('click',()=>open('shopRecoveryPanel'));$('openShopRegistration').addEventListener('click',()=>open('shopRegistrationPanel'));
 async function post(path,data){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'تعذر تنفيذ الطلب');return d}
 $('shopSetupStart').addEventListener('submit',async e=>{e.preventDefault();const email=e.currentTarget.elements.email.value.trim();try{const d=await post('/api/shop/auth/setup/start',{email});$('shopSetupVerify').elements.emailCode.value='';$('shopSetupVerify').dataset.email=email;$('shopSetupVerify').hidden=false;say(d.message||'لو الحساب معتمد ومحتاج إعداد كلمة مرور، هيوصل كود على البريد.');}catch(x){say(x.message)}});
