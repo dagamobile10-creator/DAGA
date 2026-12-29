@@ -32,7 +32,6 @@ location.href='/DAGA/owner-console.html';
 }catch(err){notice.hidden=false;notice.textContent='تعذر تسجيل الدخول: '+err.message;button.disabled=false;}
 });
 })();
-<script>
 (()=>{const $=id=>document.getElementById(id),API='https://daga-voice.dagamobile10.workers.dev',note=$('ownerActionNotice');let bootstrapToken='';
 const say=t=>{note.hidden=false;note.textContent=t};
 function toggle(which){const setup=which==='setup';$('ownerSetupPanel').hidden=!setup;$('ownerRecoveryPanel').hidden=setup;$('openOwnerSetup').setAttribute('aria-expanded',String(setup));$('openOwnerRecovery').setAttribute('aria-expanded',String(!setup));}
