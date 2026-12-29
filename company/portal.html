@@ -523,7 +523,7 @@ body.daga-auth-screen:before{top:-128px;transform:rotate(-12deg)}body.daga-auth-
 <style id="daga-company-portal-phone-alignment-fix">
 /* Keep the signed-in company portal fully inside the phone viewport. */
 @media(max-width:700px){
- body.daga-auth-company main{transform:translateX(-24px)!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}
+ body.daga-auth-company main{transform:none!important;max-width:100vw!important;box-sizing:border-box!important}
  body.daga-auth-company #dashboard .card{max-width:100%!important;box-sizing:border-box!important}
  body.daga-auth-company #identity,body.daga-auth-company #companyInfo{overflow-wrap:anywhere!important;word-break:break-word!important;max-width:100%!important}
 }
@@ -733,4 +733,38 @@ body.daga-auth-owner #login.owner-login-live>.owner-live-heading{margin:5px 0!im
 body.daga-auth-owner #login.owner-login-live .owner-live-heading h1{color:#ffdb72!important;text-shadow:0 0 9px #ffbe3666!important}
 body.daga-auth-owner #login.owner-login-live #loginForm .owner-field{border-color:#e9bd59!important;background:linear-gradient(105deg,#181107,#030303 72%)!important;box-shadow:0 0 8px #ffc24680,0 0 18px #ffad2633!important}
 @media(max-width:520px){body.daga-auth-screen,body.daga-auth-owner{padding:12px!important}body.daga-auth-screen:after,body.daga-auth-owner:after{inset:7px;border-radius:22px}body.daga-auth-screen .daga-auth-brand{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important;margin-bottom:12px!important}body.daga-auth-screen .daga-auth-brand .daga-avatar,body.daga-auth-owner #login.owner-login-live .owner-live-portrait{height:clamp(125px,39vw,175px)!important}body.daga-auth-owner #login.owner-login-live>.owner-live-hero{grid-template-columns:minmax(95px,.9fr) minmax(105px,1.1fr)!important;gap:8px!important}}
+</style>
+
+<style id="daga-company-portal-viewport-final">
+/* Final override: company portal occupies the phone viewport exactly. */
+@media(max-width:700px){
+ html{zoom:1!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+ body.daga-auth-screen.daga-auth-company{
+  display:block!important;align-items:initial!important;justify-content:initial!important;
+  width:100vw!important;max-width:100vw!important;min-height:100svh!important;
+  margin:0!important;padding:0!important;overflow-x:hidden!important;
+ }
+ body.daga-auth-screen.daga-auth-company:after{content:none!important;display:none!important}
+ body.daga-auth-screen.daga-auth-company main{
+  display:block!important;box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;min-width:0!important;
+  min-height:100svh!important;height:auto!important;
+  margin:0!important;padding:16px 14px 28px!important;
+  transform:none!important;position:relative!important;left:auto!important;right:auto!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+ }
+ body.daga-auth-screen.daga-auth-company #dashboard{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+ }
+ body.daga-auth-screen.daga-auth-company #dashboard>.card{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:10px 0!important;
+ }
+ body.daga-auth-screen.daga-auth-company #identity,
+ body.daga-auth-screen.daga-auth-company #companyInfo{
+  max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;
+ }
+}
 </style>
