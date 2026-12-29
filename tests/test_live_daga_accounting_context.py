@@ -15,6 +15,8 @@ checks = {
     "preview impacts remain the execution source": "increaseImpact" in live and "decreaseImpact" in live,
     "snapshot passes saved treatment and linked-company metadata": "treatment:e.treatment||null" in live and "linkedCompany:e.linkedCompany||e.linkedCompanyId||null" in live,
     "assistant explicitly matches the requested card item and its treatment": "لا تفترض أنه محل إكسسوارات أو نشاط بعينه" in live and "لا تستنتج نوعه من الاسم وحده" in live and "linkedCompany" in live,
+    "LIVE DAGA stores bounded explicit learning notes": "learningNotes" in live and "profile.learningNotes=notes.slice(-20)" in live,
+    "LIVE DAGA applies corrections without learning accounting truth from chat": "آلية التعلم المنضبط" in worker and "مصدر الحقيقة المحاسبي هو لقطة الداشبورد" in worker,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
     "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
     "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
