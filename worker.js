@@ -905,23 +905,6 @@ export default {
           : "");
         const failures = [];
 
-        if (env.GROQ_API_KEY && !env.OPENAI_API_KEY) {
-          try {
-            const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-              signal: AbortSignal.timeout(5000), method: "POST",
-              headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, temperature: 0.4 })
-            });
-            const data = await ai.json();
-            if (ai.ok) {
-              let reply = String(data?.choices?.[0]?.message?.content || "").trim();
-              reply = normalizeArabicReply(reply, userText);
-              if (reply) return json({ reply, provider: "groq" });
-              failures.push("Groq returned an empty reply");
-            } else failures.push("Groq request failed");
-          } catch (_) { failures.push("Groq request failed"); }
-        }
-
         if (env.AI && !env.OPENAI_API_KEY && !env.GROQ_API_KEY) {
           const cloudflareModels = ["@cf/openai/gpt-oss-20b"];
           for (const model of cloudflareModels) {
@@ -955,6 +938,23 @@ export default {
               failures.push("OpenAI returned an empty reply");
             } else failures.push("OpenAI request failed");
           } catch (_) { failures.push("OpenAI request failed"); }
+        }
+
+        if (env.GROQ_API_KEY) {
+          try {
+            const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+              signal: AbortSignal.timeout(5000), method: "POST",
+              headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, temperature: 0.4 })
+            });
+            const data = await ai.json();
+            if (ai.ok) {
+              let reply = String(data?.choices?.[0]?.message?.content || "").trim();
+              reply = normalizeArabicReply(reply, userText);
+              if (reply) return json({ reply, provider: "groq" });
+              failures.push("Groq returned an empty reply");
+            } else failures.push("Groq request failed");
+          } catch (_) { failures.push("Groq request failed"); }
         }
 
         if (!env.OPENAI_API_KEY && !env.GROQ_API_KEY && !env.AI) return json({ error: "No chat provider configured", detail: "Enable the AI binding in Cloudflare Workers, or configure GROQ_API_KEY / OPENAI_API_KEY." }, 503);
