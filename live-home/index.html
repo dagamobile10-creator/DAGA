@@ -301,6 +301,11 @@ window.addEventListener('message',event=>{
   state.textContent='اتربطت بيانات الداشبورد'+(stamp?' — '+stamp:'')+'.';
  }
 });
+function isSocialConversationIntent(value){
+ const text=String(value||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[^\\u0600-\\u06FFa-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
+ return /(?:صباح(?:\s+(?:الفل|الخير))?|مساء(?:\s+(?:الفل|الخير))?|عامل(?:ه)?\s+ايه|اخبارك|ازيك|ايزيك|كيفك|يومك|تسلم|شكرا|ربنا\s+يخليك|يا\s+صاحبي|يا\s+باشا|وحشتني|عامل\s+معايا\s+ايه)/u.test(text)
+   && !/(?:رصيد|مبلغ|جنيه|فلوس|كاش|حساب|عمود|بند|اضافه|خصم|زياده|نقص|احسب|نفذ|احذف|عدل|سجل|اكتب|ادفع)/u.test(text);
+}
 function handleUser(text){
  stopListening();
  const navText=String(text||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
@@ -314,6 +319,8 @@ function handleUser(text){
   daga.textContent=reply;speak(reply);return;
  }
  if(insultIntent){respond(text);return;}
+ // Ordinary conversation must go straight to the AI. Never send greetings/small talk to the dashboard command interpreter.
+ if(isSocialConversationIntent(text)){respond(text);return;}
  if(/(?:رجعني|ارجعني|وديني|افتحلي|عايز اشوف) .*(?:الداشبورد|الدashboard|الشاشه الرئيسيه)|(?:رجعني|ارجعني) للداشبورد|رجعني.*(?:تاني|للداشبورد)|للداشبورد تاني/.test(navText)){
   replying=false;try{window.parent.postMessage({type:'DAGA_LIVE_DOCK'},window.location.origin)}catch(_){}
   state.textContent='Live شغال والداشبورد قدامك';daga.textContent='حاضر، رجعتك للداشبورد. هفضل معاك شغال في النافذة الصغيرة.';speak('حاضر، رجعتك للداشبورد. أنا لسه شغال معاك.');return;
