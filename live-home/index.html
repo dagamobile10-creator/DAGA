@@ -359,6 +359,18 @@ try{const value=JSON.parse(localStorage.getItem(DAGA_PROFILE_KEY)||'{}');return 
 function updateDagaProfile(userText){
 const text=String(userText||'').trim();if(!text)return;
 const profile=loadDagaProfile();
+// Learn only explicit conversational corrections/preferences; never learn balances or accounting rules from casual text.
+const correction=text.match(/(?:قصدي|أنا أقصد|انا اقصد|التصحيح إن|التصحيح ان|خليك فاكر إن|خليك فاكر ان|من دلوقتي)\\s*([^.!؟\\n]{4,220})/u);
+if(correction){
+ const note=String(correction[1]||'').trim();
+ if(note&&!/(?:جنيه|رصيد|مبلغ|فلوس|كاش|حساب|فاتورة|عملية|ادفع|خصم|زيادة|نقص)/u.test(note)){
+  const notes=Array.isArray(profile.learningNotes)?profile.learningNotes.filter(x=>typeof x==='string'):[];
+  const normalized=note.replace(/\\s+/g,' ').slice(0,220);
+  if(!notes.some(x=>x.toLowerCase()===normalized.toLowerCase()))notes.push(normalized);
+  profile.learningNotes=notes.slice(-20);
+  profile.learningUpdatedAt=new Date().toISOString();
+ }
+}
 // Save identity only when the user explicitly introduces themselves.
 const intro=text.match(/(?:^|[،.!؟\s])(?:أنا اسمي|انا اسمي|اسمي)\s+([\p{L}][\p{L}\s'-]{1,35}?)(?=\s*(?:[،.!؟]|$))/u);
 if(intro){profile.userName=intro[1].trim().replace(/\s+/g,' ');profile.nameExplicit=true;profile.updatedAt=new Date().toISOString();}
