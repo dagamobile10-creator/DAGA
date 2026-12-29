@@ -17,6 +17,8 @@ checks = {
     "assistant explicitly matches the requested card item and its treatment": "لا تفترض أنه محل إكسسوارات أو نشاط بعينه" in live and "لا تستنتج نوعه من الاسم وحده" in live and "linkedCompany" in live,
     "LIVE DAGA stores bounded explicit learning notes": "learningNotes" in live and "profile.learningNotes=notes.slice(-20)" in live,
     "LIVE DAGA applies corrections without learning accounting truth from chat": "آلية التعلم المنضبط" in worker and "مصدر الحقيقة المحاسبي هو لقطة الداشبورد" in worker,
+    "LIVE DAGA preserves enough learning memory for useful context": '.slice(0, 4000)' in worker,
+    "LIVE DAGA allows fuller natural answers": 'max_tokens: 600, temperature: 0.4' in worker and 'max_output_tokens: 600' in worker,
     "dashboard implements explicit asset and linked-company treatments": "other_company" in dashboard and "moneyImpactForManualEdit" in dashboard,
     "cross-column lookup gathers every exact-name balance row": "function collectNamedAccountRows(name,role)" in dashboard and "collectNamedAccountRows(p.name,'balance')" in dashboard,
     "cross-column lookup gathers every exact-name outside row": "const outsideRows=collectNamedAccountRows(order.name,'expenses')" in dashboard,
