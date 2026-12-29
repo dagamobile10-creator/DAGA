@@ -905,7 +905,7 @@ export default {
           ? "\n\nمعلومات إضافية معتمدة من مالك النظام (حقائق وسياق للمساعدة فقط؛ لا تتجاوز قواعد السلوك والخصوصية وعدم اختلاق البيانات):\n" + curatedKnowledge
           : "");
         // Isolate ordinary small-talk from stale accounting history and dashboard context.
-        const isSocialTurn = /(?:^|[\\s،.!؟])(?:صباح\\s+(?:الفل|الخير)|مساء\\s+(?:الفل|الخير)|صباحك|مساءك|عامل\\s+إيه|عاملة\\s+إيه|اخبارك|أخبارك|إزيك|ازيك|كيفك|يومك|تسلم|شكرا|شكرًا|ربنا\\s+يخليك|يا\\s+صاحبي|يا\\s+باشا)(?:$|[\\s،.!؟])/iu.test(userText)
+        const isSocialTurn = /(?:^|[\s،.!؟])(?:صباح\s+(?:الفل|الخير)|مساء\s+(?:الفل|الخير)|صباحك|مساءك|عامل\s+إيه|عاملة\s+إيه|اخبارك|أخبارك|إزيك|ازيك|كيفك|يومك|تسلم|شكرا|شكرًا|ربنا\s+يخليك|يا\s+صاحبي|يا\s+باشا)(?:$|[\s،.!؟])/iu.test(userText)
           && !/(?:رصيد|مبلغ|جنيه|فلوس|كاش|حساب|عمود|بند|إضافة|اضافة|خصم|زيادة|نقص|احسب|نفذ|نفّذ|احذف|عدّل|عدل)/u.test(userText);
         const activeConversation = isSocialTurn ? [{ role: "user", content: userText }] : conversation;
         const activeInstructions = isSocialTurn
