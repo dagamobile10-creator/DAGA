@@ -302,7 +302,7 @@ window.addEventListener('message',event=>{
  }
 });
 function isSocialConversationIntent(value){
- const text=String(value||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[^\\u0600-\\u06FFa-z0-9 ]/g,' ').replace(/\\s+/g,' ').trim();
+ const text=String(value||'').toLowerCase().replace(/[إأآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه').replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
  return /(?:صباح(?:\s+(?:الفل|الخير))?|مساء(?:\s+(?:الفل|الخير))?|عامل(?:ه)?\s+ايه|اخبارك|ازيك|ايزيك|كيفك|يومك|تسلم|شكرا|ربنا\s+يخليك|يا\s+صاحبي|يا\s+باشا|وحشتني|عامل\s+معايا\s+ايه)/u.test(text)
    && !/(?:رصيد|مبلغ|جنيه|فلوس|كاش|حساب|عمود|بند|اضافه|خصم|زياده|نقص|احسب|نفذ|احذف|عدل|سجل|اكتب|ادفع)/u.test(text);
 }
