@@ -1,4 +1,5 @@
 name: Build DAGA Android staging APK
+# Rebuild the installable Android package from the current main application snapshot.
 
 on:
   workflow_dispatch:
