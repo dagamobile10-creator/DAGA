@@ -906,24 +906,6 @@ export default {
           : "");
         const failures = [];
 
-        if (env.AI && !env.OPENAI_API_KEY && !env.GROQ_API_KEY) {
-          const cloudflareModels = ["@cf/openai/gpt-oss-20b"];
-          for (const model of cloudflareModels) {
-            try {
-              const result = await Promise.race([
-                env.AI.run(model, { messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))
-              ]);
-              const cloudflareText = extractModelText(result);
-              let reply = normalizeArabicReply(cloudflareText, userText);
-              if (reply) return json({ reply, provider: "cloudflare-ai", model });
-              failures.push("Cloudflare AI returned an empty reply");
-            } catch (error) {
-              failures.push("Cloudflare AI request failed");
-            }
-          }
-        }
-
         if (env.OPENAI_API_KEY) {
           try {
             const ai = await fetch("https://api.openai.com/v1/responses", {
@@ -956,6 +938,24 @@ export default {
               failures.push("Groq returned an empty reply");
             } else failures.push("Groq request failed");
           } catch (_) { failures.push("Groq request failed"); }
+        }
+
+        if (env.AI) {
+          const cloudflareModels = ["@cf/openai/gpt-oss-20b"];
+          for (const model of cloudflareModels) {
+            try {
+              const result = await Promise.race([
+                env.AI.run(model, { messages: [{ role: "system", content: finalInstructions }, ...conversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))
+              ]);
+              const cloudflareText = extractModelText(result);
+              let reply = normalizeArabicReply(cloudflareText, userText);
+              if (reply) return json({ reply, provider: "cloudflare-ai", model });
+              failures.push("Cloudflare AI returned an empty reply");
+            } catch (error) {
+              failures.push("Cloudflare AI request failed");
+            }
+          }
         }
 
         if (!env.OPENAI_API_KEY && !env.GROQ_API_KEY && !env.AI) return json({ error: "No chat provider configured", detail: "Enable the AI binding in Cloudflare Workers, or configure GROQ_API_KEY / OPENAI_API_KEY." }, 503);
