@@ -768,3 +768,30 @@ body.daga-auth-owner #login.owner-login-live #loginForm .owner-field{border-colo
  }
 }
 </style>
+
+<style id="daga-company-portal-centered-frames-final">
+/* Center the outer portal column and every dashboard frame on the phone. */
+@media(max-width:700px){
+ body.daga-auth-screen.daga-auth-company{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0!important;overflow-x:hidden!important;
+ }
+ body.daga-auth-screen.daga-auth-company main{
+  display:block!important;position:relative!important;left:auto!important;right:auto!important;
+  box-sizing:border-box!important;width:min(92vw,620px)!important;
+  min-width:0!important;max-width:620px!important;
+  margin:16px auto 28px!important;padding:0 14px 24px!important;
+  transform:none!important;
+ }
+ body.daga-auth-screen.daga-auth-company #dashboard{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:0 auto!important;
+ }
+ body.daga-auth-screen.daga-auth-company #dashboard>.card{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:10px auto!important;
+ }
+}
+</style>
