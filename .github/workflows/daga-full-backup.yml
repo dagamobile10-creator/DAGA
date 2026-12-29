@@ -1,41 +1,46 @@
-name: DAGA full source backup
+name: DAGA full source and history backup
 on:
   push:
     branches:
-      - fix/v30-company-login-staging
+      - main
     paths:
       - ".github/workflows/daga-full-backup.yml"
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   backup:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Checkout exact tested branch
+      - name: Checkout complete repository history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create source archive and manifest
+      - name: Create source archive, Git bundle and manifest
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p backup
-          git archive --format=zip --prefix=DAGA-V30/ HEAD -o backup/DAGA-V30-source.zip
+          git archive --format=zip --prefix=DAGA-source/ HEAD -o backup/DAGA-source.zip
+          git bundle create backup/DAGA-full-history.bundle --all
           {
             echo "Repository: dagamobile10-creator/DAGA"
-            echo "Branch: fix/v30-company-login-staging"
+            echo "Branch: $(git branch --show-current)"
             echo "Commit: $(git rev-parse HEAD)"
             echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo
-            echo "Complete tracked-source snapshot at this exact commit."
-            echo "Does not include Git history, Cloudflare secrets, environment secrets, or live D1 database contents."
+            echo "DAGA-source.zip: complete tracked source and assets at this commit."
+            echo "DAGA-full-history.bundle: complete Git refs and commit history fetched by this workflow."
+            echo
+            echo "Not included: GitHub/Cloudflare secrets, API keys, private user credentials, live Cloudflare D1 database contents, or user-device local storage."
+            echo "Those require separate secure exports and must never be placed in a public source archive."
           } > backup/README-BACKUP.txt
-      - name: Upload downloadable backup
+          sha256sum backup/* > backup/SHA256SUMS.txt
+      - name: Upload backup archive
         uses: actions/upload-artifact@v4
         with:
-          name: DAGA-V30-FULL-SOURCE-BACKUP
+          name: DAGA-FULL-SOURCE-AND-HISTORY-BACKUP
           path: backup/
           if-no-files-found: error
           retention-days: 90
