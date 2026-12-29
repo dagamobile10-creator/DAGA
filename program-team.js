@@ -6,6 +6,38 @@ export async function handleProgramTeam(request,env,url){
  if(!db)return json(env,{error:"database_not_configured"},503);
  await ensure(db);
  try{
+  if(p==="/team/auth/recovery/start"&&request.method==="POST"){
+   const b=await body(request),email=String(b?.email||"").trim().toLowerCase();
+   if(!emailValid(email))return json(env,{error:"valid_email_required"},400);
+   if(!env.DAGA_OTP_PEPPER||!env.RESEND_API_KEY||!env.DAGA_EMAIL_FROM)return json(env,{error:"email_verification_not_configured"},503);
+   const staff=await db.prepare("SELECT id,email FROM daga_program_staff WHERE lower(email)=? AND status='active'").bind(email).first();
+   if(!staff)return json(env,{ok:true,message:"لو الحساب نشط، هيوصل كود الاسترداد على البريد."});
+   const recent=await db.prepare("SELECT COUNT(*) AS n FROM daga_program_staff_recovery WHERE staff_id=? AND created_at>?").bind(staff.id,new Date(Date.now()-3600000).toISOString()).first();
+   if(Number(recent?.n||0)>=3)return json(env,{error:"rate_limited"},429);
+   const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0"),id=crypto.randomUUID(),now=new Date().toISOString(),expires=new Date(Date.now()+10*60*1000).toISOString();
+   await db.prepare("INSERT INTO daga_program_staff_recovery (id,staff_id,email,code_hash,created_at,expires_at) VALUES (?,?,?,?,?,?)").bind(id,staff.id,email,await hash(id+":"+code+":"+env.DAGA_OTP_PEPPER),now,expires).run();
+   try{
+    const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:env.DAGA_EMAIL_FROM,to:[email],subject:"DAGA team password recovery",html:"<p>Your DAGA team recovery code is <strong>"+code+"</strong>.</p><p>It expires in 10 minutes.</p>"})});
+    if(!sent.ok)throw new Error("email_delivery_failed");
+   }catch(_){await db.prepare("UPDATE daga_program_staff_recovery SET consumed_at=? WHERE id=?").bind(new Date().toISOString(),id).run();return json(env,{error:"verification_delivery_failed"},502);}
+   return json(env,{ok:true,message:"لو الحساب نشط، هيوصل كود الاسترداد على البريد."});
+  }
+  if(p==="/team/auth/recovery/complete"&&request.method==="POST"){
+   const b=await body(request),email=String(b?.email||"").trim().toLowerCase(),code=String(b?.emailCode||"").trim(),password=String(b?.newPassword||"");
+   if(!emailValid(email)||!/^\\d{6}$/.test(code)||!validPassword(password))return json(env,{error:"valid_recovery_fields_required"},400);
+   if(!env.DAGA_OTP_PEPPER)return json(env,{error:"email_verification_not_configured"},503);
+   const row=await db.prepare("SELECT r.id,r.staff_id,r.code_hash,s.status FROM daga_program_staff_recovery r JOIN daga_program_staff s ON s.id=r.staff_id WHERE lower(r.email)=? AND r.consumed_at IS NULL AND r.attempts<5 AND r.expires_at>? ORDER BY r.created_at DESC LIMIT 1").bind(email,new Date().toISOString()).first();
+   if(!row||row.status!=="active")return json(env,{error:"invalid_expired_or_used_verification_code"},400);
+   await db.prepare("UPDATE daga_program_staff_recovery SET attempts=attempts+1 WHERE id=? AND consumed_at IS NULL AND attempts<5").bind(row.id).run();
+   if(!equal(await hash(row.id+":"+code+":"+env.DAGA_OTP_PEPPER),row.code_hash))return json(env,{error:"invalid_expired_or_used_verification_code"},400);
+   const salt=token(16),passwordHash=await derive(password,salt,ITERATIONS),now=new Date().toISOString();
+   await db.batch([
+    db.prepare("UPDATE daga_program_staff SET password_salt=?,password_hash=?,password_iterations=?,updated_at=? WHERE id=? AND status='active'").bind(salt,passwordHash,ITERATIONS,now,row.staff_id),
+    db.prepare("UPDATE daga_program_staff_sessions SET revoked_at=? WHERE staff_id=? AND revoked_at IS NULL").bind(now,row.staff_id),
+    db.prepare("UPDATE daga_program_staff_recovery SET consumed_at=? WHERE staff_id=? AND consumed_at IS NULL").bind(now,row.staff_id)
+   ]);
+   return json(env,{ok:true,message:"تم تغيير كلمة المرور. سجّل الدخول من جديد."});
+  }
   if(p==="/team/auth/activate"&&request.method==="POST"){
    const b=await body(request),email=String(b?.email||"").trim().toLowerCase(),code=String(b?.code||"").trim().toUpperCase(),password=String(b?.password||"");
    if(!emailValid(email)||code.length!==6||!/^\d{6}$/.test(code)||!validPassword(password))return json(env,{error:"valid_email_invitation_code_and_password_required"},400);
@@ -88,6 +120,8 @@ async function ensure(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff (id TEXT PRIMARY KEY,display_name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,program_role TEXT NOT NULL CHECK(program_role IN ('manager','employee')),status TEXT NOT NULL DEFAULT 'invited' CHECK(status IN ('invited','active','suspended','deleted')),permissions_json TEXT NOT NULL DEFAULT '[]',invite_token_hash TEXT,invite_expires_at TEXT,invited_at TEXT,activated_at TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,created_by TEXT NOT NULL,updated_by TEXT,password_salt TEXT,password_hash TEXT,password_iterations INTEGER)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_sessions (id TEXT PRIMARY KEY,staff_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,last_seen_at TEXT,revoked_at TEXT,FOREIGN KEY(staff_id) REFERENCES daga_program_staff(id))").run();
  await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_program_staff_sessions_token ON daga_program_staff_sessions(token_hash,revoked_at,expires_at)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS daga_program_staff_recovery (id TEXT PRIMARY KEY,staff_id TEXT NOT NULL,email TEXT NOT NULL,code_hash TEXT NOT NULL,created_at TEXT NOT NULL,expires_at TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,consumed_at TEXT,FOREIGN KEY(staff_id) REFERENCES daga_program_staff(id))").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS idx_daga_program_staff_recovery_email ON daga_program_staff_recovery(email,consumed_at,expires_at)").run();
 }
 function validPassword(p){return typeof p==="string"&&p.length>=14&&p.length<=128&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)}
 function emailValid(x){return x.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)}
