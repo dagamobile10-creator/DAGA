@@ -375,3 +375,6 @@ body{
   50%{transform:translateY(-4px) scale(1.045);box-shadow:0 0 18px rgba(0,220,111,.55),0 0 0 9px rgba(37,211,102,0)}
 }
 @media(prefers-reduced-motion:reduce){.whatsapp{animation:none!important}}
+
+/* DAGA — enforce native hidden state for conditional auth panels and forms. */
+[hidden]{display:none!important}
