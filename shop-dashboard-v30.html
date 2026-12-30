@@ -114,12 +114,15 @@ button{transition:filter .15s,transform .15s;border-radius:14px}button:active{tr
 #dagaLivePanel.docked .livePanelHead .livePanelActions{display:none!important}
 #dagaLivePanel.docked .livePanelHead .livePanelRestore{display:flex!important;position:relative!important;z-index:2!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 #dagaLivePanel.docked .livePanelHead{overflow:visible!important}
-/* LIVE DAGA floating restore badge: MH portrait only, draggable on touch and mouse. */
-#dagaLivePanel.docked{width:72px!important;height:72px!important;border-radius:22px!important;border:1px solid rgba(240,201,110,.95)!important;background:linear-gradient(145deg,#4a3512,#100d08 65%,#050505)!important;box-shadow:0 9px 30px #000e,0 0 20px rgba(224,181,86,.3),inset 0 0 0 2px rgba(240,201,110,.12)!important}
-#dagaLivePanel.docked .livePanelHead{height:70px!important;flex-basis:70px!important}
-#dagaLivePanel.docked .livePanelHead .livePanelRestore{width:70px!important;height:70px!important;min-height:70px!important;display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border:0!important;border-radius:20px!important;padding:3px!important;background:transparent!important;box-shadow:none!important;touch-action:none!important;cursor:grab!important;user-select:none!important;-webkit-user-select:none!important}
+/* Minimized LIVE DAGA: clean MH face portrait in a round floating bubble. */
+#dagaLivePanel.docked{position:fixed!important;inset:auto!important;left:auto;top:auto;right:16px;bottom:105px;width:76px!important;height:76px!important;display:flex!important;border-radius:50%!important;overflow:visible!important;border:2px solid #e8c46b!important;background:#100d08!important;box-shadow:0 7px 24px #000d,0 0 16px rgba(232,196,107,.3)!important;z-index:10060!important}
+#dagaLivePanel.docked .livePanelHead{width:72px!important;height:72px!important;min-height:72px!important;max-height:72px!important;flex:0 0 72px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;background:#100d08!important}
+#dagaLivePanel.docked .livePanelHead>span,#dagaLivePanel.docked .livePanelActions{display:none!important}
+#dagaLivePanel.docked .livePanelHead .livePanelRestore{display:flex!important;position:absolute!important;inset:0!important;width:72px!important;height:72px!important;min-height:72px!important;max-height:72px!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important;touch-action:none!important;cursor:grab!important;user-select:none!important;-webkit-user-select:none!important;z-index:3!important}
+#dagaLivePanel.docked .liveRestorePortrait{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:50% 18%!important;border:0!important;border-radius:50%!important;margin:0!important;padding:0!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important}
+#dagaLivePanel.docked iframe{display:none!important}
 #dagaLivePanel.docked .livePanelHead .livePanelRestore:active{cursor:grabbing!important}
-#dagaLivePanel.docked .liveRestorePortrait{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 22%!important;border-radius:17px!important;pointer-events:none!important}
+@media(min-width:700px){#dagaLivePanel.docked{left:auto!important;right:22px!important;bottom:100px!important;width:76px!important;height:76px!important}}
 /* Compact mobile ledger density: presentation only */
 @media(max-width:600px){
  .tablewrap{max-height:72vh}
@@ -624,7 +627,7 @@ body.daga-startup-loading .daga-wa-support{visibility:hidden!important}
 </main>
 <nav class="bottom" aria-label="التنقل الرئيسي"><button class="active" onclick="showHome()">الرئيسية</button><button onclick="showTeam()">الفريق</button><button class="liveBtn" onclick="openLiveDagaPanel()">LIVE DAGA</button><button onclick="voiceDaga()">🎙️ كلم ضجه</button><button onclick="showReports()">التقارير</button><button onclick="showSettings()">الإعدادات</button></nav>
 <div class="modal" id="modal"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="sheet"></div></div></div>
-<div id="dagaLivePanel" aria-hidden="true"><div class="livePanelHead"><span>LIVE DAGA</span><div class="livePanelActions"><button type="button" onclick="dockLiveDagaPanel()">تصغير</button><button type="button" onclick="closeLiveDagaPanel()">إغلاق ×</button></div><button class="livePanelRestore" type="button" onclick="toggleLiveDagaPanel()" aria-label="فتح LIVE DAGA"><img class="liveRestorePortrait" src="https://dagamobile10-creator.github.io/DAGA/assets/mh-owner-portrait.webp" alt="" aria-hidden="true"></button></div><iframe id="dagaLiveFrame" title="LIVE DAGA" allow="microphone; autoplay" referrerpolicy="no-referrer"></iframe></div>
+<div id="dagaLivePanel" aria-hidden="true"><div class="livePanelHead"><span>LIVE DAGA</span><div class="livePanelActions"><button type="button" onclick="dockLiveDagaPanel()">تصغير</button><button type="button" onclick="closeLiveDagaPanel()">إغلاق ×</button></div><button class="livePanelRestore" type="button" aria-label="فتح LIVE DAGA"><img class="liveRestorePortrait" src="https://dagamobile10-creator.github.io/DAGA/assets/mh-owner-portrait.webp?v=20261230-portrait-only" alt="" draggable="false"></button></div><iframe id="dagaLiveFrame" title="LIVE DAGA" allow="microphone; autoplay" referrerpolicy="no-referrer"></iframe></div>
 <script>
 const defaultCols=[
 {name:'الكروت',entries:[['رصيد أساسي','0'],['كارت وهوا','0'],['كاش أوت','0'],['سوبر باي','0'],['ممكن','0'],['إنستا ١','0'],['إنستا ٢','0'],['البنك الأهلي','0'],['فلوس','0'],['محفظة ١','0'],['محفظة ٢','0'],['محفظة ٣','0'],['محفظة ٤','0'],['تجار','0']]},
@@ -3291,25 +3294,29 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
 (()=> {
  const panel=document.getElementById('dagaLivePanel');
  const handle=panel?.querySelector('.livePanelRestore');
- if(!panel||!handle||handle.dataset.dragReady==='1')return;
- handle.dataset.dragReady='1';
+ if(!panel||!handle||handle.dataset.dragReady==='2')return;
+ handle.dataset.dragReady='2';
  let active=false,moved=false,startX=0,startY=0,originX=0,originY=0,pointerId=null;
+ const clamp=()=>{
+  const r=panel.getBoundingClientRect();
+  const x=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-panel.offsetWidth));
+  const y=Math.min(Math.max(0,r.top),Math.max(0,innerHeight-panel.offsetHeight));
+  panel.style.left=x+'px';panel.style.top=y+'px';panel.style.right='auto';panel.style.bottom='auto';
+ };
  handle.addEventListener('pointerdown',e=>{
   if(!panel.classList.contains('docked'))return;
   active=true;moved=false;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
   const r=panel.getBoundingClientRect();originX=r.left;originY=r.top;
-  try{handle.setPointerCapture(pointerId)}catch(_){}
+  try{handle.setPointerCapture(e.pointerId)}catch(_){}
   e.preventDefault();
  });
  handle.addEventListener('pointermove',e=>{
   if(!active||e.pointerId!==pointerId)return;
   const dx=e.clientX-startX,dy=e.clientY-startY;
-  if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
+  if(Math.hypot(dx,dy)>5)moved=true;
   if(!moved)return;
-  const maxX=Math.max(0,window.innerWidth-panel.offsetWidth);
-  const maxY=Math.max(0,window.innerHeight-panel.offsetHeight);
-  const x=Math.min(maxX,Math.max(0,originX+dx));
-  const y=Math.min(maxY,Math.max(0,originY+dy));
+  const x=Math.min(Math.max(0,originX+dx),Math.max(0,innerWidth-panel.offsetWidth));
+  const y=Math.min(Math.max(0,originY+dy),Math.max(0,innerHeight-panel.offsetHeight));
   panel.style.left=x+'px';panel.style.top=y+'px';panel.style.right='auto';panel.style.bottom='auto';
   e.preventDefault();
  });
@@ -3317,19 +3324,15 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   if(!active||e.pointerId!==pointerId)return;
   active=false;try{handle.releasePointerCapture(pointerId)}catch(_){}
   pointerId=null;
-  if(moved){handle.dataset.dragMoved='1';setTimeout(()=>{delete handle.dataset.dragMoved},350)}
+  if(moved){handle.dataset.dragMoved='1';setTimeout(()=>{delete handle.dataset.dragMoved},500)}
  };
  handle.addEventListener('pointerup',finish);
  handle.addEventListener('pointercancel',finish);
  handle.addEventListener('click',e=>{
-  if(handle.dataset.dragMoved==='1'){e.preventDefault();e.stopImmediatePropagation();delete handle.dataset.dragMoved}
+  if(handle.dataset.dragMoved==='1'){e.preventDefault();e.stopImmediatePropagation();delete handle.dataset.dragMoved;return}
+  toggleLiveDagaPanel();
  },true);
- window.addEventListener('resize',()=>{
-  if(!panel.classList.contains('docked')||!panel.style.left)return;
-  const r=panel.getBoundingClientRect();
-  panel.style.left=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-panel.offsetWidth))+'px';
-  panel.style.top=Math.min(Math.max(0,r.top),Math.max(0,innerHeight-panel.offsetHeight))+'px';
- });
+ window.addEventListener('resize',()=>{if(panel.classList.contains('docked'))clamp()});
 })();
 </script>
 </body></html>
