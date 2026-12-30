@@ -17,6 +17,7 @@ on:
       - "entry/index.html"
       - "go/index.html"
       - "company/portal.html"
+      - "live-home/index.html"
       - "owner-console.html"
       - "invite/index.html"
       - "shop-dashboard-v30.html"
