@@ -124,7 +124,7 @@ button{transition:filter .15s,transform .15s;border-radius:14px}button:active{tr
 #dagaLivePanel.docked .livePanelHead .livePanelRestore:active{cursor:grabbing!important}
 @media(min-width:700px){#dagaLivePanel.docked{left:auto!important;right:22px!important;bottom:100px!important;width:76px!important;height:76px!important}}
 /* Independent LIVE DAGA restore bubble: always visible while panel is minimized. */
-#dagaLiveFloatingRestore{display:none;position:fixed!important;right:16px!important;bottom:110px!important;left:auto!important;top:auto!important;width:76px!important;height:76px!important;padding:0!important;margin:0!important;border:2px solid #e8c46b!important;border-radius:50%!important;overflow:hidden!important;background:#100d08!important;box-shadow:0 7px 24px #000d,0 0 16px rgba(232,196,107,.3)!important;z-index:2147483000!important;touch-action:none!important;cursor:grab!important}
+#dagaLiveFloatingRestore{display:none;position:fixed!important;right:16px!important;bottom:calc(125px + env(safe-area-inset-bottom,0px))!important;left:auto!important;top:auto!important;width:76px!important;height:76px!important;padding:0!important;margin:0!important;border:2px solid #e8c46b!important;border-radius:50%!important;overflow:hidden!important;background:#100d08!important;box-shadow:0 7px 24px #000d,0 0 16px rgba(232,196,107,.3)!important;z-index:2147483647!important;touch-action:none!important;cursor:grab!important;pointer-events:auto!important}
 #dagaLiveFloatingRestore img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 18%!important;border:0!important;border-radius:50%!important;pointer-events:none!important;-webkit-user-drag:none!important}
 #dagaLiveFloatingRestore.visible{display:block!important}
 /* Compact mobile ledger density: presentation only */
@@ -3361,7 +3361,20 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   if(typeof close==='function')close.apply(this,arguments);
   sync();
  };
- bubble.addEventListener('click',()=>{panel.classList.remove('docked');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';sync()});
+ bubble.addEventListener('click',()=>{
+  if(bubble.dataset.dragged==='1'){delete bubble.dataset.dragged;return;}
+  panel.classList.remove('docked');
+  if(typeof window.openLiveDagaPanel==='function')window.openLiveDagaPanel();
+  else{
+   panel.classList.add('open');
+   panel.setAttribute('aria-hidden','false');
+   document.body.style.overflow='hidden';
+   const frame=document.getElementById('dagaLiveFrame');
+   if(frame&&!frame.src)frame.src='https://dagamobile10-creator.github.io/DAGA/live-home/?v=live-autostart-20261226';
+   else{try{frame?.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
+  }
+  sync();
+ });
  let drag=null,moved=false;
  bubble.addEventListener('pointerdown',e=>{
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:bubble.getBoundingClientRect().left,top:bubble.getBoundingClientRect().top};moved=false;
