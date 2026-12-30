@@ -22,6 +22,7 @@ const css=document.createElement('style');css.textContent=`
 const root=document.createElement('div');root.id='daga-language';root.className='notranslate';root.innerHTML='<button class="dlg-trigger" type="button" aria-expanded="false" aria-label="Choose country and language"><span class="dlg-flag"></span><span class="dlg-current"></span><span aria-hidden="true">⌄</span></button><section class="dlg-panel" hidden><input type="search" placeholder="ابحث عن دولة أو لغة" aria-label="ابحث عن دولة أو لغة"><div class="dlg-list" role="listbox"></div></section>';document.body.appendChild(root);
 const trigger=root.querySelector('button'),panel=root.querySelector('.dlg-panel'),search=root.querySelector('input'),list=root.querySelector('.dlg-list');
 const translationCache=new Map();
+const originalTextNodes=new Map();
 let translationRun=0;
 function translateNow(){
   window.dispatchEvent(new CustomEvent('daga:localechange',{detail:{country:selected,locale}}));
@@ -32,14 +33,7 @@ function translateNow(){
   translateVisibleText(run);
 }
 function restoreArabic(){
-  document.querySelectorAll('[data-daga-original]').forEach(el=>{
-    const original=el.getAttribute('data-daga-original');
-    if(original!==null){el.textContent=original;el.removeAttribute('data-daga-original');}
-  });
-  document.querySelectorAll('[data-daga-original-html]').forEach(el=>{
-    const original=el.getAttribute('data-daga-original-html');
-    if(original!==null){el.innerHTML=original;el.removeAttribute('data-daga-original-html');}
-  });
+  originalTextNodes.forEach((original,node)=>{if(node.isConnected)node.nodeValue=original;});
 }
 function textElements(){
   const out=[];
@@ -48,7 +42,7 @@ function textElements(){
     if(!p||!n.nodeValue.trim()||p.closest('#daga-language,script,style,textarea,input,select,option,code,pre,[contenteditable=true],[translate=no],.notranslate,[aria-hidden=true]'))return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_ACCEPT;
   }});
-  while(walker.nextNode())out.push(walker.currentNode);
+  while(walker.nextNode()){const node=walker.currentNode;if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);out.push(node);}
   return out;
 }
 async function translateOne(value,target){
@@ -69,7 +63,7 @@ async function translateOne(value,target){
 async function translateVisibleText(run){
   const target=locale==='iw'?'he':locale;
   const nodes=textElements();
-  const unique=[...new Set(nodes.map(n=>n.nodeValue.trim()).filter(t=>t.length>0))];
+  const unique=[...new Set(nodes.map(n=>(originalTextNodes.get(n)||n.nodeValue).trim()).filter(t=>t.length>0))];
   const results=new Map();let cursor=0;
   async function worker(){
     while(cursor<unique.length&&run===translationRun){
@@ -80,7 +74,7 @@ async function translateVisibleText(run){
   await Promise.all(Array.from({length:4},worker));
   if(run!==translationRun)return;
   nodes.forEach(n=>{
-    const original=n.nodeValue;
+    const original=originalTextNodes.get(n)||n.nodeValue;
     const translated=results.get(original.trim());
     if(translated)n.nodeValue=original.replace(original.trim(),translated);
   });
@@ -89,7 +83,7 @@ let translationObserver;
 function observeNewText(){
   if(translationObserver)translationObserver.disconnect();
   translationObserver=new MutationObserver(()=>{if(locale!=='ar'){const run=++translationRun;translateVisibleText(run)}});
-  translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+  translationObserver.observe(document.body,{childList:true,subtree:true});
 }
 function apply(country){selected=country;locale=langs[country]||'en';const data={country,locale};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}document.documentElement.lang='ar';document.documentElement.dir=['ar','fa','ur','iw','he'].includes(locale)?'rtl':'ltr';root.querySelector('.dlg-flag').textContent=flag(country);root.querySelector('.dlg-current').textContent=labels[locale]||languageNames.of(locale)||locale;root.querySelectorAll('.dlg-option').forEach(b=>b.setAttribute('aria-current',String(b.dataset.country===country)));window.dispatchEvent(new CustomEvent('daga:localechange',{detail:data}));}
 function render(q=''){list.textContent='';const query=q.trim().toLocaleLowerCase();countries.filter(c=>{const n=names.of(c)||c,l=labels[langs[c]||'en']||langs[c]||'English';return !query||(n+' '+c+' '+l).toLocaleLowerCase().includes(query)}).forEach(c=>{const lang=langs[c]||'en',b=document.createElement('button');b.type='button';b.className='dlg-option';b.dataset.country=c;b.setAttribute('role','option');b.setAttribute('aria-current',String(c===selected));const left=document.createElement('span');left.textContent=flag(c)+' '+names.of(c)+' · '+(labels[lang]||languageNames.of(lang)||lang);const right=document.createElement('small');right.textContent=c;b.append(left,right);b.addEventListener('click',()=>{apply(c);panel.hidden=true;trigger.setAttribute('aria-expanded','false');translateNow()});list.appendChild(b)})}
