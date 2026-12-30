@@ -10,7 +10,7 @@ export async function handleShopAuth(request, env, url) {
   const routes = new Set([
     "/api/shop/registration/start", "/api/shop/registration/verify",
     "/api/shop/auth/setup/start", "/api/shop/auth/setup/verify",
-    "/api/shop/auth/login", "/api/shop/auth/me", "/api/shop/auth/logout", "/api/shop/auth/recovery/start", "/api/shop/auth/recovery/complete"
+    "/api/shop/auth/login", "/api/shop/auth/me", "/api/shop/auth/business-activity", "/api/shop/auth/logout", "/api/shop/auth/recovery/start", "/api/shop/auth/recovery/complete"
   ]);
   if (!routes.has(path)) return null;
   if (request.method === "OPTIONS") return new Response(null, {status:204,headers:cors(env)});
@@ -25,6 +25,7 @@ export async function handleShopAuth(request, env, url) {
     if (path === "/api/shop/auth/recovery/start" && request.method === "POST") return await recoveryStart(request,env,db);
     if (path === "/api/shop/auth/recovery/complete" && request.method === "POST") return await recoveryComplete(request,env,db);
     if (path === "/api/shop/auth/me" && request.method === "GET") return await me(request,env,db);
+    if (path === "/api/shop/auth/business-activity" && request.method === "POST") return await updateBusinessActivity(request,env,db);
     if (path === "/api/shop/auth/logout" && request.method === "POST") return await logout(request,env,db);
     return json(env,{error:"method_not_allowed"},405);
   } catch (e) {
@@ -222,6 +223,17 @@ async function me(request,env,db){
   const company={id:store.id,publicId:store.public_id,displayName:store.display_name,businessActivity:String(store.business_activity||""),role:account.role,permissions,ledgerEnabled:storeEnabled,subscriptionActive:Boolean(entitlement)||ownerPreview,subscriptionStatus:storeEnabled?"active":"expired_or_missing",smartAssistantEnabled:storeEnabled,historyEnabled:storeEnabled,liveDagaEnabled:Number(liveWordBalance?.remaining||0)>0,liveWordsRemaining:Number(liveWordBalance?.remaining||0),ownerPreview};
   const publicAccount={id:account.id,role:account.role,displayName:account.display_name,emailMasked:maskEmail(account.email),publicId:store.public_id};
   return json(env,{ok:true,account:publicAccount,companies:[company],shops:[company]});
+}
+async function updateBusinessActivity(request,env,db){
+  const account=await authenticatedAccount(request,db);
+  if(!account||account.status!=="approved"||account.role!=="store_owner")return json(env,{error:"company_owner_only"},403);
+  const b=await body(request);if(!b)return json(env,{error:"invalid_json"},400);
+  const businessActivity=String(b.businessActivity||"").trim().replace(/\\s+/g," ").slice(0,140);
+  if(businessActivity.length<2)return json(env,{error:"company_business_activity_required"},400);
+  const now=new Date().toISOString();
+  const result=await db.prepare("UPDATE daga_stores SET business_activity=?,updated_at=? WHERE id=? AND owner_account_id=? AND status='approved' AND owner_list_removed_at IS NULL").bind(businessActivity,now,account.store_id,account.id).run();
+  if(Number(result?.meta?.changes||0)!==1)return json(env,{error:"company_not_found_or_not_approved"},404);
+  return json(env,{ok:true,businessActivity});
 }
 async function logout(request,env,db){
   const t=bearer(request);if(!t)return json(env,{error:"authentication_required"},401);
