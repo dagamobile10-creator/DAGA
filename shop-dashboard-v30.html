@@ -114,18 +114,13 @@ button{transition:filter .15s,transform .15s;border-radius:14px}button:active{tr
 #dagaLivePanel.docked .livePanelHead .livePanelActions{display:none!important}
 #dagaLivePanel.docked .livePanelHead .livePanelRestore{display:flex!important;position:relative!important;z-index:2!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 #dagaLivePanel.docked .livePanelHead{overflow:visible!important}
-/* Premium LIVE DAGA floating restore badge: MH portrait with a subtle DAGA brand stamp. */
-#dagaLivePanel.docked{width:70px!important;height:70px!important;border-radius:22px!important;border:1px solid rgba(240,201,110,.95)!important;background:linear-gradient(145deg,#4a3512,#100d08 65%,#050505)!important;box-shadow:0 9px 30px #000e,0 0 20px rgba(224,181,86,.3),inset 0 0 0 2px rgba(240,201,110,.12)!important}
+/* LIVE DAGA floating restore badge: standalone official DAGA logo only. */
+#dagaLivePanel.docked{width:70px!important;height:70px!important;border-radius:22px!important;border:1px solid rgba(240,201,110,.95)!important;background:radial-gradient(circle at 50% 42%,#38270b,#100d08 68%,#050505)!important;box-shadow:0 9px 30px #000e,0 0 20px rgba(224,181,86,.3),inset 0 0 0 2px rgba(240,201,110,.12)!important}
 #dagaLivePanel.docked .livePanelHead{height:68px!important;flex-basis:68px!important}
-#dagaLivePanel.docked .livePanelHead .livePanelRestore{width:68px!important;height:68px!important;min-height:68px!important;display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border:0!important;border-radius:20px!important;padding:0!important;background:transparent!important;box-shadow:none!important}
-#dagaLivePanel.docked .liveRestorePortrait{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 22%!important;border-radius:18px!important;filter:saturate(.92) contrast(1.04)!important}
-#dagaLivePanel.docked .liveRestoreBrand{position:absolute!important;left:5px!important;bottom:5px!important;display:flex!important;align-items:center!important;justify-content:center!important;width:23px!important;height:23px!important;border:1px solid #f4d37c!important;border-radius:7px!important;background:linear-gradient(145deg,#3a280c,#090806)!important;color:#f7d987!important;font-family:Georgia,serif!important;font-weight:900!important;font-size:17px!important;line-height:1!important;text-shadow:0 0 8px rgba(240,201,110,.7)!important;box-shadow:0 2px 9px #000b!important}
+#dagaLivePanel.docked .livePanelHead .livePanelRestore{width:68px!important;height:68px!important;min-height:68px!important;display:flex!important;position:relative!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border:0!important;border-radius:20px!important;padding:5px!important;background:transparent!important;box-shadow:none!important}
+#dagaLivePanel.docked .liveRestoreLogo{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;border-radius:15px!important}
 #dagaLivePanel.docked .liveRestoreDot{position:absolute!important;right:5px!important;top:5px!important;width:10px!important;height:10px!important;border-radius:50%!important;background:#62d991!important;border:2px solid #171109!important;box-shadow:0 0 9px rgba(98,217,145,.9)!important}
 #dagaLivePanel.docked .livePanelHead .livePanelRestore:active{transform:scale(.96)!important}
-
-
-
-
 /* Compact mobile ledger density: presentation only */
 @media(max-width:600px){
  .tablewrap{max-height:72vh}
@@ -630,7 +625,7 @@ body.daga-startup-loading .daga-wa-support{visibility:hidden!important}
 </main>
 <nav class="bottom" aria-label="التنقل الرئيسي"><button class="active" onclick="showHome()">الرئيسية</button><button onclick="showTeam()">الفريق</button><button class="liveBtn" onclick="openLiveDagaPanel()">LIVE DAGA</button><button onclick="voiceDaga()">🎙️ كلم ضجه</button><button onclick="showReports()">التقارير</button><button onclick="showSettings()">الإعدادات</button></nav>
 <div class="modal" id="modal"><div class="sheet"><button class="close" onclick="closeModal()">×</button><div id="sheet"></div></div></div>
-<div id="dagaLivePanel" aria-hidden="true"><div class="livePanelHead"><span>LIVE DAGA</span><div class="livePanelActions"><button type="button" onclick="dockLiveDagaPanel()">تصغير</button><button type="button" onclick="closeLiveDagaPanel()">إغلاق ×</button></div><button class="livePanelRestore" type="button" onclick="toggleLiveDagaPanel()" aria-label="فتح LIVE DAGA"><img class="liveRestorePortrait" src="https://dagamobile10-creator.github.io/DAGA/assets/mh-owner-portrait.webp" alt="" aria-hidden="true"><span class="liveRestoreBrand" aria-hidden="true">D</span><span class="liveRestoreDot" aria-hidden="true"></span></button></div><iframe id="dagaLiveFrame" title="LIVE DAGA" allow="microphone; autoplay" referrerpolicy="no-referrer"></iframe></div>
+<div id="dagaLivePanel" aria-hidden="true"><div class="livePanelHead"><span>LIVE DAGA</span><div class="livePanelActions"><button type="button" onclick="dockLiveDagaPanel()">تصغير</button><button type="button" onclick="closeLiveDagaPanel()">إغلاق ×</button></div><button class="livePanelRestore" type="button" onclick="toggleLiveDagaPanel()" aria-label="فتح LIVE DAGA"><img class="liveRestoreLogo" src="https://dagamobile10-creator.github.io/DAGA/daga-icon.svg" alt="" aria-hidden="true"><span class="liveRestoreDot" aria-hidden="true"></span></button></div><iframe id="dagaLiveFrame" title="LIVE DAGA" allow="microphone; autoplay" referrerpolicy="no-referrer"></iframe></div>
 <script>
 const defaultCols=[
 {name:'الكروت',entries:[['رصيد أساسي','0'],['كارت وهوا','0'],['كاش أوت','0'],['سوبر باي','0'],['ممكن','0'],['إنستا ١','0'],['إنستا ٢','0'],['البنك الأهلي','0'],['فلوس','0'],['محفظة ١','0'],['محفظة ٢','0'],['محفظة ٣','0'],['محفظة ٤','0'],['تجار','0']]},
