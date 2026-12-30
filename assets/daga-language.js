@@ -21,11 +21,34 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 const root=document.createElement('div');root.id='daga-language';root.className='notranslate';root.innerHTML='<button class="dlg-trigger" type="button" aria-expanded="false" aria-label="Choose country and language"><span class="dlg-flag"></span><span class="dlg-current"></span><span aria-hidden="true">⌄</span></button><section class="dlg-panel" hidden><input type="search" placeholder="ابحث عن دولة أو لغة" aria-label="ابحث عن دولة أو لغة"><div class="dlg-list" role="listbox"></div></section>';document.body.appendChild(root);
 const trigger=root.querySelector('button'),panel=root.querySelector('.dlg-panel'),search=root.querySelector('input'),list=root.querySelector('.dlg-list');
-function translateNow(){window.dispatchEvent(new CustomEvent('daga:localechange',{detail:{country:selected,locale}}));}
+function translateNow(){
+  window.dispatchEvent(new CustomEvent('daga:localechange',{detail:{country:selected,locale}}));
+  const target=locale==='iw'?'iw':locale;
+  const value=target==='ar'?'':('/ar/'+target);
+  try{
+    document.cookie='googtrans='+value+';path=/;max-age=31536000;SameSite=Lax';
+    document.cookie='googtrans='+value+';path=/DAGA;max-age=31536000;SameSite=Lax';
+  }catch(_){}
+  location.reload();
+}
+function installTranslator(){
+  const host=document.createElement('div');host.id='daga-google-translate';host.hidden=true;document.body.appendChild(host);
+  window.googleTranslateElementInit=function(){
+    if(window.google&&google.translate&&google.translate.TranslateElement){
+      new google.translate.TranslateElement({pageLanguage:'ar',autoDisplay:false},'daga-google-translate');
+    }
+  };
+  if(!document.querySelector('script[data-daga-google-translate]')){
+    const s=document.createElement('script');s.dataset.dagaGoogleTranslate='true';
+    s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    s.async=true;document.head.appendChild(s);
+  }
+}
 function apply(country){selected=country;locale=langs[country]||'en';const data={country,locale};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}document.documentElement.lang=locale;document.documentElement.dir=['ar','fa','ur','iw','he'].includes(locale)?'rtl':'ltr';root.querySelector('.dlg-flag').textContent=flag(country);root.querySelector('.dlg-current').textContent=labels[locale]||languageNames.of(locale)||locale;root.querySelectorAll('.dlg-option').forEach(b=>b.setAttribute('aria-current',String(b.dataset.country===country)));window.dispatchEvent(new CustomEvent('daga:localechange',{detail:data}));}
 function render(q=''){list.textContent='';const query=q.trim().toLocaleLowerCase();countries.filter(c=>{const n=names.of(c)||c,l=labels[langs[c]||'en']||langs[c]||'English';return !query||(n+' '+c+' '+l).toLocaleLowerCase().includes(query)}).forEach(c=>{const lang=langs[c]||'en',b=document.createElement('button');b.type='button';b.className='dlg-option';b.dataset.country=c;b.setAttribute('role','option');b.setAttribute('aria-current',String(c===selected));const left=document.createElement('span');left.textContent=flag(c)+' '+names.of(c)+' · '+(labels[lang]||languageNames.of(lang)||lang);const right=document.createElement('small');right.textContent=c;b.append(left,right);b.addEventListener('click',()=>{apply(c);panel.hidden=true;trigger.setAttribute('aria-expanded','false');translateNow()});list.appendChild(b)})}
 trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){search.value='';render();search.focus()}});
 search.addEventListener('input',()=>render(search.value));
 document.addEventListener('pointerdown',e=>{if(!root.contains(e.target)){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}},{capture:true});
 apply(selected);
+installTranslator();
 })();
