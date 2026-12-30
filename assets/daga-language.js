@@ -50,11 +50,11 @@ async function translateOne(value,target){
   if(translationCache.has(key))return translationCache.get(key);
   const saved=stored();const cache=saved.translations||{};
   if(cache[key]){translationCache.set(key,cache[key]);return cache[key];}
-  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(value);
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(value)+'&langpair=ar%7C'+encodeURIComponent(target);
   const response=await fetch(url,{mode:'cors',credentials:'omit'});
   if(!response.ok)throw new Error('translation unavailable');
   const data=await response.json();
-  const translated=(data[0]||[]).map(part=>part[0]||'').join('');
+  const translated=data?.responseData?.translatedText||'';
   if(!translated)throw new Error('empty translation');
   translationCache.set(key,translated);
   try{const next=stored();next.translations=next.translations||{};next.translations[key]=translated;localStorage.setItem(KEY,JSON.stringify(next));}catch(_){}
@@ -91,5 +91,10 @@ trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttr
 search.addEventListener('input',()=>render(search.value));
 document.addEventListener('pointerdown',e=>{if(!root.contains(e.target)){panel.hidden=true;trigger.setAttribute('aria-expanded','false')}},{capture:true});
 apply(selected);
-installTranslator();
+document.documentElement.classList.add('notranslate');
+document.documentElement.setAttribute('translate','no');
+const meta=document.createElement('meta');meta.name='google';meta.content='notranslate';document.head.appendChild(meta);
+try{document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';document.cookie='googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/DAGA';}catch(_){}
+observeNewText();
+translateNow();
 })();
