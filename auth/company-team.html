@@ -35,4 +35,4 @@ $('companyAccountSetupVerify').addEventListener('submit',async e=>{e.preventDefa
 $('companyAccountRecoveryStart').addEventListener('submit',async e=>{e.preventDefault();const email=e.currentTarget.elements.email.value.trim();try{await post('/api/company/auth/recovery/start',{email});$('companyAccountRecoveryComplete').elements.email.value=email;$('companyAccountRecoveryComplete').hidden=false;say('لو الحساب موجود ومؤهل، هيوصل كود الاسترداد على البريد.');}catch(x){say(x.message)}});
 $('companyAccountRecoveryComplete').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{await post('/api/company/auth/recovery/complete',{email:f.elements.email.value.trim(),emailCode:f.elements.emailCode.value.trim(),newPassword:f.elements.newPassword.value});say('تم تغيير كلمة المرور. سجّل دخولك بكلمة المرور الجديدة.');$('companyAccountRecoveryPanel').hidden=true;}catch(x){say(x.message)}});
 })();
-</script><script src="/DAGA/assets/daga-language.js?v=20261230-live-i18n" defer></script></body></html>
+</script><script src="/DAGA/assets/daga-language.js?v=20261230-inapp-i18n" defer></script></body></html>
