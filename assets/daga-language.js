@@ -21,30 +21,77 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 const root=document.createElement('div');root.id='daga-language';root.className='notranslate';root.innerHTML='<button class="dlg-trigger" type="button" aria-expanded="false" aria-label="Choose country and language"><span class="dlg-flag"></span><span class="dlg-current"></span><span aria-hidden="true">⌄</span></button><section class="dlg-panel" hidden><input type="search" placeholder="ابحث عن دولة أو لغة" aria-label="ابحث عن دولة أو لغة"><div class="dlg-list" role="listbox"></div></section>';document.body.appendChild(root);
 const trigger=root.querySelector('button'),panel=root.querySelector('.dlg-panel'),search=root.querySelector('input'),list=root.querySelector('.dlg-list');
+const translationCache=new Map();
+let translationRun=0;
 function translateNow(){
   window.dispatchEvent(new CustomEvent('daga:localechange',{detail:{country:selected,locale}}));
+  document.documentElement.lang='ar';
+  document.documentElement.dir=['ar','fa','ur','iw','he'].includes(locale)?'rtl':'ltr';
+  const run=++translationRun;
+  if(locale==='ar'){restoreArabic();return;}
+  translateVisibleText(run);
+}
+function restoreArabic(){
+  document.querySelectorAll('[data-daga-original]').forEach(el=>{
+    const original=el.getAttribute('data-daga-original');
+    if(original!==null){el.textContent=original;el.removeAttribute('data-daga-original');}
+  });
+  document.querySelectorAll('[data-daga-original-html]').forEach(el=>{
+    const original=el.getAttribute('data-daga-original-html');
+    if(original!==null){el.innerHTML=original;el.removeAttribute('data-daga-original-html');}
+  });
+}
+function textElements(){
+  const out=[];
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    const p=n.parentElement;
+    if(!p||!n.nodeValue.trim()||p.closest('#daga-language,script,style,textarea,input,select,option,code,pre,[contenteditable=true],[translate=no],.notranslate,[aria-hidden=true]'))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  while(walker.nextNode())out.push(walker.currentNode);
+  return out;
+}
+async function translateOne(value,target){
+  const key=target+'|'+value;
+  if(translationCache.has(key))return translationCache.get(key);
+  const saved=stored();const cache=saved.translations||{};
+  if(cache[key]){translationCache.set(key,cache[key]);return cache[key];}
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl='+encodeURIComponent(target)+'&dt=t&q='+encodeURIComponent(value);
+  const response=await fetch(url,{mode:'cors',credentials:'omit'});
+  if(!response.ok)throw new Error('translation unavailable');
+  const data=await response.json();
+  const translated=(data[0]||[]).map(part=>part[0]||'').join('');
+  if(!translated)throw new Error('empty translation');
+  translationCache.set(key,translated);
+  try{const next=stored();next.translations=next.translations||{};next.translations[key]=translated;localStorage.setItem(KEY,JSON.stringify(next));}catch(_){}
+  return translated;
+}
+async function translateVisibleText(run){
   const target=locale==='iw'?'he':locale;
-  const value=target==='ar'?'':'/ar/'+target;
-  try{
-    document.cookie='googtrans='+value+';path=/;max-age=31536000;SameSite=Lax';
-    document.cookie='googtrans='+value+';path=/DAGA;max-age=31536000;SameSite=Lax';
-  }catch(_){}
-  setTimeout(()=>location.reload(),250);
-}
-function installTranslator(){
-  const host=document.createElement('div');host.id='daga-google-translate';host.setAttribute('aria-hidden','true');host.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';document.body.appendChild(host);
-  window.googleTranslateElementInit=function(){
-    if(window.google&&google.translate&&google.translate.TranslateElement){
-      new google.translate.TranslateElement({pageLanguage:'ar',includedLanguages:'en,fr,de,es,pt,it,nl,sv,no,da,fi,pl,cs,sk,hu,ro,bg,el,ru,uk,tr,zh-CN,zh-TW,ja,ko,th,vi,id,ms,tl,he,fa,ur,bn,am,sw',autoDisplay:false,multilanguagePage:true},'daga-google-translate');
+  const nodes=textElements();
+  const unique=[...new Set(nodes.map(n=>n.nodeValue.trim()).filter(t=>t.length>0))];
+  const results=new Map();let cursor=0;
+  async function worker(){
+    while(cursor<unique.length&&run===translationRun){
+      const value=unique[cursor++];
+      try{results.set(value,await translateOne(value,target));}catch(_){}
     }
-  };
-  if(!document.querySelector('script[data-daga-google-translate]')){
-    const s=document.createElement('script');s.dataset.dagaGoogleTranslate='true';
-    s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-    s.async=true;document.head.appendChild(s);
   }
+  await Promise.all(Array.from({length:4},worker));
+  if(run!==translationRun)return;
+  nodes.forEach(n=>{
+    const original=n.nodeValue;
+    const translated=results.get(original.trim());
+    if(translated)n.nodeValue=original.replace(original.trim(),translated);
+  });
 }
-function apply(country){selected=country;locale=langs[country]||'en';const data={country,locale};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}document.documentElement.lang=locale;document.documentElement.dir=['ar','fa','ur','iw','he'].includes(locale)?'rtl':'ltr';root.querySelector('.dlg-flag').textContent=flag(country);root.querySelector('.dlg-current').textContent=labels[locale]||languageNames.of(locale)||locale;root.querySelectorAll('.dlg-option').forEach(b=>b.setAttribute('aria-current',String(b.dataset.country===country)));window.dispatchEvent(new CustomEvent('daga:localechange',{detail:data}));}
+let translationObserver;
+function observeNewText(){
+  if(translationObserver)translationObserver.disconnect();
+  translationObserver=new MutationObserver(()=>{if(locale!=='ar'){const run=++translationRun;translateVisibleText(run)}});
+  translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function apply(country){selected=country;locale=langs[country]||'en';const data={country,locale};try{localStorage.setItem(KEY,JSON.stringify(data))}catch(_){}document.documentElement.lang='ar';document.documentElement.dir=['ar','fa','ur','iw','he'].includes(locale)?'rtl':'ltr';root.querySelector('.dlg-flag').textContent=flag(country);root.querySelector('.dlg-current').textContent=labels[locale]||languageNames.of(locale)||locale;root.querySelectorAll('.dlg-option').forEach(b=>b.setAttribute('aria-current',String(b.dataset.country===country)));window.dispatchEvent(new CustomEvent('daga:localechange',{detail:data}));}
 function render(q=''){list.textContent='';const query=q.trim().toLocaleLowerCase();countries.filter(c=>{const n=names.of(c)||c,l=labels[langs[c]||'en']||langs[c]||'English';return !query||(n+' '+c+' '+l).toLocaleLowerCase().includes(query)}).forEach(c=>{const lang=langs[c]||'en',b=document.createElement('button');b.type='button';b.className='dlg-option';b.dataset.country=c;b.setAttribute('role','option');b.setAttribute('aria-current',String(c===selected));const left=document.createElement('span');left.textContent=flag(c)+' '+names.of(c)+' · '+(labels[lang]||languageNames.of(lang)||lang);const right=document.createElement('small');right.textContent=c;b.append(left,right);b.addEventListener('click',()=>{apply(c);panel.hidden=true;trigger.setAttribute('aria-expanded','false');translateNow()});list.appendChild(b)})}
 trigger.addEventListener('click',()=>{panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){search.value='';render();search.focus()}});
 search.addEventListener('input',()=>render(search.value));
