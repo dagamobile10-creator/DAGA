@@ -58,4 +58,4 @@ $('shopRecoveryComplete').addEventListener('submit',async e=>{e.preventDefault()
 $('shopRegistrationStart').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;regEmail=f.elements.email.value.trim();try{const d=await post('/api/shop/registration/start',{shopName:f.elements.shopName.value.trim(),ownerName:f.elements.ownerName.value.trim(),email:regEmail});$('shopRegistrationVerify').hidden=false;say('تم إرسال كود تأكيد البريد إلى '+(d.emailMasked||regEmail)+'.');}catch(x){say(x.message)}});
 $('shopRegistrationVerify').addEventListener('submit',async e=>{e.preventDefault();try{const d=await post('/api/shop/registration/verify',{email:regEmail,emailCode:e.currentTarget.elements.emailCode.value.trim()});e.currentTarget.hidden=true;say(d.message||'تم تأكيد البريد وإرسال طلب الشركة للمراجعة.');}catch(x){say(x.message)}});
 })();
-</script><script src="/DAGA/assets/daga-language.js?v=20261230-stable-menu" defer></script></body></html>
+</script><script src="/DAGA/assets/daga-language.js?v=20261230-no-google" defer></script></body></html>
