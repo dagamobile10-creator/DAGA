@@ -43,4 +43,4 @@ $('ownerSetupVerify').addEventListener('submit',async e=>{e.preventDefault();con
 $('ownerRecoveryStart').addEventListener('submit',async e=>{e.preventDefault();try{const d=await post('/owner/recovery/start',{});$('ownerRecoveryComplete').hidden=false;say('تم إرسال كود الاسترداد إلى '+(d.emailMasked||'البريد المسجل')+'.');}catch(x){say(x.message)}});
 $('ownerRecoveryComplete').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{await post('/owner/recovery/complete',{emailCode:f.elements.emailCode.value.trim(),newPassword:f.elements.newPassword.value});f.reset();f.hidden=true;say('تم تغيير كلمة المرور. سجل الدخول من جديد.');}catch(x){say(x.message)}});
 })();
-</script><script src="/DAGA/assets/daga-language.js?v=20261230-i18n" defer></script></body></html>
+</script><script src="/DAGA/assets/daga-language.js?v=20261230-live-i18n" defer></script></body></html>
