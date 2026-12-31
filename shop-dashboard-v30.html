@@ -3363,6 +3363,9 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   bubble.classList.remove('visible');
   bubble.hidden=true;
   bubble.style.setProperty('display','none','important');
+  /* A previous drag may leave left/top coordinates on the panel.
+     Clear every drag coordinate before restoring the full-screen panel. */
+  ['left','top','right','bottom','width','height','inset'].forEach(k=>panel.style.removeProperty(k));
   panel.style.removeProperty('display');
   panel.classList.remove('docked');
   panel.classList.add('open');
@@ -3378,7 +3381,7 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
  const originalClose=window.closeLiveDagaPanel;
  window.openLiveDagaPanel=function(){if(panel.classList.contains('docked')){maximize();return;}if(typeof originalOpen==='function')originalOpen.apply(this,arguments);else maximize();};
  window.dockLiveDagaPanel=minimize;
- window.closeLiveDagaPanel=function(){if(typeof originalClose==='function')originalClose.apply(this,arguments);panel.style.removeProperty('display');panel.classList.remove('open','docked');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';bubble.classList.remove('visible');bubble.hidden=true;bubble.style.setProperty('display','none','important');};
+ window.closeLiveDagaPanel=function(){if(typeof originalClose==='function')originalClose.apply(this,arguments);panel.style.removeProperty('display');['left','top','right','bottom','width','height','inset'].forEach(k=>panel.style.removeProperty(k));panel.classList.remove('open','docked');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';bubble.classList.remove('visible');bubble.hidden=true;bubble.style.setProperty('display','none','important');bubble.style.removeProperty('left');bubble.style.removeProperty('top');bubble.style.removeProperty('right');bubble.style.removeProperty('bottom');};
  window.toggleLiveDagaPanel=()=>panel.classList.contains('docked')?maximize():minimize;
  bubble.addEventListener('click',e=>{if(bubble.dataset.dragMoved==='1'){delete bubble.dataset.dragMoved;e.preventDefault();e.stopImmediatePropagation();return;}maximize();},true);
  const clamp=(x,y)=>{const w=bubble.offsetWidth||76,h=bubble.offsetHeight||76;bubble.style.left=Math.min(innerWidth-w,Math.max(0,x))+'px';bubble.style.top=Math.min(innerHeight-h,Math.max(0,y))+'px';bubble.style.right='auto';bubble.style.bottom='auto';};
