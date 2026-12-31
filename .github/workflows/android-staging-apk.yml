@@ -16,6 +16,8 @@ on:
       - "capacitor.config.ts"
       - "www/**"
       - "shop-dashboard-v30.html"
+      - "owner-console.html"
+      - "owner-admin.js"
       - "live-home/index.html"
       - "entry/index.html"
       - "scripts/**"
