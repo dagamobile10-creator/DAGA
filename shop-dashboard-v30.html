@@ -487,6 +487,19 @@ td:first-child{min-width:0!important;background:#080807!important}
  text-shadow:0 0 5px rgba(255,218,115,.82),0 0 12px rgba(255,184,45,.55)!important;
 }
 @media(max-width:360px){.daga-company-brand-lockup{gap:9px!important}.daga-company-brand-lockup img{width:46px!important;height:46px!important}.hero.daga-company-identity h1{font-size:20px!important}}
+
+/* DAGA cross-device typography guard: keep Arabic labels and numeric values
+   separated on Android devices with different font metrics and display scaling. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.entry{gap:10px;align-items:center;min-width:0}
+.entry>div{flex:1 1 auto;min-width:0;max-width:100%}
+.entry .name{display:block;min-width:0;line-height:1.55;overflow-wrap:anywhere;word-break:normal}
+.entry .amount{display:block;flex:0 0 auto;min-width:max-content;max-width:48%;white-space:nowrap;direction:ltr;text-align:left;font-variant-numeric:tabular-nums;line-height:1.35}
+@media(max-width:520px){
+  .entry{gap:8px;padding:11px 9px}
+  .entry .name{font-size:14px;line-height:1.55}
+  .entry .amount{font-size:15px;max-width:48%}
+}
 </style>
 <style id="daga-whatsapp-support-style">.daga-wa-support{position:fixed!important;left:16px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2147483000!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:2px solid #d8b65c!important;outline:0!important;outline-offset:0!important;border-radius:50%!important;background:#25D366!important;color:#fff!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 0 0 2px rgba(242,211,133,.25),0 0 12px rgba(230,184,75,.7),0 3px 14px #0008!important;filter:none!important;text-decoration:none!important;line-height:1!important}.daga-wa-support svg{display:block!important;width:25px!important;height:25px!important;fill:currentColor!important}.daga-wa-support:focus-visible{outline:3px solid #f1d58f!important;outline-offset:3px!important}
 /* Uniform mobile screen scale: shrink the existing interface as one unit; no component redesign. */
