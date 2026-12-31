@@ -3390,6 +3390,35 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
  const finish=e=>{if(!drag||e.pointerId!==drag.id)return;if(moved){bubble.dataset.dragMoved='1';e.preventDefault();}drag=null;try{bubble.releasePointerCapture(e.pointerId)}catch(_){}};
  bubble.addEventListener('pointerup',finish);bubble.addEventListener('pointercancel',finish);
  bubble.style.touchAction='none';
+ /* Android browsers may cancel pointer dragging on a floating button while
+    the page is scrollable. Use native touch tracking as a reliable fallback. */
+ let touchDrag=null,touchMoved=false;
+ bubble.addEventListener('touchstart',e=>{
+  if(!panel.classList.contains('docked')||!e.touches.length)return;
+  const t=e.touches[0],r=bubble.getBoundingClientRect();
+  touchDrag={id:t.identifier,x:t.clientX,y:t.clientY,left:r.left,top:r.top};
+  touchMoved=false;
+  e.preventDefault();
+ },{passive:false,capture:true});
+ document.addEventListener('touchmove',e=>{
+  if(!touchDrag)return;
+  const t=Array.from(e.touches).find(x=>x.identifier===touchDrag.id);
+  if(!t)return;
+  const dx=t.clientX-touchDrag.x,dy=t.clientY-touchDrag.y;
+  if(Math.hypot(dx,dy)>4)touchMoved=true;
+  if(touchMoved){clamp(touchDrag.left+dx,touchDrag.top+dy);e.preventDefault();}
+ },{passive:false,capture:true});
+ const endTouch=e=>{
+  if(!touchDrag)return;
+  if(touchMoved){
+   bubble.dataset.dragMoved='1';
+   e.preventDefault();
+   e.stopImmediatePropagation();
+  }
+  touchDrag=null;
+ };
+ document.addEventListener('touchend',endTouch,{passive:false,capture:true});
+ document.addEventListener('touchcancel',endTouch,{passive:false,capture:true});
 })();
 </script>
 </body></html>
