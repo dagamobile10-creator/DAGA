@@ -49,6 +49,22 @@ export async function handleOwnerAdmin(request, env, url) {
       return json(env,{ok:true,whatsapp:phone,contacts});
     }
 
+    const supportContactDeleteMatch = path.match(/^\/owner\/admin\/support-contact\/([a-zA-Z0-9-]{1,80})$/);
+    if (supportContactDeleteMatch && request.method === "DELETE") {
+      if (owner.isProgramStaff) return json(env,{error:"program_owner_only"},403);
+      const actorId = supportContactDeleteMatch[1];
+      const row = await db.prepare("SELECT setting_value FROM daga_app_settings WHERE setting_key='support_contacts_v1'").first();
+      let contacts=[];try{const parsed=JSON.parse(row?.setting_value||"[]");if(Array.isArray(parsed))contacts=parsed;}catch(_){}
+      const target=contacts.find(x=>x&&String(x.actorId||"")===actorId);
+      if(!target)return json(env,{error:"support_contact_not_found"},404);
+      contacts=contacts.filter(x=>!x||String(x.actorId||"")!==actorId);
+      const now=new Date().toISOString();
+      await db.prepare("INSERT INTO daga_app_settings (setting_key,setting_value,updated_by,updated_at) VALUES ('support_contacts_v1',?,?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(JSON.stringify(contacts),owner.id,now).run();
+      if(actorId==="legacy-owner") await db.prepare("UPDATE daga_app_settings SET setting_value='',updated_by=?,updated_at=? WHERE setting_key='support_whatsapp'").bind(owner.id,now).run();
+      await audit(db,owner.id,"support_contact_deleted","daga_app_settings",actorId,{role:target.role||null});
+      return json(env,{ok:true,contacts});
+    }
+
     if (path === "/owner/admin/dashboard-preview" && request.method === "POST") {
       const b = await readJson(request); if (!b) return json(env,{error:"invalid_json"},400);
       const storeId = String(b.storeId || "").trim();
