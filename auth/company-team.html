@@ -8,7 +8,23 @@
 <p id="dagaCompanyLoginNotice" role="status" aria-live="polite" hidden style="color:#f5d98e;text-align:center"></p><div class="action-list"><button id="openCompanyAccountSetup" class="btn btn-secondary" type="button"><span>إنشاء حساب وقبول دعوة الشركه</span></button><button id="openCompanyAccountRecovery" class="btn btn-secondary" type="button"><span>استرداد كلمة المرور</span></button></div><p class="helper">استخدم بيانات الحساب المرتبط بدعوة الشركه.</p>
 <section id="companyAccountSetupPanel" hidden class="action-list" style="margin-top:14px"><p class="role-subtitle">تفعيل كلمة المرور للحساب المدعو</p><form id="companyAccountSetupStart" class="auth-form"><label class="field"><input type="email" name="email" placeholder="البريد الإلكتروني" required></label><button class="btn btn-secondary" type="submit"><span>إرسال كود التفعيل</span></button></form><form id="companyAccountSetupVerify" class="auth-form" hidden><label class="field"><input name="email" type="email" placeholder="البريد الإلكتروني" required></label><label class="field"><input name="emailCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="كود التفعيل المرسل للبريد" required></label><label class="field"><input name="password" type="password" minlength="14" placeholder="كلمة مرور جديدة (14 حرفًا على الأقل)" required></label><button class="btn btn-primary" type="submit"><span>حفظ كلمة المرور</span></button></form></section>
 <section id="companyAccountRecoveryPanel" hidden class="action-list" style="margin-top:14px"><p class="role-subtitle">استرداد كلمة المرور</p><form id="companyAccountRecoveryStart" class="auth-form"><label class="field"><input type="email" name="email" placeholder="البريد الإلكتروني" required></label><button class="btn btn-secondary" type="submit"><span>إرسال كود الاسترداد</span></button></form><form id="companyAccountRecoveryComplete" class="auth-form" hidden><label class="field"><input name="email" type="email" placeholder="البريد الإلكتروني" required></label><label class="field"><input name="emailCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="كود الاسترداد المرسل للبريد" required></label><label class="field"><input name="newPassword" type="password" minlength="14" placeholder="كلمة مرور جديدة (14 حرفًا على الأقل)" required></label><button class="btn btn-primary" type="submit"><span>تغيير كلمة المرور</span></button></form></section>
-<p id="companyAccountActionNotice" role="status" aria-live="polite" hidden style="color:#f5d98e;text-align:center"></p><div class="support-row"><a class="whatsapp" href="https://wa.me/201020124846" target="_blank" rel="noopener noreferrer" aria-label="دعم ضجّه عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z" fill="currentColor"/></svg></a><span class="support-label">دعم التطبيق</span></div></section></main><style id="daga-company-team-identity-fix">/* Use the approved composite hero artwork once; suppress duplicate foreground portrait and logo. */.auth-shell .auth-hero>.auth-hero-art,.auth-shell .auth-hero>.auth-brand{display:none!important}.auth-shell .auth-hero{background-repeat:no-repeat!important;background-position:center top!important;background-size:116% auto!important}</style>
+
+<section id="companyInviteActivation" hidden class="action-list" style="margin-top:14px">
+<p class="role-subtitle">قبول دعوة الشركه</p>
+<p class="helper">أكمل بياناتك لتفعيل عضويتك في الشركه.</p>
+<form id="companyInviteRegister" class="auth-form">
+<label class="field"><input name="displayName" type="text" autocomplete="name" placeholder="الاسم" required></label>
+<label class="field"><input name="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني" required></label>
+<button class="btn btn-primary" type="submit"><span>إرسال كود التفعيل</span></button>
+</form>
+<form id="companyInviteVerify" class="auth-form" hidden>
+<label class="field"><input name="emailCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="كود التفعيل المرسل للبريد" required></label>
+<label class="field"><input name="password" type="password" minlength="14" placeholder="كلمة مرور جديدة (14 حرفًا على الأقل)" required></label>
+<button class="btn btn-primary" type="submit"><span>تأكيد وقبول الدعوة</span></button>
+</form>
+<button id="companyInviteUseLogin" class="btn btn-secondary" type="button">عندي حساب بالفعل — دخول وقبول الدعوة</button>
+</section>
+\n<p id="companyAccountActionNotice" role="status" aria-live="polite" hidden style="color:#f5d98e;text-align:center"></p><div class="support-row"><a class="whatsapp" href="https://wa.me/201020124846" target="_blank" rel="noopener noreferrer" aria-label="دعم ضجّه عبر واتساب"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.53c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.13-.42-2.15-1.33-.79-.7-1.33-1.57-1.49-1.84-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.48.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.48-.07-.14-.61-1.47-.84-2.01-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.48.07-.73.34-.25.27-.95.93-.95 2.26s.98 2.62 1.11 2.8c.14.18 1.92 2.93 4.65 4.11.65.28 1.16.45 1.56.57.66.21 1.26.18 1.73.11.53-.08 1.6-.65 1.83-1.29.23-.63.23-1.18.16-1.29-.07-.11-.25-.18-.52-.32zM16.03 3C8.85 3 3.01 8.83 3.01 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A13 13 0 1 0 16.03 3zm0 23.7c-2.02 0-4-.54-5.72-1.57l-.41-.24-3.96 1.04 1.06-3.86-.27-.42A10.67 10.67 0 1 1 16.03 26.7z" fill="currentColor"/></svg></a><span class="support-label">دعم التطبيق</span></div></section></main><style id="daga-company-team-identity-fix">/* Use the approved composite hero artwork once; suppress duplicate foreground portrait and logo. */.auth-shell .auth-hero>.auth-hero-art,.auth-shell .auth-hero>.auth-brand{display:none!important}.auth-shell .auth-hero{background-repeat:no-repeat!important;background-position:center top!important;background-size:116% auto!important}</style>
 <style id="daga-company-team-whatsapp-fix">
 /* DAGA COMPANY TEAM WHATSAPP FIX */
 body .support-row > a.whatsapp{
@@ -35,4 +51,61 @@ $('companyAccountSetupVerify').addEventListener('submit',async e=>{e.preventDefa
 $('companyAccountRecoveryStart').addEventListener('submit',async e=>{e.preventDefault();const email=e.currentTarget.elements.email.value.trim();try{await post('/api/company/auth/recovery/start',{email});$('companyAccountRecoveryComplete').elements.email.value=email;$('companyAccountRecoveryComplete').hidden=false;say('لو الحساب موجود ومؤهل، هيوصل كود الاسترداد على البريد.');}catch(x){say(x.message)}});
 $('companyAccountRecoveryComplete').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{await post('/api/company/auth/recovery/complete',{email:f.elements.email.value.trim(),emailCode:f.elements.emailCode.value.trim(),newPassword:f.elements.newPassword.value});say('تم تغيير كلمة المرور. سجّل دخولك بكلمة المرور الجديدة.');$('companyAccountRecoveryPanel').hidden=true;}catch(x){say(x.message)}});
 })();
-</script><script src="/DAGA/assets/daga-language.js?v=20261230-centered-fix" defer></script></body></html>
+</script>
+<script id="daga-company-invite-activation">
+(()=> {
+ const API='https://daga-voice.dagamobile10.workers.dev';
+ const params=location.hash.startsWith('#invite?')?new URLSearchParams(location.hash.slice(8)) : null;
+ const token=params?.get('token')||'';
+ if(!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return;
+ history.replaceState(null,'',location.pathname+location.search);
+ const panel=document.getElementById('companyInviteActivation');
+ const register=document.getElementById('companyInviteRegister');
+ const verify=document.getElementById('companyInviteVerify');
+ const notice=document.getElementById('companyAccountActionNotice');
+ const login=document.getElementById('dagaCompanyLoginBridge');
+ const loginButton=login?.querySelector('button[type="submit"]');
+ panel.hidden=false;
+ document.getElementById('companyAccountSetupPanel').hidden=true;
+ document.getElementById('companyAccountRecoveryPanel').hidden=true;
+ const say=(s)=>{notice.hidden=false;notice.textContent=s};
+ async function post(path,data,auth){
+   const headers={'Content-Type':'application/json'};
+   if(auth) headers.Authorization='Bearer '+auth;
+   const r=await fetch(API+path,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store',credentials:'omit'});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok) throw new Error(d.error||'تعذر إكمال العملية');
+   return d;
+ }
+ register.addEventListener('submit',async e=>{
+   e.preventDefault();const f=e.currentTarget;
+   try{
+     await post('/api/company/auth/register',{token,displayName:f.elements.displayName.value.trim(),email:f.elements.email.value.trim()});
+     verify.dataset.email=f.elements.email.value.trim();
+     verify.hidden=false;register.hidden=true;
+     say('اتبعث كود التحقق على البريد الإلكتروني. أدخل الكود وكلمة المرور لإكمال قبول الدعوة.');
+   }catch(x){say(x.message)}
+ });
+ verify.addEventListener('submit',async e=>{
+   e.preventDefault();const f=e.currentTarget;
+   try{
+     const d=await post('/api/company/auth/register/verify',{token,displayName:register.elements.displayName.value.trim(),email:verify.dataset.email,emailCode:f.elements.emailCode.value.trim(),password:f.elements.password.value});
+     say('تم إنشاء الحساب وقبول الدعوة بنجاح. تقدر تسجل الدخول الآن.');
+     panel.hidden=true;
+   }catch(x){say(x.message)}
+ });
+ document.getElementById('companyInviteUseLogin').addEventListener('click',async()=>{
+   const email=login.elements.email.value.trim(),password=login.elements.password.value;
+   if(!email||!password){say('اكتب البريد الإلكتروني وكلمة المرور في حقول تسجيل الدخول بالأعلى أولاً.');login.elements.email.focus();return}
+   const b=document.getElementById('companyInviteUseLogin');b.disabled=true;
+   try{
+     const auth=await post('/api/company/auth/login',{email,password});
+     await post('/api/company/invitations/accept',{token},auth.sessionToken);
+     say('تم تسجيل الدخول وقبول الدعوة بنجاح.');panel.hidden=true;
+     sessionStorage.setItem('DAGA_COMPANY_PORTAL_BRIDGE',JSON.stringify({token:auth.sessionToken,createdAt:Date.now()}));
+     location.replace('/DAGA/company/portal.html?from=login&v=1212');
+   }catch(x){say(x.message);b.disabled=false}
+ });
+})();
+</script>
+<script src="/DAGA/assets/daga-language.js?v=20261230-centered-fix" defer></script></body></html>
