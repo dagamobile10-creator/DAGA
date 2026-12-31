@@ -283,7 +283,7 @@ function requestDashboardOrder(text){
  if(!dashboardWindow)return Promise.resolve({handled:false});
  const id='live-order-'+(++liveOrderRequestSeq)+'-'+Date.now();
  return new Promise(resolve=>{
-  const timer=setTimeout(()=>{liveOrderWaiters.delete(id);resolve({handled:false})},2500);
+  const timer=setTimeout(()=>{liveOrderWaiters.delete(id);resolve({handled:false})},800);
   liveOrderWaiters.set(id,result=>{clearTimeout(timer);liveOrderWaiters.delete(id);resolve(result)});
   try{dashboardWindow.postMessage({type:'DAGA_LIVE_ORDER_REQUEST',id,text:String(text||'')},window.location.origin);}
   catch(_){clearTimeout(timer);liveOrderWaiters.delete(id);resolve({handled:false});}
@@ -354,7 +354,7 @@ const DAGA_SERVER_USER_KEY='daga_mh_server_user_v1';
 function dagaCompanyScope(){try{return sessionStorage.getItem('daga_company_id_v1')||'unlinked'}catch(e){return 'unlinked'}}
 function dagaScopedKey(base){return base+':'+dagaCompanyScope()}
 function dagaServerUserId(){try{const key=dagaScopedKey(DAGA_SERVER_USER_KEY);let id=localStorage.getItem(key);if(!id){id=crypto.randomUUID();localStorage.setItem(key,id)}return id}catch(e){return ''}}
-async function loadServerMemory(){const userId=dagaServerUserId();if(!userId)return null;try{const r=await fetch(DAGA_API_BASE+'/memory?userId='+encodeURIComponent(userId),{signal:AbortSignal.timeout(2500),headers:dagaAuthHeaders()});if(!r.ok)return null;const d=await r.json();return d&&d.ok&&d.persistent?d.memory:null}catch(e){return null}}
+async function loadServerMemory(){const userId=dagaServerUserId();if(!userId)return null;try{const r=await fetch(DAGA_API_BASE+'/memory?userId='+encodeURIComponent(userId),{signal:AbortSignal.timeout(650),headers:dagaAuthHeaders()});if(!r.ok)return null;const d=await r.json();return d&&d.ok&&d.persistent?d.memory:null}catch(e){return null}}
 async function saveServerMemory(profile,history){const userId=dagaServerUserId();if(!userId)return false;try{const r=await fetch(DAGA_API_BASE+'/memory',{method:'POST',signal:AbortSignal.timeout(2500),headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({userId,profile,history})});return r.ok}catch(e){return false}}
 function loadDagaMemory(){
 try{
@@ -488,9 +488,9 @@ if(!live&&!singleMode){replying=false;return}
 const cleanReply=cleanAssistantReply(data.reply);
 const finalHistory=[...nextHistory,{role:'assistant',content:cleanReply}].slice(-100);
 saveDagaMemory(finalHistory.slice(-16));
-await saveServerMemory(longMemory,finalHistory);
 daga.textContent=cleanReply;
 speak(cleanReply);
+saveServerMemory(longMemory,finalHistory).catch(()=>{});
 }catch(e){
 console.error(e);
 replying=false;
