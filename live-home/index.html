@@ -519,11 +519,25 @@ const token=++speechToken;
 if(window.__dagaAudio){try{window.__dagaAudio.pause();window.__dagaAudio.currentTime=0}catch(e){}window.__dagaAudio=null}
 if('speechSynthesis' in window)speechSynthesis.cancel();
 fetch(DAGA_API_BASE+'/tts',{method:'POST',headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'live_daga',text})})
-.then(async r=>{if(!r.ok)throw new Error(await r.text());const blob=await r.blob();if(token!==speechToken)return;state.textContent='ضجه بيتكلم…';
-const url=URL.createObjectURL(blob);if(token!==speechToken){URL.revokeObjectURL(url);return}const a=new Audio(url);window.__dagaAudio=a;
-a.onended=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;try{window.__dagaRefreshQuota?.()}catch(e){}replying=false;if(live&&!muted){state.textContent='مستعد أسمعك';setTimeout(startListening,100)}else{singleMode=false;mic.textContent='🎙️';status.textContent='جاهز';state.textContent='خلصنا الأمر. اضغط المايك لو عندك أمر تاني'}};
-a.onerror=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;replying=false;state.textContent='حصلت مشكلة في صوت ضجه';if(live&&!muted)setTimeout(startListening,100);else singleMode=false};
-a.play().catch(()=>{});
+.then(async r=>{
+ if(!r.ok)throw new Error(await r.text());if(token!==speechToken)return;
+ state.textContent='ضجه بيتكلم…';
+ const finish=()=>{if(window.__dagaAudio===a)window.__dagaAudio=null;try{window.__dagaRefreshQuota?.()}catch(e){}replying=false;if(live&&!muted){state.textContent='مستعد أسمعك';setTimeout(startListening,100)}else{singleMode=false;mic.textContent='🎙️';status.textContent='جاهز';state.textContent='خلصنا الأمر. اضغط المايك لو عندك أمر تاني'}};
+ const fail=()=>{if(window.__dagaAudio===a)window.__dagaAudio=null;replying=false;state.textContent='حصلت مشكلة في صوت ضجه';if(live&&!muted)setTimeout(startListening,100);else singleMode=false};
+ const mime='audio/mpeg';
+ if(window.MediaSource&&MediaSource.isTypeSupported(mime)&&r.body){
+  const ms=new MediaSource(),url=URL.createObjectURL(ms),a=new Audio();a.src=url;window.__dagaAudio=a;
+  a.onended=()=>{URL.revokeObjectURL(url);finish()};a.onerror=()=>{URL.revokeObjectURL(url);fail()};
+  await new Promise((resolve,reject)=>{ms.addEventListener('sourceopen',resolve,{once:true});ms.addEventListener('error',reject,{once:true})});
+  if(token!==speechToken){URL.revokeObjectURL(url);return}
+  const sb=ms.addSourceBuffer(mime),reader=r.body.getReader();let ended=false,queue=[];
+  const drain=()=>{if(!sb.updating&&queue.length)sb.appendBuffer(queue.shift());else if(ended&&!sb.updating&&!queue.length&&ms.readyState==='open')ms.endOfStream()};
+  sb.addEventListener('updateend',drain);
+  const pump=async()=>{while(true){const {done,value}=await reader.read();if(done){ended=true;drain();break}queue.push(value);drain();if(a.paused&&a.readyState>=2)a.play().catch(()=>{})}};
+  await pump();return;
+ }
+ const blob=await r.blob();if(token!==speechToken)return;const url=URL.createObjectURL(blob),a=new Audio(url);window.__dagaAudio=a;
+ a.onended=()=>{URL.revokeObjectURL(url);finish()};a.onerror=()=>{URL.revokeObjectURL(url);fail()};a.play().catch(()=>{});
 })
 .catch(e=>{if(token!==speechToken)return;console.error(e);replying=false;state.textContent='حصلت مشكلة في صوت ضجه';if(live&&!muted)setTimeout(startListening,100);else singleMode=false})
 }
