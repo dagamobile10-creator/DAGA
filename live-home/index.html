@@ -512,14 +512,27 @@ function cleanAssistantReply(value){
  text=text.replace(/([\u0600-\u06FF]{2,})(?:\s+\1)+/giu,'$1');
  return text.trim();
 }
-let dagaAudioPlayer=null;
+let dagaAudioPlayer=null,dagaAudioUnlocked=false;
 function primeDagaAudio(){
  try{
   if(!dagaAudioPlayer){dagaAudioPlayer=new Audio();dagaAudioPlayer.preload='auto';}
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(Ctx){window.__dagaAudioContext=window.__dagaAudioContext||new Ctx();if(window.__dagaAudioContext.state==='suspended')window.__dagaAudioContext.resume().catch(()=>{});}
   dagaAudioPlayer.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   const p=dagaAudioPlayer.play();
-  if(p&&typeof p.then==='function')p.then(()=>{dagaAudioPlayer.pause();dagaAudioPlayer.currentTime=0;}).catch(()=>{});
+  if(p&&typeof p.then==='function')p.then(()=>{dagaAudioUnlocked=true;dagaAudioPlayer.pause();dagaAudioPlayer.currentTime=0;}).catch(()=>{});
  }catch(e){}
+}
+function speakFallback(text){
+ if(!('speechSynthesis'in window))return false;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';u.rate=1.02;u.pitch=1;
+  const voices=speechSynthesis.getVoices();const v=voices.find(x=>/^ar(-|_)?EG/i.test(x.lang))||voices.find(x=>/^ar/i.test(x.lang));if(v)u.voice=v;
+  u.onend=()=>{replying=false;if(live&&!muted){state.textContent='مستعد أسمعك';setTimeout(startListening,100)}else{singleMode=false;state.textContent='خلصنا الأمر. اضغط المايك لو عندك أمر تاني'}};
+  u.onerror=()=>{replying=false;state.textContent='تعذر تشغيل الصوت؛ راجع صوت الجهاز واضغط المايك مرة أخرى'};
+  speechSynthesis.speak(u);state.textContent='ضجه بيتكلم…';return true;
+ }catch(e){return false}
 }
 async function speak(text){
  text=cleanAssistantReply(text);
@@ -529,22 +542,25 @@ async function speak(text){
   if(!dagaAudioPlayer)dagaAudioPlayer=new Audio();
   dagaAudioPlayer.pause();dagaAudioPlayer.onended=null;dagaAudioPlayer.onerror=null;
   if('speechSynthesis'in window)speechSynthesis.cancel();
-  const r=await fetch(DAGA_API_BASE+'/tts',{method:'POST',headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'live_daga',text})});
-  if(!r.ok)throw new Error('TTS '+r.status+': '+(await r.text()).slice(0,180));
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+  let r;
+  try{r=await fetch(DAGA_API_BASE+'/tts',{method:'POST',signal:controller.signal,headers:dagaAuthHeaders({'Content-Type':'application/json'}),body:JSON.stringify({mode:'live_daga',text})});}
+  finally{clearTimeout(timer)}
+  if(!r.ok)throw new Error('TTS '+r.status+': '+(await r.text()).slice(0,140));
   if(token!==speechToken)return;
   const blob=await r.blob();
   if(token!==speechToken)return;
-  const url=URL.createObjectURL(blob);
-  const a=dagaAudioPlayer;
+  if(!blob.size)throw new Error('empty_audio');
+  const url=URL.createObjectURL(blob),a=dagaAudioPlayer;
   a.src=url;a.currentTime=0;window.__dagaAudio=a;
   a.onended=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;try{window.__dagaRefreshQuota?.()}catch(e){}replying=false;if(live&&!muted){state.textContent='مستعد أسمعك';setTimeout(startListening,100)}else{singleMode=false;mic.textContent='🎙️';status.textContent='جاهز';state.textContent='خلصنا الأمر. اضغط المايك لو عندك أمر تاني'}};
-  a.onerror=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;replying=false;state.textContent='تعذر تشغيل صوت ضجه؛ اضغط زر المايك مرة ثم جرّب';if(live&&!muted)setTimeout(startListening,300);else singleMode=false};
+  a.onerror=()=>{URL.revokeObjectURL(url);if(window.__dagaAudio===a)window.__dagaAudio=null;if(!speakFallback(text)){replying=false;state.textContent='تعذر تشغيل صوت ضجه'}};
   try{await a.play();state.textContent='ضجه بيتكلم…';}
-  catch(playError){console.error('DAGA audio playback blocked',playError);state.textContent='المتصفح منع تشغيل الصوت. اضغط زر المايك مرة لإتاحة الصوت ثم اسأل ضجه من جديد.';replying=false;if(live&&!muted)setTimeout(startListening,500);}
+  catch(playError){console.error('DAGA audio playback blocked',playError);if(!speakFallback(text)){replying=false;state.textContent='المتصفح منع تشغيل الصوت؛ اضغط زر المايك مرة ثم جرّب'} }
  }catch(e){
   if(token!==speechToken)return;
-  console.error('DAGA TTS failed',e);replying=false;state.textContent='تعذر تشغيل صوت ضجه: '+String(e.message||e).slice(0,100);
-  if(live&&!muted)setTimeout(startListening,500);else singleMode=false;
+  console.error('DAGA TTS failed; using device speech fallback',e);
+  if(!speakFallback(text)){replying=false;state.textContent='تعذر تشغيل صوت ضجه: '+String(e.message||e).slice(0,80);if(live&&!muted)setTimeout(startListening,500);else singleMode=false;}
  }
 }
 function stopVoice(){speechToken++;if('speechSynthesis'in window)speechSynthesis.cancel();if(window.__dagaAudio){const a=window.__dagaAudio;window.__dagaAudio=null;try{a.onended=null;a.onerror=null;a.pause();a.currentTime=0}catch(e){}}replying=false;if(!live)singleMode=false;state.textContent='تم إيقاف الصوت';if(live&&!muted)setTimeout(startListening,100);else status.textContent='جاهز'}
