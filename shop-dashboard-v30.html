@@ -3385,40 +3385,30 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
  window.toggleLiveDagaPanel=()=>panel.classList.contains('docked')?maximize():minimize;
  bubble.addEventListener('click',e=>{if(bubble.dataset.dragMoved==='1'){delete bubble.dataset.dragMoved;e.preventDefault();e.stopImmediatePropagation();return;}maximize();},true);
  const clamp=(x,y)=>{const w=bubble.offsetWidth||76,h=bubble.offsetHeight||76;bubble.style.setProperty('left',Math.min(innerWidth-w,Math.max(0,x))+'px','important');bubble.style.setProperty('top',Math.min(innerHeight-h,Math.max(0,y))+'px','important');bubble.style.setProperty('right','auto','important');bubble.style.setProperty('bottom','auto','important');};
- bubble.addEventListener('pointerdown',e=>{if(!panel.classList.contains('docked'))return;const r=bubble.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};moved=false;try{bubble.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();},{passive:false});
- bubble.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)moved=true;if(moved){clamp(drag.left+dx,drag.top+dy);e.preventDefault();}},{passive:false});
- const finish=e=>{if(!drag||e.pointerId!==drag.id)return;if(moved){bubble.dataset.dragMoved='1';e.preventDefault();}drag=null;try{bubble.releasePointerCapture(e.pointerId)}catch(_){}};
- bubble.addEventListener('pointerup',finish);bubble.addEventListener('pointercancel',finish);
- bubble.style.touchAction='none';
- /* Android browsers may cancel pointer dragging on a floating button while
-    the page is scrollable. Use native touch tracking as a reliable fallback. */
+ /* Long-press then drag, using native touch events for Android browsers. */
  let touchDrag=null,touchMoved=false;
  bubble.addEventListener('touchstart',e=>{
-  if(!panel.classList.contains('docked')||!e.touches.length)return;
+  if(!panel.classList.contains('docked')||e.touches.length!==1)return;
   const t=e.touches[0],r=bubble.getBoundingClientRect();
-  touchDrag={id:t.identifier,x:t.clientX,y:t.clientY,left:r.left,top:r.top};
+  touchDrag={id:t.identifier,x:t.clientX,y:t.clientY,left:r.left,top:r.top,at:Date.now()};
   touchMoved=false;
-  e.preventDefault();
- },{passive:false,capture:true});
+ },{passive:true,capture:true});
  document.addEventListener('touchmove',e=>{
   if(!touchDrag)return;
   const t=Array.from(e.touches).find(x=>x.identifier===touchDrag.id);
   if(!t)return;
   const dx=t.clientX-touchDrag.x,dy=t.clientY-touchDrag.y;
-  if(Math.hypot(dx,dy)>4)touchMoved=true;
+  if(Date.now()-touchDrag.at>=180&&Math.hypot(dx,dy)>3)touchMoved=true;
   if(touchMoved){clamp(touchDrag.left+dx,touchDrag.top+dy);e.preventDefault();}
  },{passive:false,capture:true});
  const endTouch=e=>{
   if(!touchDrag)return;
-  if(touchMoved){
-   bubble.dataset.dragMoved='1';
-   e.preventDefault();
-   e.stopImmediatePropagation();
-  }
+  if(touchMoved){bubble.dataset.dragMoved='1';e.preventDefault();e.stopImmediatePropagation();}
   touchDrag=null;
  };
  document.addEventListener('touchend',endTouch,{passive:false,capture:true});
  document.addEventListener('touchcancel',endTouch,{passive:false,capture:true});
+ bubble.style.setProperty('touch-action','none','important');
 })();
 </script>
 </body></html>
