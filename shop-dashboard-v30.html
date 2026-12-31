@@ -2278,7 +2278,7 @@ window.addEventListener('message',function(event){
   const user=window.DAGA_AUTH_USER||{};
   try{event.source.postMessage({type:'DAGA_AUTH',token:String(window.DAGA_SESSION_TOKEN||''),companyId:String(user.storeId||''),autoStartLive:true},origin);}catch(_){}
   sendLiveDashboardSnapshot();
-  if(!dagaLiveSnapshotTimer)dagaLiveSnapshotTimer=setInterval(()=>{if(!dagaLiveWindow){clearInterval(dagaLiveSnapshotTimer);dagaLiveSnapshotTimer=null;return;}sendLiveDashboardSnapshot();},1500);
+  if(!dagaLiveSnapshotTimer)dagaLiveSnapshotTimer=setInterval(()=>{if(!dagaLiveWindow){clearInterval(dagaLiveSnapshotTimer);dagaLiveSnapshotTimer=null;return;}sendLiveDashboardSnapshot();},10000);
   return;
  }
  if(!event.data||event.data.type!=='DAGA_LIVE_ORDER_REQUEST')return;
@@ -3366,7 +3366,7 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   }else{
    try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}
   }
-  if(typeof window.sendLiveDashboardSnapshot==='function')setTimeout(()=>window.sendLiveDashboardSnapshot(),350);
+  // Snapshot is sent by the iframe-ready handshake; avoid duplicate heavy dashboard scans on restore.
  }
  // Every entry point, including the fixed bottom navigation button, uses the same restore path.
  const originalOpen=window.openLiveDagaPanel;
