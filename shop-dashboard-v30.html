@@ -3354,12 +3354,14 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   panel.setAttribute('aria-hidden','true');
   panel.style.setProperty('display','none','important');
   document.body.style.overflow='';
+  bubble.hidden=false;
   bubble.classList.add('visible');
-  bubble.style.display='block';
+  bubble.style.setProperty('display','block','important');
   try{frame.contentWindow.postMessage({type:'DAGA_LIVE_DOCKED'},'https://dagamobile10-creator.github.io')}catch(_){}
  }
  function maximize(){
   bubble.classList.remove('visible');
+  bubble.hidden=true;
   bubble.style.setProperty('display','none','important');
   panel.style.removeProperty('display');
   panel.classList.remove('docked');
@@ -3376,7 +3378,7 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
  const originalClose=window.closeLiveDagaPanel;
  window.openLiveDagaPanel=function(){if(panel.classList.contains('docked')){maximize();return;}if(typeof originalOpen==='function')originalOpen.apply(this,arguments);else maximize();};
  window.dockLiveDagaPanel=minimize;
- window.closeLiveDagaPanel=function(){bubble.classList.remove('visible');bubble.style.setProperty('display','none','important');panel.style.removeProperty('display');panel.classList.remove('open','docked');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';if(typeof originalClose==='function')originalClose.apply(this,arguments);};
+ window.closeLiveDagaPanel=function(){if(typeof originalClose==='function')originalClose.apply(this,arguments);panel.style.removeProperty('display');panel.classList.remove('open','docked');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';bubble.classList.remove('visible');bubble.hidden=true;bubble.style.setProperty('display','none','important');};
  window.toggleLiveDagaPanel=()=>panel.classList.contains('docked')?maximize():minimize;
  bubble.addEventListener('click',e=>{if(bubble.dataset.dragMoved==='1'){delete bubble.dataset.dragMoved;e.preventDefault();e.stopImmediatePropagation();return;}maximize();},true);
  const clamp=(x,y)=>{const w=bubble.offsetWidth||76,h=bubble.offsetHeight||76;bubble.style.left=Math.min(innerWidth-w,Math.max(0,x))+'px';bubble.style.top=Math.min(innerHeight-h,Math.max(0,y))+'px';bubble.style.right='auto';bubble.style.bottom='auto';};
