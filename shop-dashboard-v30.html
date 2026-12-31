@@ -3344,16 +3344,39 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
 (()=> {
  const panel=document.getElementById('dagaLivePanel');
  const bubble=document.getElementById('dagaLiveFloatingRestore');
- if(!panel||!bubble||bubble.dataset.controller==='v3')return;
- bubble.dataset.controller='v3';
+ if(!panel||!bubble||bubble.dataset.controller==='v4')return;
+ bubble.dataset.controller='v4';
  const sync=()=>bubble.classList.toggle('visible',panel.classList.contains('docked'));
- const baseDock=window.dockLiveDagaPanel;
- window.dockLiveDagaPanel=function(){if(typeof baseDock==='function')baseDock.apply(this,arguments);sync()};
- const baseToggle=window.toggleLiveDagaPanel;
- window.toggleLiveDagaPanel=function(){if(typeof baseToggle==='function')baseToggle.apply(this,arguments);sync()};
- // The header's close control should minimize, not destroy the restore path.
- window.closeLiveDagaPanel=function(){window.dockLiveDagaPanel()};
- let pointer=null,dragged=false,suppressClick=false;
+ const dock=()=>{
+  panel.classList.add('open','docked');
+  panel.setAttribute('aria-hidden','false');
+  document.body.style.overflow='';
+  sync();
+  try{document.getElementById('dagaLiveFrame')?.contentWindow.postMessage({type:'DAGA_LIVE_DOCKED'},'https://dagamobile10-creator.github.io')}catch(_){}
+ };
+ // Keep both header controls safe: minimize instead of destroying the LIVE session.
+ window.dockLiveDagaPanel=dock;
+ window.closeLiveDagaPanel=dock;
+ window.toggleLiveDagaPanel=()=>{
+  if(panel.classList.contains('docked'))restore();
+  else dock();
+ };
+ function restore(){
+  panel.classList.remove('docked');
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  sync();
+  const frame=document.getElementById('dagaLiveFrame');
+  if(!frame)return;
+  if(!frame.src||!frame.src.includes('/DAGA/live-home/')){
+   frame.src='https://dagamobile10-creator.github.io/DAGA/live-home/?v=live-autostart-20261226';
+  }else{
+   try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}
+  }
+  if(typeof window.sendLiveDashboardSnapshot==='function')setTimeout(()=>window.sendLiveDashboardSnapshot(),250);
+ }
+ let pointer=null,dragged=false;
  const moveTo=(x,y)=>{
   const maxX=Math.max(0,innerWidth-bubble.offsetWidth),maxY=Math.max(0,innerHeight-bubble.offsetHeight);
   bubble.style.left=Math.min(maxX,Math.max(0,x))+'px';
@@ -3363,30 +3386,26 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
  bubble.addEventListener('pointerdown',e=>{
   if(!bubble.classList.contains('visible'))return;
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,left:bubble.getBoundingClientRect().left,top:bubble.getBoundingClientRect().top};
-  dragged=false;suppressClick=false;bubble.style.cursor='grabbing';
+  dragged=false;bubble.style.cursor='grabbing';
   try{bubble.setPointerCapture(e.pointerId)}catch(_){}
   e.preventDefault();
  },{passive:false});
  bubble.addEventListener('pointermove',e=>{
   if(!pointer||e.pointerId!==pointer.id)return;
   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
-  if(Math.hypot(dx,dy)>4)dragged=true;
+  if(Math.hypot(dx,dy)>5)dragged=true;
   if(dragged){moveTo(pointer.left+dx,pointer.top+dy);e.preventDefault()}
  },{passive:false});
  const finish=e=>{
   if(!pointer||e.pointerId!==pointer.id)return;
-  if(dragged)suppressClick=true;
   pointer=null;bubble.style.cursor='grab';
   try{bubble.releasePointerCapture(e.pointerId)}catch(_){}
  };
  bubble.addEventListener('pointerup',finish);
  bubble.addEventListener('pointercancel',finish);
  bubble.addEventListener('click',e=>{
-  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return}
-  if(!bubble.classList.contains('visible'))return;
-  panel.classList.remove('docked');
-  window.openLiveDagaPanel();
-  sync();
+  if(dragged){dragged=false;e.preventDefault();e.stopImmediatePropagation();return}
+  if(bubble.classList.contains('visible'))restore();
  },true);
  const observer=new MutationObserver(sync);observer.observe(panel,{attributes:true,attributeFilter:['class']});sync();
  window.addEventListener('resize',()=>{if(bubble.classList.contains('visible')){const r=bubble.getBoundingClientRect();moveTo(r.left,r.top)}});
