@@ -124,7 +124,7 @@ button{transition:filter .15s,transform .15s;border-radius:14px}button:active{tr
 #dagaLivePanel.docked .livePanelHead .livePanelRestore:active{cursor:grabbing!important}
 @media(min-width:700px){#dagaLivePanel.docked{left:auto!important;right:22px!important;bottom:100px!important;width:76px!important;height:76px!important}}
 /* Independent LIVE DAGA restore bubble: always visible while panel is minimized. */
-#dagaLiveFloatingRestore{display:none;position:fixed!important;right:16px!important;bottom:calc(125px + env(safe-area-inset-bottom,0px))!important;left:auto!important;top:auto!important;width:76px!important;height:76px!important;padding:0!important;margin:0!important;border:2px solid #e8c46b!important;border-radius:50%!important;overflow:hidden!important;background:#100d08!important;box-shadow:0 7px 24px #000d,0 0 16px rgba(232,196,107,.3)!important;z-index:2147483647!important;touch-action:none!important;cursor:grab!important;pointer-events:auto!important}
+#dagaLiveFloatingRestore{display:none;position:fixed!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;right:16px!important;bottom:calc(125px + env(safe-area-inset-bottom,0px))!important;left:auto!important;top:auto!important;width:76px!important;height:76px!important;padding:0!important;margin:0!important;border:2px solid #e8c46b!important;border-radius:50%!important;overflow:hidden!important;background:#100d08!important;box-shadow:0 7px 24px #000d,0 0 16px rgba(232,196,107,.3)!important;z-index:2147483647!important;touch-action:none!important;cursor:grab!important;pointer-events:auto!important}
 #dagaLiveFloatingRestore img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 18%!important;border:0!important;border-radius:50%!important;pointer-events:none!important;-webkit-user-drag:none!important}
 #dagaLiveFloatingRestore.visible{display:block!important}
 /* Compact mobile ledger density: presentation only */
@@ -3344,58 +3344,58 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
 (()=> {
  const panel=document.getElementById('dagaLivePanel');
  const bubble=document.getElementById('dagaLiveFloatingRestore');
- if(!panel||!bubble)return;
+ if(!panel||!bubble||bubble.dataset.dragBound==='yes')return;
+ bubble.dataset.dragBound='yes';
  const sync=()=>bubble.classList.toggle('visible',panel.classList.contains('docked'));
- const dock=window.dockLiveDagaPanel;
- window.dockLiveDagaPanel=function(){
-  if(typeof dock==='function')dock.apply(this,arguments);
-  sync();
+ const originalDock=window.dockLiveDagaPanel;
+ window.dockLiveDagaPanel=function(){if(typeof originalDock==='function')originalDock.apply(this,arguments);sync()};
+ const originalToggle=window.toggleLiveDagaPanel;
+ window.toggleLiveDagaPanel=function(){if(typeof originalToggle==='function')originalToggle.apply(this,arguments);sync()};
+ const originalClose=window.closeLiveDagaPanel;
+ window.closeLiveDagaPanel=function(){if(typeof originalClose==='function')originalClose.apply(this,arguments);sync()};
+ let drag=null, moved=false, suppressClick=false;
+ const clamp=(x,y)=>{
+  const maxX=Math.max(0,window.innerWidth-bubble.offsetWidth);
+  const maxY=Math.max(0,window.innerHeight-bubble.offsetHeight);
+  bubble.style.left=Math.min(maxX,Math.max(0,x))+'px';
+  bubble.style.top=Math.min(maxY,Math.max(0,y))+'px';
+  bubble.style.right='auto';bubble.style.bottom='auto';
  };
- const toggle=window.toggleLiveDagaPanel;
- window.toggleLiveDagaPanel=function(){
-  if(typeof toggle==='function')toggle.apply(this,arguments);
-  sync();
- };
- const close=window.closeLiveDagaPanel;
- window.closeLiveDagaPanel=function(){
-  if(typeof close==='function')close.apply(this,arguments);
-  sync();
- };
- bubble.addEventListener('click',()=>{
-  if(bubble.dataset.dragged==='1'){delete bubble.dataset.dragged;return;}
-  panel.classList.remove('docked');
-  if(typeof window.openLiveDagaPanel==='function')window.openLiveDagaPanel();
-  else{
-   panel.classList.add('open');
-   panel.setAttribute('aria-hidden','false');
-   document.body.style.overflow='hidden';
-   const frame=document.getElementById('dagaLiveFrame');
-   if(frame&&!frame.src)frame.src='https://dagamobile10-creator.github.io/DAGA/live-home/?v=live-autostart-20261226';
-   else{try{frame?.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}}
-  }
-  sync();
- });
- let drag=null,moved=false;
  bubble.addEventListener('pointerdown',e=>{
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:bubble.getBoundingClientRect().left,top:bubble.getBoundingClientRect().top};moved=false;
+  if(!bubble.classList.contains('visible'))return;
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:bubble.getBoundingClientRect().left,top:bubble.getBoundingClientRect().top};
+  moved=false;suppressClick=false;
+  bubble.style.cursor='grabbing';
   try{bubble.setPointerCapture(e.pointerId)}catch(_){}
   e.preventDefault();
- });
- bubble.addEventListener('pointermove',e=>{
+ },{passive:false});
+ window.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.hypot(dx,dy)>5)moved=true;
-  if(!moved)return;
-  const left=Math.min(Math.max(0,drag.left+dx),Math.max(0,innerWidth-bubble.offsetWidth));
-  const top=Math.min(Math.max(0,drag.top+dy),Math.max(0,innerHeight-bubble.offsetHeight));
-  bubble.style.left=left+'px';bubble.style.top=top+'px';bubble.style.right='auto';bubble.style.bottom='auto';
-  e.preventDefault();
- });
- const stop=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;if(moved){bubble.dataset.dragged='1';setTimeout(()=>delete bubble.dataset.dragged,450)}};
- bubble.addEventListener('pointerup',stop);bubble.addEventListener('pointercancel',stop);
- bubble.addEventListener('click',e=>{if(bubble.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();delete bubble.dataset.dragged}},true);
+  const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+  if(Math.hypot(dx,dy)>4)moved=true;
+  if(moved){clamp(drag.left+dx,drag.top+dy);e.preventDefault()}
+ },{passive:false});
+ const finish=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(moved)suppressClick=true;
+  drag=null;bubble.style.cursor='grab';
+  try{bubble.releasePointerCapture(e.pointerId)}catch(_){}
+ };
+ window.addEventListener('pointerup',finish);
+ window.addEventListener('pointercancel',finish);
+ bubble.addEventListener('click',e=>{
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return}
+  if(!bubble.classList.contains('visible'))return;
+  panel.classList.remove('docked');
+  if(typeof window.openLiveDagaPanel==='function')window.openLiveDagaPanel();
+  else{panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
+  sync();
+ },true);
  const observer=new MutationObserver(sync);observer.observe(panel,{attributes:true,attributeFilter:['class']});sync();
- window.addEventListener('resize',()=>{if(!bubble.classList.contains('visible'))return;const r=bubble.getBoundingClientRect();bubble.style.left=Math.min(Math.max(0,r.left),Math.max(0,innerWidth-bubble.offsetWidth))+'px';bubble.style.top=Math.min(Math.max(0,r.top),Math.max(0,innerHeight-bubble.offsetHeight))+'px';bubble.style.right='auto';bubble.style.bottom='auto'});
+ window.addEventListener('resize',()=>{
+  if(!bubble.classList.contains('visible'))return;
+  const r=bubble.getBoundingClientRect();clamp(r.left,r.top);
+ });
 })();
 </script>
 </body></html>
