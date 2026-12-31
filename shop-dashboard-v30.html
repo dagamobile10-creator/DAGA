@@ -3344,19 +3344,24 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
 (()=> {
  const panel=document.getElementById('dagaLivePanel');
  const frame=document.getElementById('dagaLiveFrame');
- const bubble=panel?.querySelector('.livePanelRestore');
- const extra=document.getElementById('dagaLiveFloatingRestore');
- if(!panel||!frame||!bubble||panel.dataset.restoreFix==='v5')return;
- panel.dataset.restoreFix='v5';
- if(extra)extra.style.setProperty('display','none','important');
- function sync(){panel.classList.toggle('open',panel.classList.contains('docked')||panel.classList.contains('open'));}
+ const bubble=document.getElementById('dagaLiveFloatingRestore');
+ if(!panel||!frame||!bubble||panel.dataset.restoreFix==='v6')return;
+ panel.dataset.restoreFix='v6';
+ let drag=null,moved=false;
  function minimize(){
-  panel.classList.add('open','docked');
-  panel.setAttribute('aria-hidden','false');
+  panel.classList.add('docked');
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden','true');
+  panel.style.setProperty('display','none','important');
   document.body.style.overflow='';
+  bubble.classList.add('visible');
+  bubble.style.display='block';
   try{frame.contentWindow.postMessage({type:'DAGA_LIVE_DOCKED'},'https://dagamobile10-creator.github.io')}catch(_){}
  }
  function maximize(){
+  bubble.classList.remove('visible');
+  bubble.style.display='none';
+  panel.style.removeProperty('display');
   panel.classList.remove('docked');
   panel.classList.add('open');
   panel.setAttribute('aria-hidden','false');
@@ -3366,53 +3371,19 @@ html body header.top>.row>div.accountIdentity>.accountMetaRow>#accountUserLabel{
   }else{
    try{frame.contentWindow.postMessage('DAGA_LIVE_READY','https://dagamobile10-creator.github.io')}catch(_){}
   }
-  // Snapshot is sent by the iframe-ready handshake; avoid duplicate heavy dashboard scans on restore.
  }
- // Every entry point, including the fixed bottom navigation button, uses the same restore path.
  const originalOpen=window.openLiveDagaPanel;
- window.openLiveDagaPanel=function(){
-  if(panel.classList.contains('docked')){maximize();return;}
-  if(typeof originalOpen==='function')originalOpen.apply(this,arguments);
-  else maximize();
- };
+ window.openLiveDagaPanel=function(){if(panel.classList.contains('docked')){maximize();return;}if(typeof originalOpen==='function')originalOpen.apply(this,arguments);else maximize();};
  window.dockLiveDagaPanel=minimize;
  window.closeLiveDagaPanel=minimize;
- window.toggleLiveDagaPanel=()=>panel.classList.contains('docked')?maximize():minimize();
- bubble.addEventListener('click',e=>{
-  if(bubble.dataset.dragMoved==='1'){delete bubble.dataset.dragMoved;e.preventDefault();e.stopImmediatePropagation();return;}
-  maximize();
- },true);
- // Drag the actual minimized portrait (not a second invisible/overlapping button).
- let drag=null,moved=false;
- const clamp=(x,y)=>{
-  const w=panel.offsetWidth||76,h=panel.offsetHeight||76;
-  panel.style.left=Math.min(innerWidth-w,Math.max(0,x))+'px';
-  panel.style.top=Math.min(innerHeight-h,Math.max(0,y))+'px';
-  panel.style.right='auto';panel.style.bottom='auto';
- };
- bubble.addEventListener('pointerdown',e=>{
-  if(!panel.classList.contains('docked'))return;
-  const r=panel.getBoundingClientRect();
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};moved=false;
-  try{bubble.setPointerCapture(e.pointerId)}catch(_){}
-  e.preventDefault();
- },{passive:false});
- bubble.addEventListener('pointermove',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(Math.hypot(dx,dy)>6)moved=true;
-  if(moved){clamp(drag.left+dx,drag.top+dy);e.preventDefault()}
- },{passive:false});
- const finish=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  if(moved)bubble.dataset.dragMoved='1';
-  drag=null;
-  try{bubble.releasePointerCapture(e.pointerId)}catch(_){}
- };
- bubble.addEventListener('pointerup',finish);
- bubble.addEventListener('pointercancel',finish);
- const observer=new MutationObserver(()=>{if(panel.classList.contains('docked'))panel.classList.add('open')});
- observer.observe(panel,{attributes:true,attributeFilter:['class']});
+ window.toggleLiveDagaPanel=()=>panel.classList.contains('docked')?maximize():minimize;
+ bubble.addEventListener('click',e=>{if(bubble.dataset.dragMoved==='1'){delete bubble.dataset.dragMoved;e.preventDefault();e.stopImmediatePropagation();return;}maximize();},true);
+ const clamp=(x,y)=>{const w=bubble.offsetWidth||76,h=bubble.offsetHeight||76;bubble.style.left=Math.min(innerWidth-w,Math.max(0,x))+'px';bubble.style.top=Math.min(innerHeight-h,Math.max(0,y))+'px';bubble.style.right='auto';bubble.style.bottom='auto';};
+ bubble.addEventListener('pointerdown',e=>{if(!panel.classList.contains('docked'))return;const r=bubble.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};moved=false;try{bubble.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();},{passive:false});
+ bubble.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)moved=true;if(moved){clamp(drag.left+dx,drag.top+dy);e.preventDefault();}},{passive:false});
+ const finish=e=>{if(!drag||e.pointerId!==drag.id)return;if(moved)bubble.dataset.dragMoved='1';drag=null;try{bubble.releasePointerCapture(e.pointerId)}catch(_){}};
+ bubble.addEventListener('pointerup',finish);bubble.addEventListener('pointercancel',finish);
+ bubble.style.touchAction='none';
 })();
 </script>
 </body></html>
