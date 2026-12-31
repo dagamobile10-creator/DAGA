@@ -913,9 +913,9 @@ export default {
         if (env.OPENAI_API_KEY) {
           try {
             const ai = await fetch("https://api.openai.com/v1/responses", {
-              signal: AbortSignal.timeout(15000), method: "POST",
+              signal: AbortSignal.timeout(8500), method: "POST",
               headers: { "Authorization": `Bearer ${env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
-              body: JSON.stringify({ model: "gpt-5-mini", reasoning: { effort: "medium" }, instructions: activeInstructions, input: activeConversation, max_output_tokens: 600 })
+              body: JSON.stringify({ model: "gpt-5-mini", reasoning: { effort: "low" }, instructions: activeInstructions, input: activeConversation, max_output_tokens: 360 })
             });
             const data = await ai.json();
             if (ai.ok) {
@@ -930,7 +930,7 @@ export default {
         if (env.GROQ_API_KEY) {
           try {
             const ai = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-              signal: AbortSignal.timeout(5000), method: "POST",
+              signal: AbortSignal.timeout(4500), method: "POST",
               headers: { "Authorization": `Bearer ${env.GROQ_API_KEY}`, "Content-Type": "application/json" },
               body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: [{ role: "system", content: activeInstructions }, ...activeConversation], max_tokens: 600, temperature: 0.4 })
             });
@@ -950,7 +950,7 @@ export default {
             try {
               const result = await Promise.race([
                 env.AI.run(model, { messages: [{ role: "system", content: activeInstructions }, ...activeConversation], max_tokens: 600, reasoning_effort: "low", chat_template_kwargs: { enable_thinking: false } }),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 8000))
               ]);
               const cloudflareText = extractModelText(result);
               let reply = normalizeArabicReply(cloudflareText, userText);
