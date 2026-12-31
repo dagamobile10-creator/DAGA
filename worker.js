@@ -1,6 +1,7 @@
 // Company invitation CORS deployment trigger: company-invitations.js is part of the production Worker bundle.
 // Staging redeploy trigger: company subscription entitlement lookup fix merged 2026-12-01.
 // Production redeploy trigger: expose all approved companies in the owner dashboard editor, including expired subscriptions (2026-12-15).
+// Staging redeploy trigger: route invitations to canonical DAGA Pages UI with working brand assets (2026-12-31).
 import { handleOwnerAuth } from "./owner-auth.js";
 import { handleOwnerAdmin } from "./owner-admin.js";
 import { handleProgramTeam } from "./program-team.js";
@@ -350,16 +351,11 @@ export default {
     }
 
     if ((url.pathname === "/invite" || url.pathname === "/invite/") && request.method === "GET") {
-      return new Response(inviteHtml, {
-        status: 200,
-        headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "no-store",
-          "Referrer-Policy": "no-referrer",
-          "X-Content-Type-Options": "nosniff",
-          "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
-        }
-      });
+      // Serve the canonical GitHub Pages invitation UI so its approved MH/DAGA image assets
+      // resolve from the same origin. Preserve the one-time invitation token and all query data.
+      const invitationUrl = new URL("https://dagamobile10-creator.github.io/DAGA/invite/");
+      invitationUrl.search = url.search;
+      return Response.redirect(invitationUrl.toString(), 302);
     }
 
     let ownerAuthResponse;
