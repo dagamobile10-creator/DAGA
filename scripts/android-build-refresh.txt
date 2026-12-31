@@ -1,0 +1,4 @@
+DAGA Android staging APK refresh
+Source branch: main
+Purpose: rebuild the installable Capacitor Android package against the latest approved DAGA web entry and current repository state.
+No dashboard, accounting, balance, column, or authentication logic is changed by this marker.
