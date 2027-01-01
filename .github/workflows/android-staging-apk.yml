@@ -19,6 +19,7 @@ on:
       - "owner-console.html"
       - "owner-admin.js"
       - "live-home/index.html"
+      - "worker.js"
       - "entry/index.html"
       - "scripts/**"
       - "assets/daga-gold-logo.webp"
