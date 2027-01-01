@@ -1,0 +1,113 @@
+name: DAGA Store Release Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-aab:
+    name: Android unsigned Release AAB preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Generate Android native project
+        run: npx cap add android
+
+      - name: Add required runtime permissions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = s.find(">", s.find("<manifest"))
+          if marker < 0:
+              raise SystemExit("Invalid Android manifest")
+          for permission in [
+              '    <uses-permission android:name="android.permission.INTERNET" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.CAMERA" />',
+          ]:
+              if permission not in s:
+                  s = s[:marker+1] + "\\n" + permission + s[marker+1:]
+                  marker += len(permission) + 1
+          p.write_text(s)
+          PY
+
+      - name: Sync and apply native runtime patch
+        run: |
+          npx cap sync android
+          python3 scripts/patch-android-runtime.py
+
+      - name: Build unsigned release bundle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+
+      - name: Upload unsigned AAB for preflight only
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAGA-Android-Unsigned-Release-Preflight
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
+
+  ios-simulator:
+    name: iOS simulator Release build preflight
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Generate iOS native project
+        run: npx cap add ios
+
+      - name: Sync iOS project
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app without signing
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \\
+            -scheme App \\
+            -configuration Release \\
+            -sdk iphonesimulator \\
+            -destination 'generic/platform=iOS Simulator' \\
+            -derivedDataPath build/ios \\
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Upload simulator build for preflight only
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAGA-iOS-Simulator-Release-Preflight
+          path: build/ios/Build/Products/Release-iphonesimulator/App.app
+          if-no-files-found: error
+          retention-days: 14
