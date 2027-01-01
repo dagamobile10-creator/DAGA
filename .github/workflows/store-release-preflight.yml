@@ -102,13 +102,7 @@ jobs:
 
       - name: Build iOS Simulator app without signing
         run: |
-          xcodebuild -project ios/App/App.xcodeproj \\
-            -scheme App \\
-            -configuration Release \\
-            -sdk iphonesimulator \\
-            -destination 'generic/platform=iOS Simulator' \\
-            -derivedDataPath build/ios \\
-            CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
 
       - name: Upload simulator build for preflight only
         uses: actions/upload-artifact@v4
